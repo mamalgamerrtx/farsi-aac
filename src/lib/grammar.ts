@@ -8,9 +8,9 @@ import {
   type VerbForm,
 } from '../data/board'
 
-export type Token = WordToken | VerbToken
+export type Token = WordToken | VerbToken | TextToken
 
-interface WordToken {
+export interface WordToken {
   kind: 'word'
   id: string
   /** Chosen when pressed, so changing the «شما» switch never rewrites a message. */
@@ -28,6 +28,18 @@ export interface VerbToken {
   startForm: VerbForm
   startPerson: Person
 }
+
+/** Typed words, or a button that the person made. */
+export interface TextToken {
+  kind: 'text'
+  /** The button's id, or `typed`. */
+  id: string
+  /** Kept here, so changing the button later never rewrites a message. */
+  text: string
+}
+
+export const typed = 'typed'
+export const textToken = (id: string, text: string): TextToken => ({ kind: 'text', id, text })
 
 /** The five fixed buttons above the board, from the right. */
 export type StripSlot = 'negative' | 'past' | 'that_form' | 'command' | 'other_people'
@@ -76,22 +88,27 @@ const politeText = (item: Item, polite: boolean) => (polite && item.label_polite
 
 export function tokenLabel(token: Token): string {
   if (token.kind === 'verb') return verbText(token) ?? ''
+  if (token.kind === 'text') return token.text.trim()
   const item = findItem(token.id)
   return item ? (politeText(item, token.polite) ?? item.label) : ''
 }
 
 export function tokenSpoken(token: Token): string {
   if (token.kind === 'verb') return verbText(token) ?? ''
+  if (token.kind === 'text') return token.text.trim()
   const item = findItem(token.id)
   return item ? (politeText(item, token.polite) ?? item.spoken) : ''
 }
+
+/** Whole sentences keep their own question mark, even with more words after them. */
+const isSentence = (token: Token) => token.kind === 'text' || findItem(token.id)?.folder === 'phrases'
 
 /** Joins the words. The question mark of «می‌شه؟» moves to the end. */
 export function messageText(tokens: Token[], textOf: (token: Token) => string): string {
   let question = false
   const words = tokens.map((token, i) => {
     const text = textOf(token)
-    if (i === tokens.length - 1 || !text.endsWith('؟')) return text
+    if (i === tokens.length - 1 || !text.endsWith('؟') || isSentence(token)) return text
     question = true
     return text.slice(0, -1)
   })

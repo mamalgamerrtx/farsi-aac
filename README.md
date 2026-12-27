@@ -2,7 +2,7 @@
 
 A right-to-left communication board for Farsi speakers who are non-speaking or minimally speaking. React, Vite and TypeScript, with no server and no database: messages and settings stay on the person's device.
 
-This is phase 3: the working board, and everything needed to give it a recorded voice. No speech therapist has reviewed it yet.
+This is phase 4: the working board, a recorded voice, and everything that lets a person make the board their own. No speech therapist has reviewed it yet.
 
 ## Run it
 
@@ -11,11 +11,24 @@ You need Node 22.18 or newer.
 ```bash
 npm install
 npm run dev      # open the address it prints
-npm test         # grammar, word list, button and voice tests
+npm test         # grammar, word list, button, keyboard and voice tests
 npm run build    # makes dist/
 ```
 
-To try it on a phone on the same Wi-Fi, run `npm run dev -- --host` and open the "Network" address.
+To try it on a phone on the same Wi-Fi, run `npm run dev -- --host` and open the "Network" address. Recording a voice doesn't work there: browsers allow the microphone only on `localhost` and on `https` pages.
+
+## Make it personal
+
+Everything here is saved in the person's own browser and sent nowhere.
+
+- **Own buttons:** open a folder and press «دکمه اضافه کن», or use the first button in settings. A button has a text, and if you like a longer sentence to say, a photo or one of the board's drawings, and a recording.
+- **Favorites (the star):** a page for the words and messages a person uses most. If the message bar has something in it, an empty place offers to keep exactly that.
+- **Interests:** an empty folder for whatever the person loves.
+- **Name:** set it in settings and «من … هستم» says it.
+- **Keyboard:** Farsi letters with word suggestions. Settings has an alphabetical layout with wider keys.
+- **Button size:** bigger buttons show fewer columns at a time. Rows and columns keep their order.
+
+Own buttons go only in places that are free, and nothing on the board ever moves by itself.
 
 ## Make the voice
 
@@ -71,12 +84,17 @@ Read on December 27, 2026, in the version dated April 28, 2026. This isn't legal
 | `public/voice/` | The clips |
 | `voice/` | The voice maker. It never goes into the app |
 | `src/lib/storage.ts` | Saves the message and settings on the device |
+| `src/lib/personal.ts` | Own buttons, favorites and the name, and which places are free |
+| `src/lib/media.ts` | Saves photos and recordings in the browser's database (IndexedDB) |
+| `src/lib/recorder.ts` | Records a voice and turns it into a WAV that every browser can play |
+| `src/lib/typing.ts` | Finds clips for typed text, and suggests words |
+| `src/lib/screens.ts` | How many columns show at each button size |
 | `src/components/` | What you see |
 | `public/symbols/` | The pictures, with their credits in `LICENSE.md` |
 
 ## Common changes
 
-**Correct a word.** Edit `label` (what the button shows) and `spoken` (what the voice says) in `words.json`. For a verb, also edit its forms under `verbs`. Don't move words to new positions: people remember where a button is.
+**Correct a word.** Edit `label` (what the button shows) and `spoken` (what the voice says) in `words.json`. For a verb, also edit its forms under `verbs`. Don't move words to new positions: people remember where a button is. Don't put new words in columns 6 to 10 of a folder either: people's own buttons are there.
 
 **Change a picture.** Put an SVG in `public/symbols/` and name it in `pictures.json`. Besides `file`, a word can have a `glyph` (a big character) or a `swatch` (a color). With no entry, the button shows only the word, which is better than a misleading picture.
 
@@ -96,6 +114,8 @@ The app never reorders what the person pressed.
 2. If any clip is missing, the device's own Farsi voice says the whole sentence, so the voice never changes halfway.
 3. If the device has no Farsi voice, the app says nothing and names the missing word. Half a sentence could mean the opposite, for example without its «نه».
 
+Typed text and own buttons work the same way. A recording comes first. Without one, `typing.ts` looks for clips that say the same words, so many typed sentences work on a phone with no Farsi voice. A few everyday words that are read in two ways, like «بده», are left to the device's voice, because the clip could say the wrong one. The list is `readTwoWays`.
+
 «بگو» becomes «توقف» while a message is read. Pressing any word also stops it.
 
 ## Known limits
@@ -103,12 +123,13 @@ The app never reorders what the person pressed.
 - Clips joined into a sentence sound less smooth than a ready-made phrase.
 - A noun doesn't change the verb: «مامان» then «میاد» needs the "other people" button. «مامان می‌خوام» can mean "I want Mom", so the app doesn't guess.
 - «من و تو» doesn't become "we" by itself.
-- «من … هستم» needs the person's name, which comes with custom buttons.
-- The keyboard button and the interests folder have places but don't work yet.
+- There is no backup yet. If the browser's data is cleared, the person's own buttons, photos and recordings are gone. Browsers can also clear the data of a page that isn't used for a while.
+- The keyboard adds and deletes at the end of the text only.
+- Typing a pronoun doesn't change the next verb button. Pressing its button does.
 
 ## Next phases
 
-- **4, personal:** custom buttons go in columns 6 to 10 of the folder pages, which are empty except on Phrases.
+- **5, backup:** everything a person made is one localStorage entry (`farsi-aac:personal`) and the `media` store in IndexedDB. A backup file needs both. The entry names photos and recordings by their key.
 - **5, offline and home screen:** add `vite-plugin-pwa`. A full voice is about 17 MB, so store clips as they are used, or ask first.
 
 Never put a Gemini key in this app. Anything in a web page can be read by everyone who opens it.

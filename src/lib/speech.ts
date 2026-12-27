@@ -4,8 +4,11 @@
 // a sentence without its «نه» could mean the opposite.
 import { attention, politeClip, saidFromParts, verbClip } from './clips'
 import { findItem, verbForms } from '../data/board'
-import { messageText, tokenLabel, tokenSpoken, type Token } from './grammar'
+import {
+  messageText, tokenLabel, tokenSpoken, type Token, type VerbToken, type WordToken,
+} from './grammar'
 import { clipCount, hasClip, playClips, prepare, stopClips, type Step } from './player'
+import { splitText } from './typing'
 
 export type Problem =
   /** No recorded clips at all, and no Farsi voice on the device. */
@@ -16,7 +19,12 @@ export type Problem =
 
 // ---------- Which clips ----------
 
-function tokenClips(token: Token): string[] {
+interface SpokenPart extends Step {
+  /** What to name when this part has no clip. */
+  word: string
+}
+
+function tokenClips(token: WordToken | VerbToken): string[] {
   if (token.kind === 'verb') {
     const form = token.negative ? `${token.form}_negative` : token.form
     const clip = verbClip(token.verb, verbForms(token.verb), form, token.person)
@@ -26,18 +34,33 @@ function tokenClips(token: Token): string[] {
   return [token.polite && findItem(token.id)?.label_polite ? politeClip(token.id) : token.id]
 }
 
-const isPhrase = (token: Token | undefined) => !!token && findItem(token.id)?.folder === 'phrases'
+const isPhrase = (token: Token | undefined) =>
+  !!token && (token.kind === 'text' ? /\s/.test(token.text.trim()) : findItem(token.id)?.folder === 'phrases')
 /** People take a breath before these. */
 const newThought = new Set(['words-but', 'words-because'])
+/** A name that no clip has. */
+const noClip = ''
 
 /** The clips of a sentence, with short pauses between words and longer ones between thoughts. */
-export function clipSteps(tokens: Token[]): Step[] {
+export function clipSteps(tokens: Token[]): SpokenPart[] {
   return tokens.flatMap((token, i) => {
     const next = tokens[i + 1]
     const pause = isPhrase(token) || isPhrase(next) ? 0.35 : next && newThought.has(next.id) ? 0.22 : 0.07
+    if (token.kind === 'text') {
+      const parts = splitText(token.text)
+      return parts.map(({ text, clip = noClip, stops }, part) => ({
+        clip,
+        word: text,
+        pause: stops ? 0.35 : part < parts.length - 1 ? 0.07 : pause,
+      }))
+    }
     const clips = tokenClips(token)
     // «من … هستم»: leave the gap open for the name.
-    return clips.map((clip, part) => ({ clip, pause: part < clips.length - 1 ? 0.5 : pause }))
+    return clips.map((clip, part) => ({
+      clip,
+      word: tokenLabel(token),
+      pause: part < clips.length - 1 ? 0.5 : pause,
+    }))
   })
 }
 
@@ -93,9 +116,7 @@ export function stopSpeaking() {
 
 interface Speech {
   text: string
-  steps: Step[]
-  /** What to name when a clip is missing, in the same order as the steps. */
-  words: string[]
+  steps: SpokenPart[]
 }
 
 /** Call it from a tap. Resolves when it is over, with a problem if nothing was heard. */
@@ -107,7 +128,7 @@ function speak(speech: Speech, delay = 0): Promise<Problem | undefined> {
   return Promise.race([play(speech, delay), interrupted])
 }
 
-async function play({ text, steps, words }: Speech, delay: number): Promise<Problem | undefined> {
+async function play({ text, steps }: Speech, delay: number): Promise<Problem | undefined> {
   const mine = turn
   const voice = findFarsiVoice()
   const missing = steps.findIndex((step) => !hasClip(step.clip))
@@ -120,7 +141,7 @@ async function play({ text, steps, words }: Speech, delay: number): Promise<Prob
       if (!voice) return { kind: 'failed' }
     }
   } else if (!voice) {
-    return clipCount() === 0 ? { kind: 'no-voice' } : { kind: 'missing', word: words[missing] ?? text }
+    return clipCount() === 0 ? { kind: 'no-voice' } : { kind: 'missing', word: steps[missing]?.word ?? text }
   }
   try {
     await speakOnDevice(text, voice)
@@ -134,12 +155,20 @@ export const speakMessage = (tokens: Token[]) =>
   speak({
     text: messageText(tokens, tokenSpoken),
     steps: clipSteps(tokens),
-    words: tokens.flatMap((token) => tokenClips(token).map(() => tokenLabel(token))),
   })
 
 /** Waits for the two notes of the chime. */
 export const speakAttention = () =>
-  speak({ text: attention.text, steps: [{ clip: attention.id, pause: 0 }], words: [attention.text] }, 0.6)
+  speak({ text: attention.text, steps: [{ clip: attention.id, pause: 0, word: attention.text }] }, 0.6)
 
 /** Loads a word's clip ahead of time, so that the whole sentence starts at once. */
-export const prepareToken = (token: Token) => prepare(tokenClips(token))
+export const prepareToken = (token: Token) => prepare(clipSteps([token]).map((step) => step.clip))
+
+export type VoiceSource = 'recorded' | 'device' | 'none'
+
+/** What will say a text, so that the person knows before they need it. */
+export function voiceFor(text: string): VoiceSource {
+  const parts = splitText(text)
+  if (parts.length > 0 && parts.every(({ clip }) => clip && hasClip(clip))) return 'recorded'
+  return findFarsiVoice() ? 'device' : 'none'
+}

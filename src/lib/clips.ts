@@ -37,7 +37,7 @@ export const stageNames: Record<Stage, string> = {
 /** Buttons in the bottom bar that aren't in the word list. */
 export const attention = { id: 'attention', text: 'توجه لطفاً' }
 
-/** Said from other clips: «من … هستم» waits for the person's name, which comes in phase 4. */
+/** Said from other clips, for as long as the person hasn't set a name. */
 export const saidFromParts: Record<string, string[]> = { 'phrase-39': ['home-i', 'be-present-I'] }
 
 export const politeClip = (id: string) => `${id}-polite`

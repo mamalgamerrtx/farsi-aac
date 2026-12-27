@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { messageText, tokenLabel, type Token } from '../lib/grammar'
+import { typedText } from '../lib/message'
+import { tokenPicture } from '../lib/personal'
 import { PictureView } from './PictureView'
 
 interface Props {
@@ -9,6 +11,8 @@ interface Props {
   canRestore: boolean
   /** The message is being read aloud. */
   reading: boolean
+  /** The keyboard is open, so show where the next letter goes. */
+  typing: boolean
   onSpeak: () => void
   onStop: () => void
   onDelete: () => void
@@ -17,7 +21,7 @@ interface Props {
 }
 
 export function MessageBar(props: Props) {
-  const { tokens, activeIndex, canRestore, reading } = props
+  const { tokens, activeIndex, canRestore, reading, typing } = props
   const end = useRef<HTMLSpanElement>(null)
 
   // Keep the newest word in sight. The braces matter: newer browsers return a
@@ -30,20 +34,22 @@ export function MessageBar(props: Props) {
   return (
     <header className="message-bar">
       <div className="message" role="group" aria-label="پیام">
-        {empty && canRestore && (
+        {empty && !typing && canRestore && (
           <button type="button" className="restore" onClick={props.onRestore}>
             برگردوندن پیام پاک‌شده
           </button>
         )}
         {tokens.map((token, i) => (
           <span key={i} className={i === activeIndex ? 'token active' : 'token'} aria-hidden="true">
-            <PictureView id={token.id} />
-            <span>{tokenLabel(token)}</span>
+            <PictureView picture={tokenPicture(token)} />
+            <span>{token.kind === 'text' ? token.text : tokenLabel(token)}</span>
           </span>
         ))}
+        {typing && <span className="caret" aria-hidden="true" />}
         <span ref={end} />
         <span className="sr-only" aria-live="polite">
-          {messageText(tokens, tokenLabel)}
+          {/* Not letter by letter: a screen reader would start over with each one. */}
+          {typing && typedText(tokens) ? '' : messageText(tokens, tokenLabel)}
         </span>
       </div>
       <button

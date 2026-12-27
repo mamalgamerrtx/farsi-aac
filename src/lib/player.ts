@@ -1,8 +1,11 @@
 // Plays the recorded clips. It doesn't care who made them: Gemini or a person.
 import clipNumbers from '../data/voice.json'
+import { readMedia } from './media'
 
 const recorded = clipNumbers as Record<string, number>
-export const hasClip = (id: string) => id in recorded
+/** Marks the recordings that a person made in the app. The rest is their key in media.ts. */
+export const ownPrefix = 'own:'
+export const hasClip = (id: string) => id in recorded || id.startsWith(ownPrefix)
 export const clipCount = () => Object.keys(recorded).length
 
 export interface Step {
@@ -15,13 +18,18 @@ export interface Step {
 
 let context: AudioContext | undefined
 
+/** Tells an iPhone what the sound is for. Other browsers don't have this. */
+export function setSession(type: 'playback' | 'play-and-record') {
+  const session = (navigator as { audioSession?: { type: string } }).audioSession
+  if (session) session.type = type
+}
+
 /** Must run inside a tap: phones allow sound to start only from one. */
 function wakeUp(): AudioContext | undefined {
   if (typeof AudioContext === 'undefined') return undefined
   if (!context || context.state === 'closed') {
     // Without this, an iPhone on silent plays nothing. A person's voice should always work.
-    const session = (navigator as { audioSession?: { type: string } }).audioSession
-    if (session) session.type = 'playback'
+    setSession('playback')
     context = new AudioContext()
   }
   // A phone call or a locked screen pauses it, so ask again on every tap.
@@ -42,6 +50,10 @@ const loaded = new Map<string, Promise<AudioBuffer>>()
 const clipsToKeep = 150
 
 async function fetchClip(audio: AudioContext, id: string): Promise<AudioBuffer> {
+  if (id.startsWith(ownPrefix)) {
+    const recording = await readMedia(id.slice(ownPrefix.length))
+    return audio.decodeAudioData(await recording.arrayBuffer())
+  }
   // The number goes up when a clip is remade, so the phone doesn't play an old copy.
   const response = await fetch(`${import.meta.env.BASE_URL}voice/${id}.mp3?${recorded[id]}`)
   if (!response.ok) throw new Error(`No sound file for ${id}`)

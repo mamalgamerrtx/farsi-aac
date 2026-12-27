@@ -1,6 +1,6 @@
 // Loads the word list and gives it types. Every word, position and verb form
 // lives in words.json, so correcting a word never needs a code change.
-import { allClips } from '../lib/clips'
+import { allClips, type VoiceData } from '../lib/clips'
 import picturesJson from './pictures.json'
 import wordsJson from './words.json'
 
@@ -54,6 +54,7 @@ interface BoardData {
 export type Picture = { file: string; mirror?: boolean } | { glyph: string } | { swatch: string }
 
 const data = wordsJson as unknown as BoardData
+export const voiceData: VoiceData = data
 const pictures = picturesJson as Record<string, Picture>
 
 export const folders = data.folders

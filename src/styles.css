@@ -4,6 +4,11 @@
   --soft-ink: #474d55;
   --ground: #eef0f3;
   --dark: #3d444f;
+  --green: #1f6b34;
+  /* Label sizes: the largest, the smallest on two lines, and for long phrases. */
+  --largest: 18px;
+  --wrap: 14px;
+  --small: 12px;
   --gap: 6px;
   font-family: 'Vazirmatn Variable', Vazirmatn, Tahoma, sans-serif;
   color: var(--ink);
@@ -92,7 +97,7 @@ input:focus-visible {
   padding: 0 4px;
   font-size: 20px;
   line-height: 1.5;
-  white-space: nowrap;
+  white-space: pre;
   border-bottom: 3px solid transparent;
 }
 
@@ -125,6 +130,13 @@ input:focus-visible {
 
 .control:active {
   background: #15181c;
+}
+
+.control[aria-pressed='true'],
+.control[aria-current] {
+  color: var(--dark);
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--dark);
 }
 
 .control:disabled {
@@ -196,10 +208,27 @@ input:focus-visible {
 
 .board {
   display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-  grid-template-rows: repeat(8, minmax(52px, 1fr));
+  --row: 52px;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(var(--row), 1fr));
   gap: var(--gap);
   overflow-y: auto;
+}
+
+/* Bigger buttons scroll, and the folders stay in sight below them. */
+.board[data-size='large'] {
+  --row: 88px;
+}
+
+.board[data-size='largest'] {
+  --row: 116px;
+}
+
+.board:not([data-size='normal']) .in-row {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  box-shadow: 0 0 0 var(--gap) var(--ground);
 }
 
 .cell {
@@ -229,7 +258,21 @@ input:focus-visible {
   flex: 1 1 0;
   width: 100%;
   min-height: 0;
-  max-height: 64px;
+  max-height: var(--picture, 64px);
+}
+
+.board[data-size='large'] {
+  --picture: 84px;
+  --largest: 23px;
+  --wrap: 17px;
+  --small: 14px;
+}
+
+.board[data-size='largest'] {
+  --picture: 110px;
+  --largest: 28px;
+  --wrap: 20px;
+  --small: 16px;
 }
 
 .picture img,
@@ -268,8 +311,6 @@ input:focus-visible {
 /* As large as fits on one line. Below --wrap it goes to two lines instead, and
    only a very long single word makes it smaller than that. See FitText.tsx. */
 .fit {
-  --largest: 18px;
-  --wrap: 14px;
   font-size: var(--wrap);
   font-size: min(
     max(var(--wrap), min(var(--largest), 98cqi / var(--line))),
@@ -281,8 +322,18 @@ input:focus-visible {
 }
 
 .fit.long {
-  --wrap: 12px;
+  --wrap: var(--small);
   line-height: 1.15;
+}
+
+/* A person can write any length. The whole text is in the message bar once it is pressed. */
+.own .fit {
+  display: -webkit-box;
+  max-height: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
 .hint {
@@ -319,12 +370,148 @@ input:focus-visible {
   border-radius: 8px;
 }
 
-.empty {
-  grid-area: 2 / 1 / span 3 / span 5;
-  align-self: center;
-  margin: 0;
-  padding: 12px;
+.invitation {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px;
   text-align: center;
+}
+
+.invitation p {
+  margin: 0;
+}
+
+/* Changing the board */
+
+.free {
+  font-size: 26px;
+  color: var(--soft-ink);
+  background: transparent;
+  border: 2px dashed #6b727d;
+}
+
+.cell:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.editing .own {
+  border: 2px solid var(--green);
+}
+
+.edit-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding-inline-start: 12px;
+  background: #e3f3e6;
+  border: 1.5px solid #6fae7d;
+  border-radius: 10px;
+}
+
+.edit-bar p {
+  flex: 1;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.edit-bar .control {
+  align-self: stretch;
+  min-height: 0;
+  padding: 0 14px;
+}
+
+/* Farsi keyboard */
+
+.caret {
+  flex: none;
+  width: 2px;
+  height: 26px;
+  background: var(--green);
+}
+
+.keyboard {
+  overflow-y: auto;
+  display: grid;
+  grid-template-rows: 52px minmax(0, 1fr);
+  gap: var(--gap);
+}
+
+.suggestions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--gap);
+}
+
+.suggestion {
+  padding: 0 4px;
+  overflow: hidden;
+  font-size: 17px;
+  line-height: 1.25;
+  background: #fff;
+  border: 1.5px solid #6b727d;
+  border-radius: 10px;
+}
+
+.suggestion:disabled {
+  background: transparent;
+  border-color: #cdd2d9;
+  cursor: default;
+}
+
+.keys {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.keyboard .keys {
+  align-self: end;
+  height: 100%;
+  max-height: 380px;
+}
+
+.key-row {
+  flex: 1;
+  display: flex;
+  gap: var(--gap);
+  min-height: 40px;
+}
+
+.key {
+  flex: 1 1 0;
+  padding: 0;
+  font-size: 26px;
+  line-height: 1.2;
+  background: #fff;
+  border: 1.5px solid rgb(0 0 0 / 22%);
+  border-radius: 8px;
+}
+
+.key.wide {
+  flex-grow: 1.5;
+  font-size: 17px;
+  background: #d5d9df;
+}
+
+.key.half {
+  flex-grow: 1.5;
+  font-size: 14px;
+}
+
+.key.space {
+  flex-grow: 4;
+  font-size: 16px;
+}
+
+.key:active,
+.suggestion:active {
+  background: #bfe4c3;
 }
 
 /* Bottom bar */
@@ -349,16 +536,12 @@ input:focus-visible {
   background: #eb9db3;
 }
 
-.bottom-bar .later {
-  color: #474d55;
-  background: #d5d9df;
-}
-
 .bottom-bar .gear {
   flex: 0 0 48px;
 }
 
-.gear svg {
+.bottom-bar svg {
+  vertical-align: middle;
   width: 24px;
   height: 24px;
   fill: none;
@@ -388,11 +571,11 @@ input:focus-visible {
   border-radius: 10px;
 }
 
-/* Settings */
+/* Windows over the board */
 
-.settings {
-  width: min(440px, calc(100vw - 24px));
-  max-height: calc(100dvh - 24px);
+.dialog {
+  width: min(480px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
   padding: 18px;
   overflow-y: auto;
   color: inherit;
@@ -401,17 +584,183 @@ input:focus-visible {
   border-radius: 14px;
 }
 
-.settings::backdrop {
+.dialog::backdrop {
   background: rgb(20 24 30 / 45%);
 }
 
-.settings h2 {
-  margin: 0 0 6px;
+.dialog h2 {
+  margin: 0 0 10px;
   font-size: 20px;
 }
 
-.settings .control {
+.dialog .control {
   width: 100%;
+}
+
+.dialog .save {
+  background: var(--green);
+}
+
+.dialog-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.dialog-buttons .control {
+  flex: 1 1 0;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field {
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+
+form + .field {
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid #dfe3e8;
+}
+
+.stack + .field {
+  margin-top: 16px;
+}
+
+.field legend,
+.field > label {
+  display: block;
+  margin-bottom: 4px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.field .keys {
+  margin-top: 8px;
+}
+
+.detail {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--soft-ink);
+}
+
+.detail:empty {
+  margin: 0;
+}
+
+.problem {
+  margin: 0 0 10px;
+  font-weight: 600;
+  color: #a3123a;
+}
+
+.text-row,
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 16px or more, or an iPhone zooms in on the box. */
+.text-row input,
+.search {
+  flex: 1 1 160px;
+  min-height: 48px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 18px;
+  color: inherit;
+  background: #fff;
+  border: 1.5px solid #6b727d;
+  border-radius: 10px;
+}
+
+.search {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 6px 14px;
+  line-height: 1.4;
+  text-align: center;
+  background: #fff;
+  border: 1.5px solid #6b727d;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.stack .choice {
+  overflow-wrap: anywhere;
+}
+
+.choice:active,
+.choice[aria-pressed='true'],
+.choice:has(input:checked) {
+  background: #d9ecdd;
+  border-color: var(--green);
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+
+.choice:has(input:focus-visible) {
+  outline: 3px solid #0b57d0;
+  outline-offset: 1px;
+}
+
+.choice:disabled {
+  opacity: 0.5;
+}
+
+.recording,
+.danger {
+  color: #fff;
+  background: #a3123a;
+  border-color: #a3123a;
+}
+
+.chosen {
+  display: flex;
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+
+.drawings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 6px;
+  max-height: 260px;
+  margin-top: 8px;
+  overflow-y: auto;
+}
+
+.drawings button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 84px;
+  padding: 4px 2px;
+  overflow: hidden;
+  background: #fff;
+  border: 1.5px solid rgb(0 0 0 / 22%);
+  border-radius: 10px;
+}
+
+.drawings small {
+  font-size: 12px;
+  line-height: 1.3;
 }
 
 .switch {
@@ -427,7 +776,7 @@ input:focus-visible {
   flex: none;
   width: 28px;
   height: 28px;
-  accent-color: #1f6b34;
+  accent-color: var(--green);
 }
 
 .switch small {
@@ -450,6 +799,9 @@ input:focus-visible {
 @media (max-width: 699px) {
   :root {
     --gap: 4px;
+    --largest: 16px;
+    --wrap: 12px;
+    --small: 10.5px;
   }
 
   .message-bar {
@@ -486,20 +838,6 @@ input:focus-visible {
     background: var(--ground);
   }
 
-  .board {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    grid-template-rows: repeat(8, minmax(52px, 1fr));
-  }
-
-  .fit {
-    --largest: 16px;
-    --wrap: 12px;
-  }
-
-  .fit.long {
-    --wrap: 10.5px;
-  }
-
   .hint {
     font-size: 11px;
   }
@@ -517,6 +855,32 @@ input:focus-visible {
     flex: 0 0 44px;
   }
 
+  .edit-bar {
+    height: 46px;
+    font-size: 14px;
+  }
+
+  .edit-bar .control {
+    padding: 0 8px;
+  }
+
+  .key {
+    font-size: 19px;
+    border-radius: 6px;
+  }
+
+  .key.wide {
+    font-size: 15px;
+  }
+
+  .key.half {
+    font-size: 12px;
+  }
+
+  .suggestion {
+    font-size: 16px;
+  }
+
   .notice-area {
     inset-block-start: calc(max(var(--gap), env(safe-area-inset-top)) + 62px + var(--gap));
   }
@@ -524,5 +888,51 @@ input:focus-visible {
   .notice {
     min-height: 46px;
     font-size: 14px;
+  }
+}
+
+/* The narrowest phones: seven controls still fit side by side. */
+
+@media (max-width: 359px) {
+  .bottom-bar .control {
+    min-width: 0;
+    font-size: 12px;
+  }
+
+  .bottom-bar .gear {
+    flex: 1;
+  }
+}
+
+/* A phone on its side has little height, so the keyboard gets most of it. */
+
+@media (max-height: 480px) {
+  .message-bar {
+    height: 56px;
+  }
+
+  .verb-strip:not(.people),
+  .edit-bar {
+    height: 44px;
+  }
+
+  .keyboard {
+    grid-template-rows: 36px minmax(0, 1fr);
+  }
+
+  .key-row {
+    min-height: 30px;
+  }
+
+  .key {
+    font-size: 19px;
+  }
+
+  .notice-area {
+    inset-block-start: calc(max(var(--gap), env(safe-area-inset-top)) + 56px + var(--gap));
+  }
+
+  .notice {
+    min-height: 44px;
   }
 }

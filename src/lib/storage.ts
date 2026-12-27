@@ -10,14 +10,26 @@ export interface Settings {
   sayEachWord: boolean
   /** Show English under the words, for people who don't read Farsi. */
   showEnglish: boolean
+  /** Bigger buttons show fewer columns at a time. */
+  size: ButtonSize
+  /** How the Farsi keyboard is laid out. Alphabetical has fewer, wider keys. */
+  letters: 'standard' | 'alphabet'
 }
 
-export const defaultSettings: Settings = { polite: false, sayEachWord: true, showEnglish: false }
+export type ButtonSize = 'normal' | 'large' | 'largest'
+
+export const defaultSettings: Settings = {
+  polite: false,
+  sayEachWord: true,
+  showEnglish: false,
+  size: 'normal',
+  letters: 'standard',
+}
 
 const messageKey = 'farsi-aac:message'
 const settingsKey = 'farsi-aac:settings'
 
-function read(key: string): unknown {
+export function read(key: string): unknown {
   try {
     return JSON.parse(localStorage.getItem(key) ?? 'null')
   } catch {
@@ -25,34 +37,43 @@ function read(key: string): unknown {
   }
 }
 
-function write(key: string, value: unknown) {
+/** False when it couldn't be saved. */
+export function write(key: string, value: unknown): boolean {
   try {
     localStorage.setItem(key, JSON.stringify(value))
+    return true
   } catch {
     // Private browsing or a full disk: the board still works, it just won't remember.
+    return false
   }
 }
 
+function isUsable(token: Token | null): boolean {
+  if (!token) return false
+  if (token.kind === 'text') return typeof token.text === 'string' && !!token.text.trim()
+  return !!findItem(token.id) && !!tokenLabel(token)
+}
+
 /** Drops words that a later word list no longer has. */
-const knownTokens = (tokens: unknown): Token[] =>
+export const usableTokens = (tokens: unknown): Token[] =>
   Array.isArray(tokens)
-    ? tokens.filter((token): token is Token => !!token && !!findItem(token.id) && !!tokenLabel(token))
+    ? tokens.filter((token): token is Token => isUsable(token))
     : []
 
 export function loadMessage(): MessageState {
   const saved = read(messageKey) as Partial<MessageState> | null
   if (!saved) return emptyMessage
   return {
-    tokens: knownTokens(saved.tokens),
+    tokens: usableTokens(saved.tokens),
     cleared: (Array.isArray(saved.cleared) ? saved.cleared : [])
-      .map(knownTokens)
+      .map(usableTokens)
       .filter((tokens) => tokens.length > 0),
   }
 }
 
-export const saveMessage = (message: MessageState) => write(messageKey, message)
+export const saveMessage = (message: MessageState) => void write(messageKey, message)
 export const loadSettings = (): Settings => ({
   ...defaultSettings,
   ...(read(settingsKey) as Partial<Settings> | null),
 })
-export const saveSettings = (settings: Settings) => write(settingsKey, settings)
+export const saveSettings = (settings: Settings) => void write(settingsKey, settings)
