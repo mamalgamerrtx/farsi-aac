@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Voice check</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root { color-scheme: light; --ink: #1d2126; --soft: #5b626b; --line: #d5d9df; --accent: #1f5f8b; --bad: #a3282d; }
+      * { box-sizing: border-box; }
+      body { margin: 0; font: 16px/1.45 system-ui, sans-serif; color: var(--ink); background: #f5f6f8; }
+      header { position: sticky; top: 0; z-index: 1; padding: 16px 20px; background: #fff; border-bottom: 1px solid var(--line); }
+      main { max-width: 900px; margin: 0 auto; padding: 16px 20px 80px; }
+      h1 { margin: 0 0 4px; font-size: 20px; }
+      p { margin: 4px 0 12px; color: var(--soft); }
+      button, select, input[type='text'] { font: inherit; min-height: 40px; padding: 6px 14px; border: 1px solid #aab1ba; border-radius: 8px; background: #fff; color: var(--ink); }
+      button { cursor: pointer; }
+      button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      button.main { background: var(--accent); border-color: var(--accent); color: #fff; }
+      button:disabled { opacity: 0.5; cursor: default; }
+      .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .now { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: center; margin-bottom: 12px; min-height: 96px; }
+      .now .fa { font-size: 40px; line-height: 1.5; }
+      .fa { direction: rtl; unicode-bidi: isolate; text-align: right; }
+      .soft { color: var(--soft); font-size: 14px; }
+      ul { list-style: none; margin: 0; padding: 0; }
+      li { display: grid; grid-template-columns: 44px 1fr minmax(100px, 40%) 90px; gap: 12px; align-items: center; padding: 8px; border-bottom: 1px solid var(--line); background: #fff; }
+      li .fa { font-size: 20px; }
+      li.current { background: #e3eef6; }
+      li .play { padding: 0; min-height: 40px; }
+      .bad { color: var(--bad); font-weight: 600; }
+      .fix { grid-column: 2 / -1; }
+      .fix input[type='text'] { width: 260px; font-size: 20px; }
+      table { border-collapse: collapse; width: 100%; background: #fff; }
+      th, td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+      td.fa { font-size: 20px; text-align: right; }
+      [role='alert'] { color: var(--bad); font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module">
+      const app = document.getElementById('app')
+      const player = new Audio()
+      let state
+      let view = 'sample'
+      let show = 'check'
+      let playing = false
+      let current
+      let fixing
+      let recorder
+      let problem = ''
+
+      // ---------- Small helpers ----------
+
+      const el = (tag, options = {}, ...children) => {
+        const element = Object.assign(document.createElement(tag), options)
+        element.append(...children.filter((child) => child != null && child !== false))
+        return element
+      }
+      const button = (text, onclick, options = {}) => el('button', { type: 'button', textContent: text, onclick, ...options })
+      const byId = (id) => state.clips.find((clip) => clip.id === id)
+
+      async function send(path, body) {
+        const response = await fetch(path, { method: 'POST', body: body instanceof ArrayBuffer ? body : JSON.stringify(body) })
+        if (!response.ok) {
+          problem = await response.text()
+          return draw()
+        }
+        problem = ''
+        state = await response.json()
+      }
+
+      /** Plays one file and resolves when it ends, or with false when something else starts. */
+      let stopCurrent = () => {}
+      const play = (url) =>
+        new Promise((done) => {
+          stopCurrent()
+          stopCurrent = () => {
+            player.pause()
+            done(false)
+          }
+          player.onended = () => done(true)
+          player.onerror = () => {
+            problem = "That clip wouldn't play."
+            done(false)
+          }
+          player.src = url
+          player.play().catch(() => {})
+        })
+      const pause = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000))
+
+      // ---------- Choosing a voice ----------
+
+      let run = 0
+      async function playVoice(voice) {
+        const mine = ++run
+        for (const id of voice.clips) {
+          current = id
+          draw()
+          if (!(await play(`/sample/${encodeURIComponent(voice.name)}/${id}`)) || mine !== run) return
+          await pause(0.5)
+          if (mine !== run) return
+        }
+      }
+
+      function drawSample() {
+        const { samples, voice } = state
+        if (samples.length === 0) {
+          return el('main', {}, el('h1', { textContent: 'No samples yet' }), el('p', { textContent: 'Run: npm run voice sample' }))
+        }
+        const table = el('table', {},
+          el('tr', {}, el('th', { textContent: 'Farsi' }), el('th', { textContent: 'Meant' }),
+            ...samples.map((sample) => el('th', {}, sample.name))),
+          ...state.sampleIds.map((id) => {
+            const clip = byId(id)
+            return el('tr', { style: id === current ? 'background:#e3eef6' : '' },
+              el('td', { className: 'fa', lang: 'fa', textContent: clip.text }),
+              el('td', { className: 'soft', textContent: [clip.romanized, clip.english].filter(Boolean).join(' · ') }),
+              ...samples.map((sample) => el('td', {},
+                button('▶', () => { run++; current = id; draw(); play(`/sample/${encodeURIComponent(sample.name)}/${id}`) },
+                  { ariaLabel: `Play ${clip.english} in ${sample.name}` }))))
+          }),
+        )
+        return el('main', {},
+          el('h1', { textContent: 'Which voice should the app use?' }),
+          el('p', { textContent: 'Listen for the right vowels, everyday Tehrani sound, and nothing cut off at the start or end.' }),
+          el('div', { className: 'row', style: 'margin-bottom:16px' },
+            ...samples.flatMap((sample) => [
+              button(`Play all: ${sample.name}`, () => playVoice(sample)),
+              button(voice === sample.name ? `Using ${sample.name}` : `Use ${sample.name}`, async () => {
+                run++
+                stopCurrent()
+                await send('/choose', { voice: sample.name })
+                view = 'check'
+                current = undefined
+                refill()
+                draw()
+              }, { className: 'main', disabled: voice === sample.name }),
+            ])),
+          table)
+      }
+
+      // ---------- Checking the clips ----------
+
+      const filters = {
+        check: ['Not heard yet', (clip) => clip.take?.status === 'new'],
+        doubt: ['Look odd', (clip) => clip.take?.doubt && clip.take.status === 'new'],
+        bad: ['Marked bad', (clip) => clip.take?.status === 'bad'],
+        made: ['All made', (clip) => clip.take],
+        missing: ['Not made yet', (clip) => !clip.take],
+      }
+      /** The list stays the same while you listen, so nothing jumps. */
+      let shown = []
+      const refill = () => { shown = state.clips.filter(filters[show][1]).map((clip) => clip.id) }
+
+      async function setStatus(id, status) {
+        await send('/status', { [id]: status })
+        draw()
+      }
+
+      async function playList(from) {
+        const mine = ++run
+        playing = true
+        for (let i = Math.max(0, shown.indexOf(from)); i < shown.length; i++) {
+          const clip = byId(shown[i])
+          if (!clip.take) continue
+          current = clip.id
+          draw()
+          const finished = await play(`/clip/${clip.id}?${clip.take.number}`)
+          if (mine !== run) return
+          // Time to press B before the next one.
+          await pause(0.7)
+          if (mine !== run) return
+          if (finished && byId(clip.id).take?.status === 'new') await send('/status', { [clip.id]: 'heard' })
+          if (mine !== run) return
+        }
+        playing = false
+        draw()
+      }
+
+      function stop() {
+        run++
+        playing = false
+        stopCurrent()
+        draw()
+      }
+
+      function markBad() {
+        const clip = current && byId(current)
+        if (clip?.take) setStatus(clip.id, clip.take.status === 'bad' ? 'heard' : 'bad')
+      }
+
+      document.addEventListener('keydown', (event) => {
+        if (view !== 'check' || event.target.matches('input, select, button')) return
+        if (event.key === ' ') {
+          event.preventDefault()
+          playing ? stop() : playList(current)
+        } else if (event.code === 'KeyB') markBad()
+      })
+
+      // ---------- Your own voice ----------
+
+      /** Any sound the browser can read becomes plain samples for the voice maker. */
+      async function useOwn(id, file) {
+        try {
+          const context = new OfflineAudioContext(1, 1, 24000)
+          const sound = await context.decodeAudioData(await file.arrayBuffer())
+          const mono = new OfflineAudioContext(1, Math.ceil(sound.duration * 24000), 24000)
+          const source = mono.createBufferSource()
+          source.buffer = sound
+          source.connect(mono.destination)
+          source.start()
+          const samples = (await mono.startRendering()).getChannelData(0)
+          await send(`/own/${id}`, Int16Array.from(samples, (s) => Math.max(-1, Math.min(1, s)) * 32767).buffer)
+          if (!problem) {
+            const clip = byId(id)
+            play(`/clip/${id}?${clip.take.number}`)
+          }
+        } catch {
+          problem = "I couldn't read that sound file."
+        }
+        draw()
+      }
+
+      async function record(id) {
+        if (recorder) return recorder.stop()
+        try {
+          const microphone = await navigator.mediaDevices.getUserMedia({
+            audio: { noiseSuppression: false, echoCancellation: false },
+          })
+          const parts = []
+          recorder = new MediaRecorder(microphone)
+          recorder.ondataavailable = (event) => parts.push(event.data)
+          recorder.onstop = () => {
+            microphone.getTracks().forEach((track) => track.stop())
+            recorder = undefined
+            useOwn(id, new Blob(parts))
+          }
+          recorder.start()
+        } catch {
+          problem = 'The browser did not allow the microphone.'
+        }
+        draw()
+      }
+
+      function drawFix(clip) {
+        const input = el('input', { type: 'text', id: `say-${clip.id}`, value: clip.say, lang: 'fa', dir: 'rtl', ariaLabel: 'How the voice should read it' })
+        const file = el('input', { type: 'file', accept: 'audio/*', hidden: true, onchange: () => file.files[0] && useOwn(clip.id, file.files[0]) })
+        return el('div', { className: 'fix' },
+          el('p', { textContent: 'Add vowel marks or spell it as it sounds. The button in the app keeps its own spelling.' }),
+          el('div', { className: 'row' },
+            input,
+            button('Save and remake', async () => {
+              await send('/say', { id: clip.id, say: input.value })
+              if (clip.take) await send('/status', { [clip.id]: 'bad' })
+              fixing = undefined
+              draw()
+            }, { className: 'main' }),
+            button(recorder ? 'Stop recording' : 'Record my voice', () => record(clip.id)),
+            button('Use a sound file', () => file.click()),
+            file))
+      }
+
+      function drawCheck() {
+        const clip = current && byId(current)
+        const made = state.clips.filter((item) => item.take).length
+        const filter = el('select', { ariaLabel: 'Which clips to show', onchange: () => { show = filter.value; current = undefined; stop(); refill(); draw() } },
+          ...Object.entries(filters).map(([key, [name, test]]) =>
+            el('option', { value: key, textContent: `${name} (${state.clips.filter(test).length})`, selected: key === show })))
+        const header = el('header', {},
+          el('div', { className: 'now' },
+            el('div', {},
+              el('div', { className: 'soft', textContent: `${state.voice}: ${made} of ${state.clips.length} clips made` }),
+              clip && el('div', { textContent: [clip.romanized, clip.english].filter(Boolean).join(' · ') }),
+              clip?.take?.status === 'bad' && el('div', { className: 'bad', textContent: 'Marked bad. "npm run voice make" remakes it.' })),
+            clip && el('div', { className: 'fa', lang: 'fa', textContent: clip.text })),
+          el('div', { className: 'row' },
+            button(playing ? 'Pause (Space)' : 'Play the list (Space)', () => (playing ? stop() : playList(current)), { className: 'main', disabled: shown.length === 0 }),
+            button(clip?.take?.status === 'bad' ? 'Not bad after all (B)' : 'Bad (B)', markBad, { disabled: !clip?.take }),
+            filter,
+            state.samples.length > 0 && button('Voices', () => { stop(); view = 'sample'; draw() })))
+        const list = el('ul', {}, ...shown.slice(0, 400).map((id) => {
+          const item = byId(id)
+          return el('li', { className: id === current ? 'current' : '' },
+            item.take ? button('▶', () => { run++; playing = false; current = id; draw(); play(`/clip/${id}?${item.take.number}`) }, { className: 'play', ariaLabel: `Play ${item.english}` }) : el('span'),
+            el('span', {},
+              el('span', { textContent: item.english }),
+              item.take?.status === 'bad' && el('span', { className: 'bad', textContent: ' Bad' }),
+              item.take?.source === 'own' && el('span', { className: 'soft', textContent: ' (your voice)' }),
+              item.take?.doubt && el('div', { className: 'soft', textContent: item.take.doubt })),
+            el('span', { className: 'fa', lang: 'fa', textContent: item.text }),
+            button('Fix', () => { fixing = fixing === id ? undefined : id; draw() }, { ariaExpanded: String(fixing === id) }),
+            fixing === id && drawFix(item))
+        }))
+        return [header, el('main', {},
+          shown.length === 0 && el('p', { textContent: 'Nothing here.' }),
+          list,
+          shown.length > 400 && el('p', { textContent: `The first 400 of ${shown.length} are listed. All of them play.` }))]
+      }
+
+      function draw() {
+        // Typing in a fix box must survive a redraw.
+        const before = document.querySelector('.fix input[type=text]')
+        const content = view === 'sample' ? drawSample() : drawCheck()
+        app.replaceChildren(...[problem && el('p', { role: 'alert', textContent: problem }), content].flat().filter(Boolean))
+        const box = document.querySelector('.fix input[type=text]')
+        if (box && box.id === before?.id) box.value = before.value
+        if (playing) document.querySelector('li.current')?.scrollIntoView({ block: 'center' })
+      }
+
+      state = await (await fetch('/state')).json()
+      view = state.voice ? 'check' : 'sample'
+      refill()
+      if (shown.length === 0) { show = state.voice ? 'made' : show; refill() }
+      draw()
+    </script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "voice": "Sulafat",
+  "voicesToTry": [
+    "Kore",
+    "Sulafat",
+    "Achird"
+  ],
+  "model": "gemini-3.8-flash-tts",
+  "style": "calm, clear and neutral",
+  "clipsPerRequest": 40,
+  "secondsBetweenRequests": 21
+}

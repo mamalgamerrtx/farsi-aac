@@ -1,0 +1,166 @@
+// Plays the recorded clips. It doesn't care who made them: Gemini or a person.
+import clipNumbers from '../data/voice.json'
+
+const recorded = clipNumbers as Record<string, number>
+export const hasClip = (id: string) => id in recorded
+export const clipCount = () => Object.keys(recorded).length
+
+export interface Step {
+  clip: string
+  /** Seconds of quiet before the next clip. */
+  pause: number
+}
+
+// ---------- The sound system ----------
+
+let context: AudioContext | undefined
+
+/** Must run inside a tap: phones allow sound to start only from one. */
+function wakeUp(): AudioContext | undefined {
+  if (typeof AudioContext === 'undefined') return undefined
+  if (!context || context.state === 'closed') {
+    // Without this, an iPhone on silent plays nothing. A person's voice should always work.
+    const session = (navigator as { audioSession?: { type: string } }).audioSession
+    if (session) session.type = 'playback'
+    context = new AudioContext()
+  }
+  // A phone call or a locked screen pauses it, so ask again on every tap.
+  if (context.state !== 'running') void context.resume().catch(() => undefined)
+  return context
+}
+
+const timeLimit = <T>(work: Promise<T>, seconds: number): Promise<T> =>
+  Promise.race([
+    work,
+    new Promise<never>((_, fail) => setTimeout(() => fail(new Error('Too slow')), seconds * 1000)),
+  ])
+
+// ---------- Loading ----------
+
+/** Decoded clips, the most recently used last. */
+const loaded = new Map<string, Promise<AudioBuffer>>()
+const clipsToKeep = 150
+
+async function fetchClip(audio: AudioContext, id: string): Promise<AudioBuffer> {
+  // The number goes up when a clip is remade, so the phone doesn't play an old copy.
+  const response = await fetch(`${import.meta.env.BASE_URL}voice/${id}.mp3?${recorded[id]}`)
+  if (!response.ok) throw new Error(`No sound file for ${id}`)
+  return audio.decodeAudioData(await response.arrayBuffer())
+}
+
+function load(audio: AudioContext, id: string): Promise<AudioBuffer> {
+  const clip = loaded.get(id) ?? fetchClip(audio, id)
+  loaded.delete(id)
+  loaded.set(id, clip)
+  // Try again next time, rather than remember a failure.
+  clip.catch(() => loaded.delete(id))
+  if (loaded.size > clipsToKeep) loaded.delete(loaded.keys().next().value!)
+  return clip
+}
+
+/** Gets clips ready, so that they start the moment they are needed. Call it from a tap. */
+export function prepare(ids: string[]) {
+  const audio = wakeUp()
+  if (!audio) return
+  for (const id of ids) if (hasClip(id)) void load(audio, id).catch(() => undefined)
+}
+
+/** Where the sound really starts and ends. MP3 files add a little silence to both ends. */
+export function soundEdges(samples: Float32Array, rate: number): { start: number; length: number } {
+  const quiet = 0.004
+  const first = samples.findIndex((sample) => Math.abs(sample) > quiet)
+  if (first < 0) return { start: 0, length: samples.length / rate }
+  const last = samples.findLastIndex((sample) => Math.abs(sample) > quiet)
+  const start = Math.max(0, first / rate - 0.01)
+  return { start, length: Math.min(samples.length / rate, last / rate + 0.03) - start }
+}
+
+// ---------- Playing ----------
+
+let volume: GainNode | undefined
+let playing: AudioBufferSourceNode[] = []
+/** Goes up with every start and stop, so an older sentence knows it is over. */
+let turn = 0
+
+export function stopClips() {
+  turn++
+  if (!volume || !context) return
+  // A very short fade: stopping dead makes a click.
+  const { gain } = volume
+  const now = context.currentTime
+  gain.cancelScheduledValues(now)
+  gain.setValueAtTime(gain.value, now)
+  gain.linearRampToValueAtTime(0, now + 0.02)
+  for (const source of playing) source.stop(now + 0.03)
+  playing = []
+  volume = undefined
+}
+
+/**
+ * Plays clips one after the other. Call it from a tap. Resolves at the end, or
+ * when something else takes over, and throws when it can't play.
+ */
+export async function playClips(steps: Step[], delay = 0): Promise<void> {
+  stopClips()
+  const mine = turn
+  const audio = wakeUp()
+  if (!audio) throw new Error('This browser has no sound system.')
+
+  const start = audio.currentTime + delay
+  const buffers = await timeLimit(Promise.all(steps.map((step) => load(audio, step.clip))), 6)
+  if (mine !== turn) return
+  if (audio.state !== 'running') {
+    try {
+      await timeLimit(audio.resume(), 1.5)
+    } catch (error) {
+      // Phones can lose the sound system for good. A new one starts at the next tap.
+      if (context === audio) {
+        context = undefined
+        loaded.clear()
+        void audio.close().catch(() => undefined)
+      }
+      throw error
+    }
+    if (mine !== turn) return
+  }
+
+  const output = audio.createGain()
+  output.connect(audio.destination)
+  volume = output
+  let at = Math.max(start, audio.currentTime + 0.02)
+  playing = steps.map((step, i) => {
+    const buffer = buffers[i]!
+    const edges = soundEdges(buffer.getChannelData(0), buffer.sampleRate)
+    const source = audio.createBufferSource()
+    source.buffer = buffer
+    source.connect(output)
+    source.start(at, edges.start, edges.length)
+    at += edges.length + step.pause
+    return source
+  })
+  const last = playing.at(-1)
+  await new Promise<void>((done) => {
+    if (last) last.onended = () => done()
+    else done()
+  })
+  output.disconnect()
+}
+
+/** Two soft notes, to get someone's attention even with no Farsi voice. */
+export function chime() {
+  const audio = wakeUp()
+  if (!audio) return
+  const start = audio.currentTime
+  for (const [i, pitch] of [660, 880].entries()) {
+    const note = audio.createOscillator()
+    const level = audio.createGain()
+    const at = start + i * 0.25
+    note.frequency.value = pitch
+    level.gain.setValueAtTime(0, at)
+    level.gain.linearRampToValueAtTime(0.25, at + 0.03)
+    level.gain.linearRampToValueAtTime(0, at + 0.45)
+    note.connect(level).connect(audio.destination)
+    note.start(at)
+    note.stop(at + 0.5)
+  }
+}

@@ -1,0 +1,528 @@
+:root {
+  color-scheme: light;
+  --ink: #1d2126;
+  --soft-ink: #474d55;
+  --ground: #eef0f3;
+  --dark: #3d444f;
+  --gap: 6px;
+  font-family: 'Vazirmatn Variable', Vazirmatn, Tahoma, sans-serif;
+  color: var(--ink);
+  background: var(--ground);
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  white-space: normal;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid #0b57d0;
+  outline-offset: 1px;
+}
+
+.app {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: var(--gap);
+  height: 100vh;
+  height: 100dvh;
+  padding: max(var(--gap), env(safe-area-inset-top)) max(var(--gap), env(safe-area-inset-right))
+    max(var(--gap), env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Message bar */
+
+.message-bar {
+  display: flex;
+  gap: var(--gap);
+  height: 76px;
+}
+
+.message {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 4px 10px;
+  background: #fff;
+  border: 1px solid #b9bfc8;
+  border-radius: 10px;
+  scrollbar-width: none;
+}
+
+.token {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  min-width: 40px;
+  padding: 0 4px;
+  font-size: 20px;
+  line-height: 1.5;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+}
+
+.token.active {
+  border-bottom-color: #2f8f46;
+}
+
+.restore {
+  min-height: 48px;
+  padding: 0 14px;
+  background: #fff;
+  border: 2px solid var(--dark);
+  border-radius: 10px;
+}
+
+.control {
+  flex: none;
+  min-width: 44px;
+  min-height: 48px;
+  padding: 0 6px;
+  color: #fff;
+  background: var(--dark);
+  border: 0;
+  border-radius: 10px;
+}
+
+.message-bar .control {
+  width: 88px;
+}
+
+.control:active {
+  background: #15181c;
+}
+
+.control:disabled {
+  color: #5d646e;
+  background: #d5d9df;
+  cursor: default;
+}
+
+/* Verb strip */
+
+.verb-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--gap);
+  height: 52px;
+}
+
+.verb-strip.people {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.strip-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0 2px;
+  overflow: hidden;
+  container-type: inline-size;
+  line-height: 1.35;
+  background: #e3f3e6;
+  border: 1.5px solid #6fae7d;
+  border-radius: 10px;
+}
+
+.strip-button small {
+  font-size: 12px;
+  color: var(--soft-ink);
+}
+
+.strip-button:active {
+  background: #bfe4c3;
+}
+
+.strip-button[aria-pressed='true'] {
+  color: #fff;
+  background: #1f6b34;
+  border-color: #1f6b34;
+}
+
+.strip-button[aria-pressed='true'] small {
+  color: #fff;
+}
+
+.strip-button:disabled {
+  color: transparent;
+  background: transparent;
+  border-color: #cdd2d9;
+  cursor: default;
+}
+
+.strip-button:disabled small {
+  color: #636a74;
+}
+
+/* Board */
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(52px, 1fr));
+  gap: var(--gap);
+  overflow-y: auto;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 100%;
+  height: 100%;
+  padding: 2px;
+  overflow: hidden;
+  container-type: inline-size;
+  background: #fff;
+  border: 1.5px solid rgb(0 0 0 / 14%);
+  border-radius: 10px;
+}
+
+.cell:active {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+/* Takes the room that the label leaves. */
+.picture {
+  position: relative;
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  max-height: 64px;
+}
+
+.picture img,
+.picture svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.picture .mirror {
+  transform: scaleX(-1);
+}
+
+.glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.label {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: 4px;
+  max-width: 100%;
+}
+
+/* As large as fits on one line. Below --wrap it goes to two lines instead, and
+   only a very long single word makes it smaller than that. See FitText.tsx. */
+.fit {
+  --largest: 18px;
+  --wrap: 14px;
+  font-size: var(--wrap);
+  font-size: min(
+    max(var(--wrap), min(var(--largest), 98cqi / var(--line))),
+    98cqi / var(--word)
+  );
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.fit.long {
+  --wrap: 12px;
+  line-height: 1.15;
+}
+
+.hint {
+  flex: none;
+  max-width: 100%;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--soft-ink);
+}
+
+.english {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder {
+  border: 2px solid #6b727d;
+  border-radius: 4px 14px 10px 10px;
+}
+
+.folder[aria-current] {
+  color: #fff;
+  background: var(--dark);
+  border-color: var(--dark);
+}
+
+.folder[aria-current] .hint {
+  color: #fff;
+}
+
+.folder[aria-current] .picture {
+  background: #fff;
+  border-radius: 8px;
+}
+
+.empty {
+  grid-area: 2 / 1 / span 3 / span 5;
+  align-self: center;
+  margin: 0;
+  padding: 12px;
+  text-align: center;
+}
+
+/* Bottom bar */
+
+.bottom-bar {
+  display: flex;
+  gap: var(--gap);
+}
+
+.bottom-bar .control {
+  flex: 1;
+}
+
+.bottom-bar .no {
+  color: var(--ink);
+  font-weight: 700;
+  background: #f7cbd8;
+  border: 2px solid #a8324f;
+}
+
+.bottom-bar .no:active {
+  background: #eb9db3;
+}
+
+.bottom-bar .later {
+  color: #474d55;
+  background: #d5d9df;
+}
+
+.bottom-bar .gear {
+  flex: 0 0 48px;
+}
+
+.gear svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Notices sit over the message controls' neighbor, the verb strip, so the board never moves. */
+
+.notice-area {
+  position: absolute;
+  inset: calc(max(var(--gap), env(safe-area-inset-top)) + 76px + var(--gap)) var(--gap) auto;
+  pointer-events: none;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  margin: 0;
+  padding: 4px 12px;
+  text-align: center;
+  background: #fff3c4;
+  border: 2px solid #8a6100;
+  border-radius: 10px;
+}
+
+/* Settings */
+
+.settings {
+  width: min(440px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 18px;
+  overflow-y: auto;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #b9bfc8;
+  border-radius: 14px;
+}
+
+.settings::backdrop {
+  background: rgb(20 24 30 / 45%);
+}
+
+.settings h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.settings .control {
+  width: 100%;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  border-bottom: 1px solid #dfe3e8;
+  cursor: pointer;
+}
+
+.switch input {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  accent-color: #1f6b34;
+}
+
+.switch small {
+  display: block;
+  color: var(--soft-ink);
+}
+
+.credits {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--soft-ink);
+}
+
+.credits a {
+  color: #0b57d0;
+}
+
+/* Phones: five columns and two screens. Same width as useIsPhone.ts. */
+
+@media (max-width: 699px) {
+  :root {
+    --gap: 4px;
+  }
+
+  .message-bar {
+    height: 62px;
+  }
+
+  .message-bar .control {
+    width: 52px;
+    padding: 0 2px;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .token {
+    font-size: 17px;
+  }
+
+  .verb-strip {
+    height: 46px;
+  }
+
+  .strip-button small {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  /* Six people don't fit in one row, so the second row covers the board while choosing. */
+  .verb-strip.people {
+    z-index: 1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: 46px;
+    height: calc(2 * 46px + 2 * var(--gap));
+    margin-bottom: calc(-46px - 2 * var(--gap));
+    background: var(--ground);
+  }
+
+  .board {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: repeat(8, minmax(52px, 1fr));
+  }
+
+  .fit {
+    --largest: 16px;
+    --wrap: 12px;
+  }
+
+  .fit.long {
+    --wrap: 10.5px;
+  }
+
+  .hint {
+    font-size: 11px;
+  }
+
+  .bottom-bar .control {
+    padding: 0 1px;
+    font-size: 14px;
+  }
+
+  .bottom-bar .no {
+    font-size: 17px;
+  }
+
+  .bottom-bar .gear {
+    flex: 0 0 44px;
+  }
+
+  .notice-area {
+    inset-block-start: calc(max(var(--gap), env(safe-area-inset-top)) + 62px + var(--gap));
+  }
+
+  .notice {
+    min-height: 46px;
+    font-size: 14px;
+  }
+}

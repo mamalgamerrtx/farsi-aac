@@ -1,0 +1,187 @@
+// Turns button presses into words, and picks the right form of each verb.
+import {
+  findItem,
+  thatFormAfter,
+  verbForms,
+  type Item,
+  type Person,
+  type VerbForm,
+} from '../data/board'
+
+export type Token = WordToken | VerbToken
+
+interface WordToken {
+  kind: 'word'
+  id: string
+  /** Chosen when pressed, so changing the «شما» switch never rewrites a message. */
+  polite: boolean
+}
+
+export interface VerbToken {
+  kind: 'verb'
+  id: string
+  verb: string
+  form: VerbForm
+  negative: boolean
+  person: Person
+  /** The form and person to go back to when a strip button is switched off. */
+  startForm: VerbForm
+  startPerson: Person
+}
+
+/** The five fixed buttons above the board, from the right. */
+export type StripSlot = 'negative' | 'past' | 'that_form' | 'command' | 'other_people'
+
+export const people: { person: Person; label: string }[] = [
+  { person: 'I', label: 'من' },
+  { person: 'you', label: 'تو' },
+  { person: 'he_she', label: 'اون' },
+  { person: 'we', label: 'ما' },
+  { person: 'you_plural', label: 'شما' },
+  { person: 'they', label: 'اونا' },
+]
+
+const pronouns: Record<string, Person> = {
+  'home-i': 'I',
+  'home-you-informal': 'you',
+  'home-he-she': 'he_she',
+  'home-we': 'we',
+  'home-you-polite': 'you_plural',
+  'home-they': 'they',
+}
+
+/** After one of these, a pronoun isn't doing the action: «با تو می‌رم». */
+const prepositions = new Set([
+  'home-with',
+  'home-from-than',
+  'home-to',
+  'home-for',
+  'home-in-at',
+  'words-like-similar-to',
+  'words-without',
+])
+const objectMarker = 'home-ra'
+
+/** These start a new thought, so «می‌خوام» no longer changes the next verb. */
+const newThought = new Set(['words-but', 'words-because'])
+
+// ---------- Text ----------
+
+export function verbText(token: VerbToken): string | undefined {
+  const key = token.negative ? (`${token.form}_negative` as const) : token.form
+  return verbForms(token.verb)[key]?.[token.person]
+}
+
+const politeText = (item: Item, polite: boolean) => (polite && item.label_polite) || undefined
+
+export function tokenLabel(token: Token): string {
+  if (token.kind === 'verb') return verbText(token) ?? ''
+  const item = findItem(token.id)
+  return item ? (politeText(item, token.polite) ?? item.label) : ''
+}
+
+export function tokenSpoken(token: Token): string {
+  if (token.kind === 'verb') return verbText(token) ?? ''
+  const item = findItem(token.id)
+  return item ? (politeText(item, token.polite) ?? item.spoken) : ''
+}
+
+/** Joins the words. The question mark of «می‌شه؟» moves to the end. */
+export function messageText(tokens: Token[], textOf: (token: Token) => string): string {
+  let question = false
+  const words = tokens.map((token, i) => {
+    const text = textOf(token)
+    if (i === tokens.length - 1 || !text.endsWith('؟')) return text
+    question = true
+    return text.slice(0, -1)
+  })
+  const text = words.join(' ')
+  return question && !text.endsWith('؟') ? `${text}؟` : text
+}
+
+// ---------- Adding a word ----------
+
+/** Who is doing the action: the last pronoun that is a subject. */
+function subjectOf(words: Token[]): Person | undefined {
+  for (let i = words.length - 1; i >= 0; i--) {
+    const person = pronouns[words[i]!.id]
+    const before = words[i - 1]?.id ?? ''
+    const after = words[i + 1]?.id
+    if (person && !prepositions.has(before) && after !== objectMarker) return person
+  }
+  return undefined
+}
+
+function newVerb(item: Item, message: Token[]): VerbToken {
+  const forms = verbForms(item.verb!)
+  const lastVerbAt = message.findLastIndex((token) => token.kind === 'verb')
+  const lastVerb = message[lastVerbAt] as VerbToken | undefined
+  const between = message.slice(lastVerbAt + 1)
+
+  const thoughtAt = between.findLastIndex((token) => newThought.has(token.id))
+  const sinceThought = between.slice(thoughtAt + 1)
+  const linkedVerb =
+    thoughtAt < 0 && lastVerb && thatFormAfter.has(lastVerb.id) ? lastVerb : undefined
+
+  const wantsThatForm =
+    linkedVerb !== undefined || sinceThought.some((token) => thatFormAfter.has(token.id))
+
+  // «تو می‌خوای» then «می‌رم» gives «بری»: the second verb keeps the same person.
+  let person = subjectOf(sinceThought) ?? subjectOf(between) ?? linkedVerb?.person ?? 'I'
+  let form: VerbForm = 'present'
+  if (wantsThatForm && forms.that_form) form = 'that_form'
+  if (!forms.present) {
+    // «تموم شد» only exists in the past, about a thing.
+    form = 'past'
+    person = 'he_she'
+  }
+  return {
+    kind: 'verb',
+    id: item.id,
+    verb: item.verb!,
+    form,
+    negative: false,
+    person,
+    startForm: form,
+    startPerson: person,
+  }
+}
+
+export function newToken(item: Item, message: Token[], polite: boolean): Token {
+  return item.verb ? newVerb(item, message) : { kind: 'word', id: item.id, polite }
+}
+
+// ---------- The verb strip ----------
+
+/** What the verb becomes when a strip button is pressed, or undefined if it has no such form. */
+export function applySlot(
+  token: VerbToken,
+  slot: Exclude<StripSlot, 'other_people'>,
+  polite: boolean,
+): VerbToken | undefined {
+  let next: VerbToken
+  if (slot === 'negative') {
+    next = { ...token, negative: !token.negative }
+  } else if (token.form === slot) {
+    const form = token.startForm === slot ? 'present' : token.startForm
+    next = { ...token, form, person: token.startPerson }
+  } else {
+    next = { ...token, form: slot, person: token.startPerson }
+    if (slot === 'command') {
+      next.person = polite || token.startPerson === 'you_plural' ? 'you_plural' : 'you'
+    }
+  }
+  return verbText(next) === undefined ? undefined : next
+}
+
+/** The same verb for another person, or undefined if it has no such form. */
+export function withPerson(token: VerbToken, person: Person): VerbToken | undefined {
+  const next = { ...token, person, startPerson: person }
+  if (verbText(next) !== undefined) return next
+  // Only «تو» and «شما» can be told to do something.
+  const statement = { ...next, form: token.startForm }
+  return verbText(statement) === undefined ? undefined : statement
+}
+
+export const lastVerbIndex = (message: Token[]) =>
+  message.findLastIndex((token) => token.kind === 'verb')
