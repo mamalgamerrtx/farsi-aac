@@ -1,0 +1,62 @@
+import { findCategory, firstWords, steps, whatCategories, type Step } from '../data/categories'
+import { CategoryButton, Grid, hue, Pages, Word, type Words } from './Words'
+
+/** Where the person is: a step, and the category that is open in it. */
+export interface Place {
+  step: Step
+  category?: string
+  page: number
+}
+export const topOf = (step: Step): Place => ({ step, page: 1 })
+
+interface Props {
+  words: Words
+  place: Place
+  onPlace: (place: Place) => void
+}
+
+/** One question at a time. Any step can be pressed at any moment, so none has to be answered. */
+export function Steps({ words, place, onPlace }: Props) {
+  const { settings, isPhone, onWord } = words
+  const { step } = place
+  const category = step === 'phrases' ? 'phrases' : place.category
+  const open = (id: string) => onPlace({ step, category: id, page: 1 })
+
+  let body
+  if (category) {
+    body = <Pages words={words} category={findCategory(category)} page={place.page} onPage={(page) => onPlace({ ...place, page })} />
+  } else if (step === 'what') {
+    body = (
+      <Grid columns={isPhone ? 2 : 4} rows={isPhone ? 4 : 2}>
+        {whatCategories.map((each) => <CategoryButton key={each.id} category={each} settings={settings} onPress={() => open(each.id)} />)}
+      </Grid>
+    )
+  } else {
+    const first = step === 'do' ? firstWords.do : firstWords.who
+    const more = findCategory(step === 'do' ? 'do' : 'people')
+    body = (
+      <div className="first">
+        <Grid columns={isPhone ? 2 : 3} rows={isPhone ? 3 : 2}>
+          {first.map((item) => <Word key={item.id} item={item} settings={settings} onPress={() => onWord(item)} />)}
+        </Grid>
+        <button type="button" className="opens" style={hue(more.hue)} onClick={() => open(more.id)}>
+          {step === 'do' ? 'کارهای دیگه' : 'آدم‌های دیگه'}
+        </button>
+      </div>
+    )
+  }
+  const shownHue = category ? findCategory(category).hue : steps.find(({ id }) => id === step)!.hue
+  return (
+    <main className="steps tinted" style={hue(shownHue)}>
+      <nav className="band" aria-label="قدم‌ها">
+        {steps.map((each) => (
+          <button key={each.id} type="button" aria-label={each.label} style={hue(each.hue)} aria-current={each.id === step ? 'step' : undefined} onClick={() => onPlace(topOf(each.id))}>
+            {each.label}
+            {settings.showEnglish && <small lang="en" dir="ltr">{each.english}</small>}
+          </button>
+        ))}
+      </nav>
+      {body}
+    </main>
+  )
+}

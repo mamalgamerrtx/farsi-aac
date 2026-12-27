@@ -61,7 +61,7 @@ describe('the form after «want»', () => {
   it('only changes the next verb', () => expect(say(want, go, 'home-verb-eat')).toBe('می‌خوام برم می‌خورم'))
 })
 
-describe('the verb strip', () => {
+describe('changing the verb', () => {
   const verb = (...ids: string[]) => press(...ids).at(-1) as VerbToken
   const label = (token: VerbToken | undefined) => token && tokenLabel(token)
   const iGo = verb(go)

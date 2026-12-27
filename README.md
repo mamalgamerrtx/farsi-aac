@@ -2,7 +2,7 @@
 
 A right-to-left communication board for Farsi speakers who are non-speaking or minimally speaking. React, Vite and TypeScript, with no server and no database: messages and settings stay on the person's device.
 
-This is phase 4: the working board, a recorded voice, and everything that lets a person make the board their own. No speech therapist has reviewed it yet.
+The board asks one question at a time, so little is on the screen at once: who, what, doing what. That order puts the verb last, as Farsi usually does: «من آب می‌خوام». It has a recorded voice, and a person can make it their own. No speech therapist has reviewed it yet.
 
 ## Run it
 
@@ -11,24 +11,30 @@ You need Node 22.18 or newer.
 ```bash
 npm install
 npm run dev      # open the address it prints
-npm test         # grammar, word list, button, keyboard and voice tests
+npm test         # grammar, word list, category, button, keyboard and voice tests
 npm run build    # makes dist/
 ```
 
 To try it on a phone on the same Wi-Fi, run `npm run dev -- --host` and open the "Network" address. Recording a voice doesn't work there: browsers allow the microphone only on `localhost` and on `https` pages.
 
+## The board
+
+- **Steps:** «کی؟», «چی؟», «چیکار؟» and «جمله‌ها». A word moves on to the next step. Any step can be pressed at any time or skipped, «حذف» goes back to the step of the deleted word, and settings can turn the moving off.
+- **White speaks, color opens.** Every white button says something. Every colored button opens a category or a page.
+- **Nothing that can't be used is shown.** Its place stays empty, so nothing else moves.
+- **Pages:** a category shows a few words at a time, with a number for each page.
+- **Always there:** «نه», «آره», «فوری» (stop, help, pain, bathroom, a break and more, which always speak at once) and «بیشتر».
+
 ## Make it personal
 
-Everything here is saved in the person's own browser and sent nowhere.
+Everything here is saved in the person's own browser and sent nowhere. It is all under «بیشتر».
 
-- **Own buttons:** open a folder and press «دکمه اضافه کن», or use the first button in settings. A button has a text, and if you like a longer sentence to say, a photo or one of the board's drawings, and a recording.
-- **Favorites (the star):** a page for the words and messages a person uses most. If the message bar has something in it, an empty place offers to keep exactly that.
-- **Interests:** an empty folder for whatever the person loves.
-- **Name:** set it in settings and «من … هستم» says it.
+- **Own buttons:** a text, and if you like a photo or one of the board's drawings, a longer sentence to say, and a recording. If there is a message, it can become a button as it is. New buttons go to «دکمه‌های من», or to a category of your choice, after its own words.
+- **Name:** «من … هستم» says it.
 - **Keyboard:** Farsi letters with word suggestions. Settings has an alphabetical layout with wider keys.
-- **Button size:** bigger buttons show fewer columns at a time. Rows and columns keep their order.
+- **Settings:** pictures on or off, one color or a color for each category, bigger buttons, moving on by itself, saying each word, «شما», and English under the words.
 
-Own buttons go only in places that are free, and nothing on the board ever moves by itself.
+Bigger buttons mean fewer on a page. For one size, a button is always in the same place.
 
 ## Make the voice
 
@@ -74,9 +80,10 @@ Read on December 27, 2026, in the version dated April 28, 2026. This isn't legal
 | Path | What it does |
 | --- | --- |
 | `src/data/words.json` | Every word, phrase, position and verb form |
+| `src/data/categories.ts` | The steps, the categories and their colors, and what each one shows |
 | `src/data/pictures.json` | Which picture goes with which word |
 | `src/data/board.ts` | Loads both files and gives them types |
-| `src/lib/grammar.ts` | Picks the verb form, and what the five strip buttons do |
+| `src/lib/grammar.ts` | Picks the verb form, and what the verb forms do |
 | `src/lib/message.ts` | Add, change, delete, clear and bring back |
 | `src/lib/speech.ts` | Decides what speaks: the clips, the device's voice, or neither |
 | `src/lib/player.ts` | Loads and plays the clips |
@@ -84,17 +91,17 @@ Read on December 27, 2026, in the version dated April 28, 2026. This isn't legal
 | `public/voice/` | The clips |
 | `voice/` | The voice maker. It never goes into the app |
 | `src/lib/storage.ts` | Saves the message and settings on the device |
-| `src/lib/personal.ts` | Own buttons, favorites and the name, and which places are free |
+| `src/lib/personal.ts` | Own buttons and the name, and which places are free |
 | `src/lib/media.ts` | Saves photos and recordings in the browser's database (IndexedDB) |
 | `src/lib/recorder.ts` | Records a voice and turns it into a WAV that every browser can play |
 | `src/lib/typing.ts` | Finds clips for typed text, and suggests words |
-| `src/lib/screens.ts` | How many columns show at each button size |
+| `src/lib/pages.ts` | Cuts a category into pages, for each button size |
 | `src/components/` | What you see |
 | `public/symbols/` | The pictures, with their credits in `LICENSE.md` |
 
 ## Common changes
 
-**Correct a word.** Edit `label` (what the button shows) and `spoken` (what the voice says) in `words.json`. For a verb, also edit its forms under `verbs`. Don't move words to new positions: people remember where a button is. Don't put new words in columns 6 to 10 of a folder either: people's own buttons are there.
+**Correct a word.** Edit `label` (what the button shows) and `spoken` (what the voice says) in `words.json`. For a verb, also edit its forms under `verbs`. Don't change positions in `words.json` later: the pages follow them, and people remember where a button is. Don't put new words in columns 6 to 10 of a folder either: people's own buttons are saved there.
 
 **Change a picture.** Put an SVG in `public/symbols/` and name it in `pictures.json`. Besides `file`, a word can have a `glyph` (a big character) or a `swatch` (a color). With no entry, the button shows only the word, which is better than a misleading picture.
 
@@ -104,7 +111,7 @@ A verb button shows the "I" form. When it is pressed, the app picks a form:
 
 1. **Person:** the last pronoun since the last verb. A pronoun after a preposition («با تو») or before «رو» isn't doing the action, so it is skipped. With no pronoun, it's "I".
 2. **After «می‌خوام» and similar words:** the next verb takes the form that follows them, and keeps the same person: «تو می‌خوای بری». The list is `layout.verb_rules.that_form_after` in `words.json`. «چون» and «ولی» end this.
-3. **The strip:** not, past, after "want", telling someone, and other people. It always changes the last verb, which is underlined in the message.
+3. **By hand:** the button beside the message turns the last verb into its opposite, and «شکل‌های دیگه» has the past, after "want", telling someone, and other people.
 
 The app never reorders what the person pressed.
 
@@ -121,7 +128,7 @@ Typed text and own buttons work the same way. A recording comes first. Without o
 ## Known limits
 
 - Clips joined into a sentence sound less smooth than a ready-made phrase.
-- A noun doesn't change the verb: «مامان» then «میاد» needs the "other people" button. «مامان می‌خوام» can mean "I want Mom", so the app doesn't guess.
+- A noun doesn't change the verb: «مامان» then «میاد» needs «شکل‌های دیگه». «مامان می‌خوام» can mean "I want Mom", so the app doesn't guess.
 - «من و تو» doesn't become "we" by itself.
 - There is no backup yet. If the browser's data is cleared, the person's own buttons, photos and recordings are gone. Browsers can also clear the data of a page that isn't used for a while.
 - The keyboard adds and deletes at the end of the text only.

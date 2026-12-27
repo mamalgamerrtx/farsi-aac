@@ -1,0 +1,113 @@
+import type { CSSProperties, ReactNode } from 'react'
+import { pictureFor, type Item } from '../data/board'
+import type { Category } from '../data/categories'
+import { pagesOf, shapeOf, type Shape, type Slot } from '../lib/pages'
+import { showButton, showItem, type Personal, type PersonalButton, type Shown } from '../lib/personal'
+import type { Settings } from '../lib/storage'
+import { FitText } from './FitText'
+import { PictureView } from './PictureView'
+
+// One rule holds everywhere: a white button speaks, a colored button opens something.
+
+/** What every page of words needs to know. */
+export interface Words {
+  settings: Settings
+  isPhone: boolean
+  personal: Personal
+  onWord: (item: Item) => void
+  onPersonal: (button: PersonalButton) => void
+  onNew: () => void
+}
+
+export const number = (value: number) => value.toLocaleString('fa')
+export const hue = (value: number) => ({ '--h': value }) as CSSProperties
+
+/** Only these need the small text. The other look-alikes are in different categories. */
+const needsHint = new Set(['home-who', 'home-when', 'time-nine'])
+
+function Face({ shown, settings, hint }: { shown: Shown; settings: Settings; hint?: string | null }) {
+  const { picture, label, english } = shown
+  // A color is the word itself, so it stays without pictures too.
+  const drawing = settings.pictures || (picture && 'swatch' in picture) ? picture : undefined
+  return (
+    <>
+      <PictureView picture={drawing} />
+      <FitText text={label} />
+      {hint && <small>{hint}</small>}
+      {settings.showEnglish && english && <small className="english" lang="en" dir="ltr">{english}</small>}
+    </>
+  )
+}
+
+export function Word({ item, settings, onPress }: { item: Item; settings: Settings; onPress: () => void }) {
+  const shown = showItem(item, settings.polite)
+  return (
+    <button type="button" className="word" aria-label={shown.hint ? `${shown.label} (${shown.hint})` : shown.label} onClick={onPress}>
+      <Face shown={shown} settings={settings} hint={needsHint.has(item.id) ? shown.hint : undefined} />
+    </button>
+  )
+}
+
+/** Always the same number of rows, so buttons keep their size on a page that isn't full. */
+export function Grid({ columns, rows, children }: Shape & { children: ReactNode }) {
+  return <div className="grid" style={{ '--columns': columns, '--rows': rows } as CSSProperties}>{children}</div>
+}
+
+interface PagesProps {
+  words: Words
+  category: Category
+  page: number
+  onPage: (page: number) => void
+}
+
+/** One page of a category, and a number for each page. */
+export function Pages({ words, category, page, onPage }: PagesProps) {
+  const { settings, isPhone, personal, onWord, onPersonal } = words
+  const shape = shapeOf(settings.size, isPhone, category.phrases)
+  const pages = pagesOf(category, shape, personal.buttons)
+  // Bigger buttons, a turned phone or a deleted button can leave fewer pages than before.
+  const shownPage = Math.min(page, Math.max(1, pages.length))
+  const show = (slot: Slot, i: number) => {
+    if (slot && 'item' in slot) return <Word key={slot.item.id} item={slot.item} settings={settings} onPress={() => onWord(slot.item)} />
+    const shown = slot && showButton(slot.button, settings.polite)
+    if (!shown) return <span key={i} />
+    return (
+      <button key={slot.button.id} type="button" className="word own" onClick={() => onPersonal(slot.button)}>
+        <Face shown={shown} settings={settings} />
+      </button>
+    )
+  }
+  return (
+    <section className="pages" aria-label={category.label}>
+      {pages.length > 0 ? <Grid {...shape}>{pages[shownPage - 1]!.map(show)}</Grid> : <Invitation onNew={words.onNew} />}
+      <nav className="numbers" aria-label="صفحه‌ها">
+        {pages.length > 1 && pages.map((_, i) => (
+          <button key={i} type="button" aria-label={`صفحه ${number(i + 1)}`} aria-current={shownPage === i + 1 ? 'page' : undefined} onClick={() => onPage(i + 1)}>
+            <span>{number(i + 1)}</span>
+          </button>
+        ))}
+      </nav>
+    </section>
+  )
+}
+
+function Invitation({ onNew }: { onNew: () => void }) {
+  return (
+    <div className="invitation">
+      <p>کلمه‌ها و جمله‌هایی که زیاد لازم داری، اینجا جمع کن.</p>
+      <button type="button" className="opens" onClick={onNew}>دکمه‌ی تازه بساز</button>
+    </div>
+  )
+}
+
+export function CategoryButton({ category, settings, onPress }: { category: Category; settings: Settings; onPress: () => void }) {
+  return (
+    <button type="button" className="opens category" style={hue(category.hue)} aria-label={`دسته ${category.label}`} onClick={onPress}>
+      {settings.pictures && <PictureView picture={pictureFor(category.picture)} />}
+      <span>
+        {category.label}
+        {settings.showEnglish && <small lang="en" dir="ltr">{category.english}</small>}
+      </span>
+    </button>
+  )
+}

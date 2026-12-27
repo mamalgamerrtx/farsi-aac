@@ -43,10 +43,10 @@ export function NameDialog({ letters, onClose }: { letters: Letters; onClose: ()
         <Recorder text={text} sound={sound} onChange={setSound} />
         {problem && <p className="problem" role="alert">{problem}</p>}
         <div className="dialog-buttons">
-          <button type="submit" className="control save">
+          <button type="submit" className="speak">
             ذخیره
           </button>
-          <button type="button" className="control" onClick={onClose}>
+          <button type="button" onClick={onClose}>
             لغو
           </button>
         </div>

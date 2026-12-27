@@ -1,34 +1,22 @@
 import { useEffect, useReducer, useState, useSyncExternalStore } from 'react'
 import { AddDialog, blankButton } from './components/AddDialog'
-import { Board, home } from './components/Board'
-import { ButtonDialog, notSaved } from './components/ButtonDialog'
-import { EditBar } from './components/EditBar'
+import { ButtonDialog } from './components/ButtonDialog'
+import { Header } from './components/Header'
 import { Keyboard } from './components/Keyboard'
-import { MessageBar } from './components/MessageBar'
 import { NameDialog } from './components/NameDialog'
-import { SettingsDialog } from './components/SettingsDialog'
-import { VerbStrip } from './components/VerbStrip'
-import { findItem, type Item, type Position } from './data/board'
-import { attention } from './lib/clips'
-import {
-  lastVerbIndex, newToken, textToken, typed, type Token, type VerbToken,
-} from './lib/grammar'
+import { Menu, MyButtons, Panel, Urgent, VerbForms, type MenuChoice } from './components/Panels'
+import { SettingsPanel } from './components/SettingsPanel'
+import { Steps, topOf, type Place } from './components/Steps'
+import { findItem, type Item } from './data/board'
+import { staysAfter, type Step } from './data/categories'
+import { lastVerbIndex, newToken, textToken, typed, type Token, type VerbToken } from './lib/grammar'
 import { messageReducer, typedText } from './lib/message'
-import {
-  favorites, freePlaces, nameButton, saveButton, spokenText, usePersonal, type PersonalButton,
-} from './lib/personal'
+import { nameButton, showItem, spokenText, usePersonal, type PersonalButton } from './lib/personal'
 import { chime } from './lib/player'
-import { columnsAtOnce, screenCount, screenOf } from './lib/screens'
 import {
-  findFarsiVoice,
-  onVoicesChanged,
-  prepareToken,
-  speakAttention,
-  speakMessage,
-  stopSpeaking,
-  type Problem,
+  findFarsiVoice, onVoicesChanged, prepareToken, speakAttention, speakMessage, stopSpeaking, type Problem,
 } from './lib/speech'
-import { loadMessage, loadSettings, saveMessage, saveSettings, usableTokens, type Settings } from './lib/storage'
+import { loadMessage, loadSettings, saveMessage, saveSettings, usableTokens } from './lib/storage'
 import { useIsPhone } from './lib/useIsPhone'
 
 function noticeFor(problem: Problem): string {
@@ -37,40 +25,44 @@ function noticeFor(problem: Problem): string {
   return 'صدا پخش نشد. پیام رو نشون بده.'
 }
 
-/** The window that is open over the board. */
-type Open =
-  | { window: 'settings' }
-  | { window: 'name' }
-  | { window: 'add'; place: Position }
-  | { window: 'button'; button: PersonalButton; isNew: boolean }
+/** What takes the place of the steps for a moment. */
+type OpenPanel = 'urgent' | 'forms' | 'menu' | 'keyboard' | 'buttons' | 'settings'
+/** The window that is open over everything. */
+type OpenWindow = { window: 'name' } | { window: 'add' } | { window: 'button'; button: PersonalButton; isNew: boolean }
 
-const number = (value: number) => value.toLocaleString('fa')
+/** After a word: its question is answered, so the next one comes. The last step stays open. */
+const nextStep: Partial<Record<Step, Step>> = { who: 'what', what: 'do' }
+
+/** The step to go back to when a word is deleted. */
+function stepOf(token: Token | undefined, isFirst: boolean): Step | undefined {
+  if (token?.kind === 'verb') return 'do'
+  if (token?.kind !== 'word') return undefined
+  const item = findItem(token.id)
+  if (item?.folder === 'phrases' || item?.type === 'social') return undefined
+  return item?.type === 'person' && isFirst ? 'who' : 'what'
+}
 
 export function App() {
   const [message, dispatch] = useReducer(messageReducer, undefined, loadMessage)
   const [settings, setSettings] = useState(loadSettings)
-  const [page, setPage] = useState(home)
-  const [screen, setScreen] = useState(1)
+  const [place, setPlace] = useState<Place>(topOf('who'))
+  const [panel, setPanel] = useState<OpenPanel>()
+  const [opened, setOpened] = useState<OpenWindow>()
   const [notice, setNotice] = useState<string>()
-  const [opened, setOpened] = useState<Open>()
-  const [typing, setTyping] = useState(false)
-  const [editing, setEditing] = useState(false)
-  /** The button that is waiting for its new place. */
-  const [moving, setMoving] = useState<PersonalButton>()
   /** True while «بگو» is reading the message, which turns it into a stop button. */
   const [reading, setReading] = useState(false)
   const personal = usePersonal()
   const isPhone = useIsPhone()
-  const columns = columnsAtOnce(settings.size, isPhone)
-  const screens = screenCount(columns)
   const voiceName = useSyncExternalStore(onVoicesChanged, () => findFarsiVoice()?.name)
 
   useEffect(() => saveMessage(message), [message])
   useEffect(() => saveSettings(settings), [settings])
 
   const { tokens } = message
-  const verbAt = lastVerbIndex(tokens)
-  const verb = tokens[verbAt] as VerbToken | undefined
+  const { polite } = settings
+  const verb = tokens[lastVerbIndex(tokens)] as VerbToken | undefined
+
+  // ---------- Speaking ----------
 
   /** Speaks when the person asked to be heard, and says so when it can't. */
   async function sayAloud(speech: Promise<Problem | undefined>) {
@@ -91,6 +83,8 @@ export function App() {
     if (problem && problem.kind !== 'no-voice') setNotice(noticeFor(problem))
   }
 
+  // ---------- Adding and changing words ----------
+
   function add(added: Token[], aloud = false) {
     dispatch({ type: 'add', tokens: added })
     if (aloud) void sayAloud(speakMessage(added))
@@ -98,22 +92,33 @@ export function App() {
   }
 
   function addWord(item: Item, aloud = false) {
-    if (item.id !== nameButton) return add([newToken(item, tokens, settings.polite)], aloud)
+    if (item.id !== nameButton) return add([newToken(item, tokens, polite)], aloud)
     const { name } = personal
-    if (!name) setNotice('اسمت رو می‌تونی توی تنظیمات بنویسی.')
-    // «من مکس هستم»: with a name it is three words, so the strip can change «هستم» too.
+    if (!name) setNotice('اسمت رو می‌تونی توی «بیشتر» بنویسی.')
+    // «من مکس هستم»: with a name it is three words, so the verb can change too.
     const parts = name && [
-      newToken(findItem('home-i')!, [], settings.polite),
+      newToken(findItem('home-i')!, [], polite),
       textToken('name', name.text),
-      newToken(findItem('home-verb-be')!, [], settings.polite),
+      newToken(findItem('home-verb-be')!, [], polite),
     ]
-    add(parts ?? [newToken(item, tokens, settings.polite)], aloud)
+    add(parts ?? [newToken(item, tokens, polite)], aloud)
   }
 
-  function addPersonal(button: PersonalButton) {
-    if (button.kind === 'word') addWord(findItem(button.item)!)
-    else if (button.kind === 'own') add([textToken(button.id, spokenText(button))])
+  function moveOn() {
+    const next = nextStep[place.step]
+    if (settings.nextStep && next && place.category !== staysAfter) setPlace(topOf(next))
+  }
+
+  function pressWord(item: Item) {
+    addWord(item)
+    moveOn()
+  }
+
+  function pressPersonal(button: PersonalButton) {
+    if (button.kind === 'word') return pressWord(findItem(button.item)!)
+    if (button.kind === 'own') add([textToken(button.id, spokenText(button))])
     else add(usableTokens(button.tokens))
+    // A sentence of the person's own is often everything they want to say, so it stays here.
   }
 
   function changeVerb(token: VerbToken) {
@@ -132,210 +137,121 @@ export function App() {
     void speakMessage([textToken(typed, text.slice(from))])
   }
 
-  function open(nextPage: string, nextScreen = 1) {
-    setPage(nextPage)
-    setScreen(nextScreen)
-    setTyping(false)
+  /** Also takes back the move to the next step. */
+  function deleteLast() {
+    const step = stepOf(tokens.at(-1), tokens.length === 1)
+    dispatch({ type: 'delete-last' })
+    if (settings.nextStep && step) setPlace(topOf(step))
+    if (panel === 'forms') setPanel(undefined)
   }
 
-  function changeSettings(next: Settings) {
-    // The same screen number would show other columns.
-    if (next.size !== settings.size) setScreen(1)
-    setSettings(next)
+  function clear() {
+    stopSpeaking()
+    dispatch({ type: 'clear' })
+    setPlace(topOf('who'))
+    if (panel === 'forms') setPanel(undefined)
   }
 
-  // ---------- Changing the board ----------
+  // ---------- Panels and windows ----------
 
-  function startEditing() {
-    setOpened(undefined)
-    setTyping(false)
-    setEditing(true)
+  const closePanel = () => setPanel(undefined)
+  const togglePanel = (next: OpenPanel) => setPanel(panel === next ? undefined : next)
+  const newButton = () => setOpened({ window: 'button', button: blankButton(), isNew: true })
+  const startNewButton = () => (tokens.length > 0 ? setOpened({ window: 'add' }) : newButton())
+
+  function choose(choice: MenuChoice) {
+    if (choice === 'name') setOpened({ window: 'name' })
+    else setPanel(choice)
   }
 
-  function stopEditing() {
-    setEditing(false)
-    setMoving(undefined)
+  /** On every page, and always speaks. */
+  const fixed = (id: string) => {
+    const item = findItem(id)!
+    return <button type="button" className="fixed" onClick={() => addWord(item, true)}>{showItem(item, polite).label}</button>
   }
-
-  function pressPlace(place: Position) {
-    if (moving) {
-      if (!saveButton({ ...moving, page, place })) setNotice(notSaved)
-      setMoving(undefined)
-    } else if (tokens.length > 0) {
-      setOpened({ window: 'add', place })
-    } else {
-      setOpened({ window: 'button', button: blankButton(page, place), isNew: true })
-    }
-  }
-
-  function editHint(): string {
-    const free = freePlaces(page, personal.buttons)
-    if (free.length === 0) return 'اینجا جای خالی نداره. یه پوشه رو باز کن.'
-    const here = free.some((place) => screenOf(place.column_from_right, columns) === shownScreen)
-    if (!here) return `جای خالی توی صفحه ${number(screenOf(free[0]!.column_from_right, columns))} هست.`
-    if (moving) return 'جای تازه‌ش رو بزن.'
-    return 'یه جای خالی رو بزن، یا دکمه‌ی خودتو تا عوضش کنی.'
-  }
-
-  // Turning a phone sideways can leave fewer screens than before.
-  const shownScreen = Math.min(screen, screens)
-  const nextScreen = (shownScreen % screens) + 1
 
   return (
     // Any press closes the last notice, so nothing disappears on a timer.
-    <div className="app" onClickCapture={() => setNotice(undefined)}>
-      <MessageBar
+    <div className="app" data-size={settings.size} data-colors={settings.manyColors ? 'many' : 'one'} onClickCapture={() => setNotice(undefined)}>
+      <Header
         tokens={tokens}
-        activeIndex={verbAt}
+        verb={verb}
+        polite={polite}
         canRestore={message.cleared.length > 0}
         reading={reading}
-        typing={typing}
+        typing={panel === 'keyboard'}
+        choosingForm={panel === 'forms'}
+        notice={notice}
         onSpeak={() => void readMessage()}
         onStop={stopSpeaking}
-        onDelete={() => dispatch({ type: 'delete-last' })}
-        onClear={() => dispatch({ type: 'clear' })}
+        onChangeVerb={changeVerb}
+        onForms={() => setPanel('forms')}
+        onDelete={deleteLast}
+        onClear={clear}
         onRestore={() => dispatch({ type: 'restore' })}
       />
-      {editing ? (
-        <EditBar
-          text={editHint()}
-          done={moving ? 'همون‌جا بمونه' : 'تموم شد'}
-          onDone={() => (moving ? setMoving(undefined) : stopEditing())}
-        />
-      ) : (
-        <VerbStrip
-          verb={verb}
-          polite={settings.polite}
-          showEnglish={settings.showEnglish}
-          onChange={changeVerb}
+      {!panel && (
+        <Steps
+          words={{ settings, isPhone, personal, onWord: pressWord, onPersonal: pressPersonal, onNew: startNewButton }}
+          place={place}
+          onPlace={setPlace}
         />
       )}
-      {typing ? (
-        <Keyboard
-          text={typedText(tokens) ?? ''}
-          letters={settings.letters}
-          isPhone={isPhone}
-          onType={type}
-        />
-      ) : (
-        <Board
-          page={page}
-          screen={shownScreen}
-          columns={columns}
-          size={settings.size}
-          polite={settings.polite}
-          showEnglish={settings.showEnglish}
-          personal={personal}
-          editing={editing}
-          onWord={(item) => addWord(item)}
-          onPersonal={(button) =>
-            editing ? setOpened({ window: 'button', button, isNew: false }) : addPersonal(button)
-          }
-          onFolder={(folder) => open(folder.id)}
-          onPlace={pressPlace}
-          onName={() => setOpened({ window: 'name' })}
-          onStartEditing={startEditing}
-        />
+      {panel === 'urgent' && (
+        <Panel title="فوری" onClose={closePanel}>
+          <Urgent
+            settings={settings}
+            isPhone={isPhone}
+            onWord={(item) => addWord(item, true)}
+            onAttention={() => {
+              chime()
+              void sayAloud(speakAttention())
+            }}
+          />
+        </Panel>
       )}
-      <nav className="bottom-bar" aria-label="دکمه‌های ثابت">
-        {/* «نه» is one press away on every page, and always speaks. */}
-        <button type="button" className="control no" onClick={() => addWord(findItem('home-no')!, true)}>
-          نه
-        </button>
-        <button type="button" className="control" onClick={() => open(home)}>
-          {isPhone ? 'اصلی' : 'صفحه اصلی'}
-        </button>
-        {screens > 1 && (
-          <button type="button" className="control" onClick={() => open(page, typing ? shownScreen : nextScreen)}>
-            صفحه {number(typing ? shownScreen : nextScreen)}
-          </button>
-        )}
-        <button
-          type="button"
-          className="control"
-          aria-label="محبوب‌ها"
-          aria-current={page === favorites && !typing ? 'page' : undefined}
-          onClick={() => open(favorites)}
-        >
-          {isPhone ? (
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1.05 5.9L12 16.9l-5.25 2.8 1.05-5.9-4.3-4.1l5.9-.8z" />
-            </svg>
-          ) : (
-            'محبوب‌ها'
-          )}
-        </button>
-        <button
-          type="button"
-          className="control"
-          aria-pressed={typing}
-          onClick={() => {
-            stopEditing()
-            setTyping(!typing)
-          }}
-        >
-          {isPhone ? 'کیبورد' : 'صفحه‌کلید'}
-        </button>
-        <button
-          type="button"
-          className="control"
-          onClick={() => {
-            chime()
-            void sayAloud(speakAttention())
-          }}
-        >
-          {isPhone ? 'توجه' : attention.text}
-        </button>
-        <button
-          type="button"
-          className="control gear"
-          aria-label="تنظیمات"
-          onClick={() => setOpened({ window: 'settings' })}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
-            <circle cx="16" cy="7" r="2.5" />
-            <circle cx="8" cy="17" r="2.5" />
-          </svg>
-        </button>
+      {panel === 'forms' && verb && (
+        <Panel title="شکل فعل" onClose={closePanel}>
+          <VerbForms
+            verb={verb}
+            polite={polite}
+            onChange={(next) => {
+              changeVerb(next)
+              closePanel()
+            }}
+          />
+        </Panel>
+      )}
+      {panel === 'keyboard' && (
+        <Panel title="کیبورد" onClose={closePanel}>
+          <Keyboard text={typedText(tokens) ?? ''} letters={settings.letters} isPhone={isPhone} onType={type} />
+        </Panel>
+      )}
+      {panel === 'menu' && <Panel title="بیشتر" onClose={closePanel}><Menu onChoose={choose} /></Panel>}
+      {panel === 'buttons' && (
+        <Panel title="دکمه‌های من" onClose={closePanel}>
+          <MyButtons polite={polite} onNew={startNewButton} onChange={(button) => setOpened({ window: 'button', button, isNew: false })} />
+        </Panel>
+      )}
+      {panel === 'settings' && (
+        <Panel title="تنظیمات" onClose={closePanel}>
+          <SettingsPanel settings={settings} voiceName={voiceName} onChange={setSettings} />
+        </Panel>
+      )}
+      <nav className="bottom" aria-label="دکمه‌های ثابت">
+        {fixed('home-no')}
+        {fixed('home-yes')}
+        <button type="button" className="fixed urgent" aria-expanded={panel === 'urgent'} onClick={() => togglePanel('urgent')}>فوری</button>
+        <button type="button" className="fixed more" aria-expanded={panel === 'menu'} onClick={() => togglePanel('menu')}>بیشتر</button>
       </nav>
-      <div className="notice-area" role="status">
-        {notice && <p className="notice">{notice}</p>}
-      </div>
-      {opened?.window === 'settings' && (
-        <SettingsDialog
-          settings={settings}
-          voiceName={voiceName}
-          onChange={changeSettings}
-          onEditBoard={startEditing}
-          onName={() => setOpened({ window: 'name' })}
-          onClose={() => setOpened(undefined)}
-        />
-      )}
-      {opened?.window === 'name' && (
-        <NameDialog letters={settings.letters} onClose={() => setOpened(undefined)} />
-      )}
-      {opened?.window === 'add' && (
-        <AddDialog
-          page={page}
-          place={opened.place}
-          tokens={tokens}
-          onNew={() =>
-            setOpened({ window: 'button', button: blankButton(page, opened.place), isNew: true })
-          }
-          onClose={() => setOpened(undefined)}
-        />
-      )}
+      {opened?.window === 'name' && <NameDialog letters={settings.letters} onClose={() => setOpened(undefined)} />}
+      {opened?.window === 'add' && <AddDialog tokens={tokens} onNew={newButton} onClose={() => setOpened(undefined)} />}
       {opened?.window === 'button' && (
         <ButtonDialog
           key={opened.button.id}
           button={opened.button}
           isNew={opened.isNew}
           letters={settings.letters}
-          onMove={() => {
-            setMoving(opened.button)
-            setOpened(undefined)
-          }}
           onClose={() => setOpened(undefined)}
         />
       )}

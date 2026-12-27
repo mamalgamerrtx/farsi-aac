@@ -24,7 +24,7 @@ export interface VerbToken {
   form: VerbForm
   negative: boolean
   person: Person
-  /** The form and person to go back to when a strip button is switched off. */
+  /** The form and person to go back to when a form is switched off. */
   startForm: VerbForm
   startPerson: Person
 }
@@ -41,7 +41,7 @@ export interface TextToken {
 export const typed = 'typed'
 export const textToken = (id: string, text: string): TextToken => ({ kind: 'text', id, text })
 
-/** The five fixed buttons above the board, from the right. */
+/** The ways to change the last verb. */
 export type StripSlot = 'negative' | 'past' | 'that_form' | 'command' | 'other_people'
 
 export const people: { person: Person; label: string }[] = [
@@ -168,9 +168,9 @@ export function newToken(item: Item, message: Token[], polite: boolean): Token {
   return item.verb ? newVerb(item, message) : { kind: 'word', id: item.id, polite }
 }
 
-// ---------- The verb strip ----------
+// ---------- Changing the verb ----------
 
-/** What the verb becomes when a strip button is pressed, or undefined if it has no such form. */
+/** What the verb becomes when a form is pressed, or undefined if it has no such form. */
 export function applySlot(
   token: VerbToken,
   slot: Exclude<StripSlot, 'other_people'>,

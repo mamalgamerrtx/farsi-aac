@@ -26,7 +26,7 @@ export function PictureView({ picture }: { picture: ShownPicture }) {
     <span className="picture" aria-hidden="true">
       <img
         src={`${import.meta.env.BASE_URL}symbols/${picture.file}`}
-        className={picture.mirror ? 'mirror' : undefined}
+        className={picture.mirror ? 'drawing mirror' : 'drawing'}
         alt=""
         draggable={false}
       />

@@ -2,7 +2,7 @@
 // localStorage. Photos and recordings are in media.ts, and are named here by key.
 import { useSyncExternalStore } from 'react'
 import {
-  colorFor, findItem, folders, items, pictureFor, type Item, type Picture, type Position,
+  findItem, folders, items, pictureFor, type Item, type Picture, type Position,
 } from '../data/board'
 import { messageText, tokenLabel, type Token } from './grammar'
 import { deleteMedia } from './media'
@@ -24,7 +24,8 @@ export interface OwnButton extends Placed {
   label: string
   /** What it says, when that is more than the label. */
   say?: string
-  type: string
+  /** Kept from phase 4, where it chose the color. */
+  type?: string
   picture?: OwnPicture
   /** Key of the recording. */
   sound?: string
@@ -191,14 +192,13 @@ export interface Shown {
   label: string
   hint?: string | null
   english?: string
-  color: string
   picture: ShownPicture
 }
 
 /** Undefined when a later word list no longer has the word. It stays saved, in case the word returns. */
 export function showButton(button: PersonalButton, polite: boolean): Shown | undefined {
   if (button.kind === 'own') {
-    return { label: button.label, color: colorFor(button.type), picture: ownPicture(button.picture) }
+    return { label: button.label, picture: ownPicture(button.picture) }
   }
   if (button.kind === 'word') {
     const item = findItem(button.item)
@@ -208,7 +208,6 @@ export function showButton(button: PersonalButton, polite: boolean): Shown | und
   if (tokens.length === 0) return undefined
   return {
     label: messageText(tokens, tokenLabel),
-    color: colorFor('whole phrase'),
     picture: tokens.map(tokenPicture).find(Boolean),
   }
 }
@@ -222,7 +221,6 @@ export function showItem(item: Item, polite: boolean): Shown {
     label: name ? item.label.replace('…', name) : (polite && item.label_polite) || item.label,
     hint: item.label_hint,
     english: item.english,
-    color: colorFor(item.type),
     picture: pictureFor(item.id),
   }
 }

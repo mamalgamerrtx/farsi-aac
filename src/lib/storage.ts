@@ -10,7 +10,13 @@ export interface Settings {
   sayEachWord: boolean
   /** Show English under the words, for people who don't read Farsi. */
   showEnglish: boolean
-  /** Bigger buttons show fewer columns at a time. */
+  /** Show pictures on the buttons. */
+  pictures: boolean
+  /** Give each category its own color, instead of one for all. */
+  manyColors: boolean
+  /** Go to the next step by itself when a word is pressed. */
+  nextStep: boolean
+  /** Bigger buttons mean fewer on a page. */
   size: ButtonSize
   /** How the Farsi keyboard is laid out. Alphabetical has fewer, wider keys. */
   letters: 'standard' | 'alphabet'
@@ -22,6 +28,9 @@ export const defaultSettings: Settings = {
   polite: false,
   sayEachWord: true,
   showEnglish: false,
+  pictures: true,
+  manyColors: true,
+  nextStep: true,
   size: 'normal',
   letters: 'standard',
 }

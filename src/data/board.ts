@@ -43,7 +43,6 @@ export interface Folder {
 
 interface BoardData {
   layout: { verb_rules: { that_form_after: string[] } }
-  colors: Record<string, string>
   folders: Folder[]
   words: Item[]
   phrases: Item[]
@@ -71,16 +70,3 @@ export const verbForms = (verb: string): VerbForms => data.verbs[verb]?.spoken ?
 export const clipsNeeded = () => allClips(data).length
 
 export const pictureFor = (id: string): Picture | undefined => pictures[id]
-
-/** Word types that aren't in the color list fall back to these. */
-const colorOfType: Record<string, string> = {
-  thing: '#ffffff',
-  place: '#ffffff',
-  time: '#ffffff',
-  number: '#ffffff',
-  'whole phrase': '#ffffff',
-  linking: data.colors['small word']!,
-  'amount, place or manner': data.colors['describing']!,
-}
-
-export const colorFor = (type: string) => data.colors[type] ?? colorOfType[type] ?? '#ffffff'

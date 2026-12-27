@@ -35,7 +35,7 @@ export function Keyboard({ text, letters, isPhone, onType }: Props) {
   }, [])
 
   return (
-    <main className="keyboard">
+    <div className="keyboard">
       <div className="suggestions" role="group" aria-label="پیشنهاد کلمه">
         {Array.from({ length: count }, (_, i) => {
           const suggestion = suggestions[i]
@@ -53,6 +53,6 @@ export function Keyboard({ text, letters, isPhone, onType }: Props) {
         })}
       </div>
       <Keys letters={letters} onKey={add} onErase={() => onType(eraseLast(text))} />
-    </main>
+    </div>
   )
 }
