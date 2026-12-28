@@ -5,6 +5,7 @@
 import { useSyncExternalStore } from 'react'
 import { messageText, tokenLabel, type Token } from './grammar'
 import { read, usableTokens, write } from './storage'
+import { texts, type Language } from './texts'
 
 export interface Said {
   id: string
@@ -104,19 +105,23 @@ export interface Day {
 }
 
 const dayOf = (time: number) => new Date(time).toDateString()
-const dayName = new Intl.DateTimeFormat('fa-IR', { weekday: 'long', day: 'numeric', month: 'long' })
-const clock = new Intl.DateTimeFormat('fa-IR', { hour: 'numeric', minute: '2-digit', hourCycle: 'h23' })
-export const timeOf = ({ at }: Said) => clock.format(at)
+const dayFormat = { weekday: 'long', day: 'numeric', month: 'long' } as const
+const dayName = { fa: new Intl.DateTimeFormat('fa-IR', dayFormat), en: new Intl.DateTimeFormat('en-US', dayFormat) }
+const clock = {
+  fa: new Intl.DateTimeFormat('fa-IR', { hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }),
+  en: new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }),
+}
+export const timeOf = ({ at }: Said, language: Language = 'fa') => clock[language].format(at)
 
-export function byDay(history: Said[], now = Date.now()): Day[] {
+export function byDay(history: Said[], language: Language = 'fa', now = Date.now()): Day[] {
   const yesterday = new Date(now)
   yesterday.setDate(yesterday.getDate() - 1)
-  const names = new Map([[dayOf(now), 'امروز'], [yesterday.toDateString(), 'دیروز']])
+  const names = new Map([[dayOf(now), texts[language].today], [yesterday.toDateString(), texts[language].yesterday]])
   const days: Day[] = []
   let last: string | undefined
   for (const said of history) {
     const day = dayOf(said.at)
-    if (day !== last) days.push({ name: names.get(day) ?? dayName.format(said.at), said: [] })
+    if (day !== last) days.push({ name: names.get(day) ?? dayName[language].format(said.at), said: [] })
     last = day
     days.at(-1)!.said.push(said)
   }

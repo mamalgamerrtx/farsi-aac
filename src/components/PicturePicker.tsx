@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { items, pictureFor } from '../data/board'
 import { shrinkPhoto } from '../lib/media'
 import { ownPicture, type OwnPicture } from '../lib/personal'
+import { useTexts } from '../lib/texts'
 import { PictureView } from './PictureView'
 
 /** A new photo, or what is already saved. */
@@ -26,6 +27,7 @@ const drawings = (() => {
 const plain = (text: string) => text.toLowerCase().replace(/[\u200c\s]/g, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک')
 
 export function PicturePicker({ picture, onChange }: Props) {
+  const t = useTexts()
   const [choosing, setChoosing] = useState(false)
   const [search, setSearch] = useState('')
   const [problem, setProblem] = useState<string>()
@@ -48,7 +50,7 @@ export function PicturePicker({ picture, onChange }: Props) {
       onChange(await shrinkPhoto(file))
       setChoosing(false)
     } catch {
-      setProblem('این عکس باز نشد. یه عکس دیگه انتخاب کن.')
+      setProblem(t.badPicture)
     }
   }
 
@@ -56,10 +58,10 @@ export function PicturePicker({ picture, onChange }: Props) {
   const shown = drawings.filter((item) => plain(item.label).includes(wanted) || plain(item.english).includes(wanted))
   return (
     <fieldset className="field">
-      <legend>عکس</legend>
+      <legend>{t.picture}</legend>
       <div className="choices">
         {picture instanceof Blob
-          ? address && <img className="chosen" src={address} alt="عکسی که انتخاب کردی" />
+          ? address && <img className="chosen" src={address} alt={t.chosenPicture} />
           : picture && (
               <span className="chosen">
                 <PictureView picture={ownPicture(picture)} />
@@ -67,7 +69,7 @@ export function PicturePicker({ picture, onChange }: Props) {
             )}
         {/* On a phone this offers both the camera and the saved photos. */}
         <label className="choice">
-          عکس از دستگاه
+          {t.fromDevice}
           <input
             type="file"
             accept="image/*"
@@ -80,11 +82,11 @@ export function PicturePicker({ picture, onChange }: Props) {
           />
         </label>
         <button type="button" className="choice" aria-expanded={choosing} onClick={() => setChoosing(!choosing)}>
-          نقاشی‌های برنامه
+          {t.drawings}
         </button>
         {picture && (
           <button type="button" className="choice" onClick={() => onChange(undefined)}>
-            بدون عکس
+            {t.noPicture}
           </button>
         )}
       </div>
@@ -95,8 +97,8 @@ export function PicturePicker({ picture, onChange }: Props) {
             type="search"
             className="search"
             dir="auto"
-            placeholder="جستجو به فارسی یا انگلیسی"
-            aria-label="جستجوی نقاشی"
+            placeholder={t.search}
+            aria-label={t.searchDrawings}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
@@ -105,6 +107,7 @@ export function PicturePicker({ picture, onChange }: Props) {
               <button
                 key={item.id}
                 type="button"
+                lang="fa"
                 aria-label={item.label}
                 onClick={() => {
                   onChange({ of: item.id })
@@ -115,7 +118,7 @@ export function PicturePicker({ picture, onChange }: Props) {
                 <small>{item.label}</small>
               </button>
             ))}
-            {shown.length === 0 && <p className="detail">نقاشی‌ای پیدا نشد.</p>}
+            {shown.length === 0 && <p className="detail">{t.noDrawings}</p>}
           </div>
         </>
       )}

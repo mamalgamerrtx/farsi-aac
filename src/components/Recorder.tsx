@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { readMedia } from '../lib/media'
 import { canRecord, longestRecording, startRecording, type Recording } from '../lib/recorder'
-import { stopSpeaking, voiceFor, type VoiceSource } from '../lib/speech'
+import { stopSpeaking, voiceFor } from '../lib/speech'
+import { useTexts } from '../lib/texts'
 
 /** A new recording, or the key of a saved one. */
 export type Sound = Blob | string | undefined
@@ -13,14 +14,8 @@ interface Props {
   onChange: (sound: Sound) => void
 }
 
-const withoutRecording: Record<VoiceSource, string> = {
-  recorded: 'صدای برنامه اینو می‌گه. اگه بخوای، می‌تونی صدای خودتو ضبط کنی.',
-  device: 'صدای فارسی این دستگاه اینو می‌گه. اگه بخوای، می‌تونی صدای خودتو ضبط کنی.',
-  none: 'این دستگاه نمی‌تونه اینو بگه. اگه ضبطش نکنی، فقط نوشته می‌شه.',
-}
-const cannotRecord = 'این صفحه نمی‌تونه صدا ضبط کنه.'
-
 export function Recorder({ text, sound, onChange }: Props) {
+  const t = useTexts()
   const [state, setState] = useState<'ready' | 'starting' | 'recording' | 'finishing'>('ready')
   const [problem, setProblem] = useState<string>()
   const recording = useRef<Recording>(undefined)
@@ -49,7 +44,7 @@ export function Recorder({ text, sound, onChange }: Props) {
       setState('recording')
     } catch {
       setState('ready')
-      setProblem('میکروفون باز نشد. توی تنظیمات مرورگر به این صفحه اجازه‌ی میکروفون بده.')
+      setProblem(t.noMicrophone)
     }
   }
 
@@ -62,7 +57,7 @@ export function Recorder({ text, sound, onChange }: Props) {
       const made = await ending.stop()
       if (open.current) onChange(made)
     } catch {
-      setProblem('صدایی نشنیدم. یه بار دیگه ضبط کن.')
+      setProblem(t.heardNothing)
     }
     setState('ready')
   }
@@ -86,39 +81,39 @@ export function Recorder({ text, sound, onChange }: Props) {
       audio.src = address
       await audio.play()
     } catch {
-      setProblem('صدا پخش نشد.')
+      setProblem(t.notPlayed)
     }
   }
 
   const said = text.trim()
   return (
     <fieldset className="field">
-      <legend>صدا</legend>
+      <legend>{t.sound}</legend>
       {state === 'recording' ? (
         <button type="button" className="choice recording" onClick={() => void stop()}>
-          دارم ضبط می‌کنم… تموم شد
+          {t.recording}
         </button>
       ) : (
         <div className="choices">
           {sound && (
             <button type="button" className="choice" onClick={() => void play()}>
-              گوش بده
+              {t.listen}
             </button>
           )}
           {canRecord() && (
             <button type="button" className="choice" disabled={state !== 'ready'} onClick={() => void start()}>
-              {sound ? 'دوباره ضبط کن' : 'صدای خودتو ضبط کن'}
+              {sound ? t.recordAgain : t.record}
             </button>
           )}
           {sound && (
             <button type="button" className="choice" onClick={() => onChange(undefined)}>
-              صدا رو پاک کن
+              {t.deleteSound}
             </button>
           )}
         </div>
       )}
       <p className="detail" role="status">
-        {problem ?? (!sound && said && state === 'ready' ? (canRecord() ? withoutRecording[voiceFor(said)] : cannotRecord) : undefined)}
+        {problem ?? (!sound && said && state === 'ready' ? (canRecord() ? t.withoutRecording[voiceFor(said)] : t.cannotRecord) : undefined)}
       </p>
     </fieldset>
   )

@@ -1,4 +1,5 @@
 import { findCategory, firstWords, steps, whatCategories, type Step } from '../data/categories'
+import { nameIn, useLanguage, useTexts } from '../lib/texts'
 import { CategoryButton, Grid, hue, Pages, Word, type Words } from './Words'
 
 /** Where the person is: a step, and the category that is open in it. */
@@ -19,6 +20,8 @@ interface Props {
 export function Steps({ words, place, onPlace }: Props) {
   const { settings, isPhone, onWord } = words
   const { step } = place
+  const t = useTexts()
+  const language = useLanguage()
   const category = step === 'phrases' ? 'phrases' : place.category
   const open = (id: string) => onPlace({ step, category: id, page: 1 })
 
@@ -42,7 +45,7 @@ export function Steps({ words, place, onPlace }: Props) {
           {first.map((item) => <Word key={item.id} item={item} settings={settings} onPress={() => onWord(item)} />)}
         </Grid>
         <button type="button" className="opens" style={hue(more.hue)} onClick={() => open(more.id)}>
-          {step === 'do' ? 'کارهای دیگه' : 'آدم‌های دیگه'}
+          {step === 'do' ? t.moreActions : t.morePeople}
         </button>
       </div>
     )
@@ -50,11 +53,11 @@ export function Steps({ words, place, onPlace }: Props) {
   const shownHue = category ? findCategory(category).hue : steps.find(({ id }) => id === step)!.hue
   return (
     <main className="steps tinted" style={hue(shownHue)}>
-      <nav className="band" aria-label="قدم‌ها" data-arrows>
+      <nav className="band" aria-label={t.steps} data-arrows>
         {steps.map((each) => (
-          <button key={each.id} type="button" aria-label={each.label} style={hue(each.hue)} aria-current={each.id === step ? 'step' : undefined} onClick={() => onPlace(topOf(each.id))}>
-            {each.label}
-            {settings.showEnglish && <small lang="en" dir="ltr">{each.english}</small>}
+          <button key={each.id} type="button" dir={t.dir} aria-label={nameIn(language, each)} style={hue(each.hue)} aria-current={each.id === step ? 'step' : undefined} onClick={() => onPlace(topOf(each.id))}>
+            {nameIn(language, each)}
+            {settings.showEnglish && language !== 'en' && <small lang="en" dir="ltr">{each.english}</small>}
           </button>
         ))}
       </nav>

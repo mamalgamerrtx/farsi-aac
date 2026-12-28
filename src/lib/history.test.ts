@@ -60,6 +60,6 @@ it('makes room for the newest when the storage is full', () => {
 
 it('groups by day', () => {
   const at = (day: number, hour: number) => ({ id: `${day}-${hour}`, at: new Date(2026, 11, day, hour).getTime(), tokens: said('x'), aloud: true })
-  const days = byDay([at(28, 9), at(28, 0), at(27, 23), at(20, 8)], new Date(2026, 11, 28, 12).getTime())
+  const days = byDay([at(28, 9), at(28, 0), at(27, 23), at(20, 8)], 'fa', new Date(2026, 11, 28, 12).getTime())
   expect(days.map(({ name, said }) => [name, said.length])).toEqual([['امروز', 2], ['دیروز', 1], [expect.stringContaining('یکشنبه'), 1]])
 })

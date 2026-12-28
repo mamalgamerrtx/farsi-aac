@@ -3,6 +3,7 @@ import { categories, categoryOfPage, mine } from '../data/categories'
 import { deleteMedia, saveMedia } from '../lib/media'
 import { nextPlace } from '../lib/pages'
 import { deleteButton, getPersonal, saveButton, showButton, type OwnButton, type PersonalButton } from '../lib/personal'
+import { nameIn, useLanguage, useTexts } from '../lib/texts'
 import { Dialog } from './Dialog'
 import { FarsiInput } from './FarsiInput'
 import type { Letters } from './Keys'
@@ -16,14 +17,12 @@ interface Props {
   onClose: () => void
 }
 
-const full = 'این دسته دیگه جا نداره. یکی دیگه رو انتخاب کن.'
-export const notSaved = 'ذخیره نشد. شاید حافظه‌ی دستگاه پره، یا مرورگر تو حالت خصوصیه.'
-
 /** Makes or changes one of the person's own buttons. */
 export function ButtonDialog(props: Props) {
   const { button, isNew, onClose } = props
+  const t = useTexts()
   return (
-    <Dialog title={isNew ? 'دکمه‌ی تازه' : 'این دکمه'} onClose={onClose}>
+    <Dialog title={isNew ? t.newButton : t.thisButton} onClose={onClose}>
       {button.kind === 'own' ? (
         <OwnButtonForm {...props} button={button} />
       ) : (
@@ -43,11 +42,13 @@ function moved<T extends PersonalButton>(button: T, category: string): T | undef
 
 function CategoryChoice({ value, onChange }: { value: string; onChange: (category: string) => void }) {
   const id = useId()
+  const t = useTexts()
+  const language = useLanguage()
   return (
     <div className="field">
-      <label htmlFor={id}>توی کدوم دسته؟</label>
+      <label htmlFor={id}>{t.whichCategory}</label>
       <select id={id} value={value} onChange={(event) => onChange(event.target.value)}>
-        {categories.filter(({ pages }) => pages.length > 0).map((each) => <option key={each.id} value={each.id}>{each.label}</option>)}
+        {categories.filter(({ pages }) => pages.length > 0).map((each) => <option key={each.id} value={each.id}>{nameIn(language, each)}</option>)}
       </select>
     </div>
   )
@@ -55,17 +56,18 @@ function CategoryChoice({ value, onChange }: { value: string; onChange: (categor
 
 /** A second button for a word, or a whole message. Only its category can change. */
 function KeptButton({ button, onClose }: { button: PersonalButton; onClose: () => void }) {
+  const t = useTexts()
   const [category, setCategory] = useState(categoryOfPage(button.page)?.id ?? mine)
   const [problem, setProblem] = useState<string>()
   function save() {
     const next = moved(button, category)
-    if (!next) return setProblem(full)
+    if (!next) return setProblem(t.categoryFull)
     if (saveButton(next)) onClose()
-    else setProblem(notSaved)
+    else setProblem(t.notSaved)
   }
   return (
     <>
-      <p>{showButton(button, false)?.label}</p>
+      <p lang="fa" dir="rtl">{showButton(button, false)?.label}</p>
       <CategoryChoice value={category} onChange={setCategory} />
       {problem && <p className="problem" role="alert">{problem}</p>}
       <Actions onSave={save} onClose={onClose} />
@@ -74,19 +76,21 @@ function KeptButton({ button, onClose }: { button: PersonalButton; onClose: () =
 }
 
 function Actions({ onSave, onClose, saving }: { onSave: () => void; onClose: () => void; saving?: boolean }) {
+  const t = useTexts()
   return (
     <div className="dialog-buttons">
-      <button type="button" className="speak" disabled={saving} onClick={onSave}>ذخیره</button>
-      <button type="button" onClick={onClose}>لغو</button>
+      <button type="button" className="speak" disabled={saving} onClick={onSave}>{t.save}</button>
+      <button type="button" onClick={onClose}>{t.cancel}</button>
     </div>
   )
 }
 
-const parts = [['text', 'نوشته'], ['picture', 'عکس'], ['sound', 'صدا']] as const
-type Part = (typeof parts)[number][0]
+const parts = ['text', 'picture', 'sound'] as const
+type Part = (typeof parts)[number]
 
 /** One question at a time. Everything but the text can be skipped, so it can be saved from any part. */
 function OwnButtonForm({ button, letters, onClose }: { button: OwnButton; letters: Letters; onClose: () => void }) {
+  const t = useTexts()
   const [part, setPart] = useState<Part>('text')
   const [label, setLabel] = useState(button.label)
   const [say, setSay] = useState(button.say ?? '')
@@ -104,12 +108,12 @@ function OwnButtonForm({ button, letters, onClose }: { button: OwnButton; letter
   async function save() {
     if (!label.trim()) {
       setPart('text')
-      return setProblem('اول بنویس روی دکمه چی باشه.')
+      return setProblem(t.labelFirst)
     }
     const placed = moved(button, category)
     if (!placed) {
       setPart('text')
-      return setProblem(full)
+      return setProblem(t.categoryFull)
     }
     setSaving(true)
     const added: string[] = []
@@ -130,7 +134,7 @@ function OwnButtonForm({ button, letters, onClose }: { button: OwnButton; letter
       onClose()
     } catch {
       for (const key of added) void deleteMedia(key)
-      setProblem(notSaved)
+      setProblem(t.notSaved)
       setSaving(false)
     }
   }
@@ -142,14 +146,14 @@ function OwnButtonForm({ button, letters, onClose }: { button: OwnButton; letter
         void save()
       }}
     >
-      <nav className="parts" aria-label="بخش‌های دکمه">
-        {parts.map(([id, name]) => (
-          <button key={id} type="button" aria-current={part === id ? 'step' : undefined} onClick={() => go(id)}>{name}</button>
+      <nav className="parts" aria-label={t.buttonParts}>
+        {parts.map((id) => (
+          <button key={id} type="button" aria-current={part === id ? 'step' : undefined} onClick={() => go(id)}>{t[id]}</button>
         ))}
       </nav>
       {part === 'text' && (
         <>
-          <FarsiInput label="روی دکمه چی باشه؟" value={label} letters={letters} maxLength={60} onChange={setLabel} />
+          <FarsiInput label={t.label} value={label} letters={letters} maxLength={60} onChange={setLabel} />
           <CategoryChoice value={category} onChange={setCategory} />
         </>
       )}
@@ -157,8 +161,8 @@ function OwnButtonForm({ button, letters, onClose }: { button: OwnButton; letter
       {part === 'sound' && (
         <>
           <FarsiInput
-            label="چی بگه؟"
-            detail="اگه خالی باشه، همون نوشته‌ی روی دکمه رو می‌گه."
+            label={t.whatToSay}
+            detail={t.whatToSayDetail}
             value={say}
             letters={letters}
             maxLength={300}
@@ -174,19 +178,20 @@ function OwnButtonForm({ button, letters, onClose }: { button: OwnButton; letter
 }
 
 function Delete({ button, onClose }: { button: PersonalButton; onClose: () => void }) {
+  const t = useTexts()
   const [sure, setSure] = useState(false)
   const [problem, setProblem] = useState<string>()
   if (!sure) {
-    return <button type="button" className="choice delete" onClick={() => setSure(true)}>حذف دکمه</button>
+    return <button type="button" className="choice delete" onClick={() => setSure(true)}>{t.deleteButton}</button>
   }
   return (
-    <div className="field" role="group" aria-label="حذف دکمه">
-      <p>این دکمه برای همیشه حذف بشه؟</p>
+    <div className="field" role="group" aria-label={t.deleteButton}>
+      <p>{t.deleteButtonSure}</p>
       <div className="choices">
-        <button type="button" className="choice danger" onClick={() => (deleteButton(button) ? onClose() : setProblem(notSaved))}>
-          آره، حذفش کن
+        <button type="button" className="choice danger" onClick={() => (deleteButton(button) ? onClose() : setProblem(t.notSaved))}>
+          {t.yesDeleteButton}
         </button>
-        <button type="button" className="choice" onClick={() => setSure(false)}>نه، بمونه</button>
+        <button type="button" className="choice" onClick={() => setSure(false)}>{t.keep}</button>
       </div>
       {problem && <p className="problem" role="alert">{problem}</p>}
     </div>

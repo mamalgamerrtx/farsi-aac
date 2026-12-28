@@ -4,6 +4,7 @@ import type { Category } from '../data/categories'
 import { pagesOf, shapeOf, type Shape, type Slot } from '../lib/pages'
 import { showButton, showItem, type Personal, type PersonalButton, type Shown } from '../lib/personal'
 import type { Settings } from '../lib/storage'
+import { nameIn, useLanguage, useTexts } from '../lib/texts'
 import { useWheelPages } from '../lib/useWheelPages'
 import { FitText } from './FitText'
 import { PictureView } from './PictureView'
@@ -20,7 +21,6 @@ export interface Words {
   onNew: () => void
 }
 
-export const number = (value: number) => value.toLocaleString('fa')
 export const hue = (value: number) => ({ '--h': value }) as CSSProperties
 
 /** Only these need the small text. The other look-alikes are in different categories. */
@@ -43,7 +43,7 @@ function Face({ shown, settings, hint }: { shown: Shown; settings: Settings; hin
 export function Word({ item, settings, onPress }: { item: Item; settings: Settings; onPress: () => void }) {
   const shown = showItem(item, settings.polite)
   return (
-    <button type="button" className="word" aria-label={shown.hint ? `${shown.label} (${shown.hint})` : shown.label} onClick={onPress}>
+    <button type="button" className="word" lang="fa" aria-label={shown.hint ? `${shown.label} (${shown.hint})` : shown.label} onClick={onPress}>
       <Face shown={shown} settings={settings} hint={needsHint.has(item.id) ? shown.hint : undefined} />
     </button>
   )
@@ -64,6 +64,8 @@ interface PagesProps {
 /** The pages of a category, one above the other, and a number that leads straight to each. */
 export function Pages({ words, category, page, onPage }: PagesProps) {
   const { settings, isPhone, personal, onWord, onPersonal } = words
+  const t = useTexts()
+  const language = useLanguage()
   const shape = shapeOf(settings.size, isPhone, category.phrases)
   const pages = pagesOf(category, shape, personal.buttons)
   const area = useRef<HTMLElement>(null)
@@ -107,18 +109,17 @@ export function Pages({ words, category, page, onPage }: PagesProps) {
     const shown = slot && showButton(slot.button, settings.polite)
     if (!shown) return <span key={i} />
     return (
-      <button key={slot.button.id} type="button" className="word own" onClick={() => onPersonal(slot.button)}>
+      <button key={slot.button.id} type="button" className="word own" lang="fa" onClick={() => onPersonal(slot.button)}>
         <Face shown={shown} settings={settings} />
       </button>
     )
   }
   return (
-    <section ref={area} className="pages" aria-label={category.label}>
+    <section ref={area} className="pages" aria-label={nameIn(language, category)}>
       {pages.length > 0 ? (
         <div
           ref={scroller}
           className="scroller"
-         
           onScroll={onScroll}
         >
           {pages.map((slots, i) => <Grid key={i} {...shape}>{slots.map(show)}</Grid>)}
@@ -126,10 +127,10 @@ export function Pages({ words, category, page, onPage }: PagesProps) {
       ) : (
         <Invitation onNew={words.onNew} />
       )}
-      <nav className="numbers" aria-label="صفحه‌ها" data-arrows>
+      <nav className="numbers" aria-label={t.pages} data-arrows>
         {pages.length > 1 && pages.map((_, i) => (
-          <button key={i} type="button" aria-label={`صفحه ${number(i + 1)}`} aria-current={shownPage === i + 1 ? 'page' : undefined} onClick={() => goTo(i + 1)}>
-            <span>{number(i + 1)}</span>
+          <button key={i} type="button" aria-label={t.page(t.number(i + 1))} aria-current={shownPage === i + 1 ? 'page' : undefined} onClick={() => goTo(i + 1)}>
+            <span>{t.number(i + 1)}</span>
           </button>
         ))}
       </nav>
@@ -138,21 +139,25 @@ export function Pages({ words, category, page, onPage }: PagesProps) {
 }
 
 function Invitation({ onNew }: { onNew: () => void }) {
+  const t = useTexts()
   return (
-    <div className="invitation">
-      <p>کلمه‌ها و جمله‌هایی که زیاد لازم داری، اینجا جمع کن.</p>
-      <button type="button" className="opens" onClick={onNew}>دکمه‌ی تازه بساز</button>
+    <div className="invitation" dir={t.dir}>
+      <p>{t.collect}</p>
+      <button type="button" className="opens" onClick={onNew}>{t.makeButton}</button>
     </div>
   )
 }
 
 export function CategoryButton({ category, settings, onPress }: { category: Category; settings: Settings; onPress: () => void }) {
+  const t = useTexts()
+  const language = useLanguage()
+  const name = nameIn(language, category)
   return (
-    <button type="button" className="opens category" style={hue(category.hue)} aria-label={`دسته ${category.label}`} onClick={onPress}>
+    <button type="button" className="opens category" style={hue(category.hue)} aria-label={t.category(name)} onClick={onPress}>
       {settings.pictures && <PictureView picture={pictureFor(category.picture)} />}
       <span>
-        {category.label}
-        {settings.showEnglish && <small lang="en" dir="ltr">{category.english}</small>}
+        <bdi>{name}</bdi>
+        {settings.showEnglish && language !== 'en' && <small lang="en" dir="ltr">{category.english}</small>}
       </span>
     </button>
   )

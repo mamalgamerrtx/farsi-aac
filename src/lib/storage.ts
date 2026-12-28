@@ -2,8 +2,11 @@
 import { findItem } from '../data/board'
 import { tokenLabel, type Token } from './grammar'
 import { emptyMessage, type MessageState } from './message'
+import type { Language } from './texts'
 
 export interface Settings {
+  /** For the menus only. The words on the cards stay in Farsi. */
+  language: Language
   /** Use «شما» in phrases that speak to someone. */
   polite: boolean
   /** Say each word when its button is pressed. */
@@ -29,6 +32,7 @@ export interface Settings {
 export type ButtonSize = 'normal' | 'large' | 'largest'
 
 export const defaultSettings: Settings = {
+  language: 'fa',
   polite: false,
   sayEachWord: true,
   showEnglish: false,

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { App } from './App'
@@ -370,7 +370,7 @@ it('turns dark with the moon, and stays dark', async () => {
 
 /** Each message in the open history: its text, and whether it was said or only written. */
 const past = () => [...screen.getByRole('main', { name: 'تاریخچه' }).querySelectorAll('.say')].map((row) =>
-  `${row.querySelector('span')!.textContent} | ${row.querySelector('small')!.textContent!.split('، ')[1]}`)
+  `${row.querySelector('bdi')!.textContent} | ${row.querySelector('small')!.textContent!.split('، ')[1]}`)
 
 it('keeps what was said and what was only written, once each, newest first', async () => {
   fakeVoice('fa-IR')
@@ -381,14 +381,14 @@ it('keeps what was said and what was only written, once each, newest first', asy
   await press('ما', 'چیکار؟', 'می‌رم')
   await click('همه رو پاک کن', 'تنظیمات', 'کیبورد')
   await type('آ', 'ب', 'فاصله', 'ن')
-  await click('همه رو پاک کن', 'تاریخچه')
+  await click('همه رو پاک کن', 'بستن', 'تاریخچه')
   expect(past()).toEqual(['آب ن | نوشته شد', 'ما می‌ریم | نوشته شد', 'من می‌رم | گفته شد'])
 })
 
 it('keeps no, yes, stop, help and urgent words when they are pressed', async () => {
   fakeVoice('fa-IR')
   render(<App />)
-  await click('کمک', 'بسه', 'فوری', 'درد دارم', 'توجه لطفاً', 'همه رو پاک کن', 'تاریخچه')
+  await click('کمک', 'بسه', 'فوری', 'درد دارم', 'توجه لطفاً', 'همه رو پاک کن', 'بستن', 'تاریخچه')
   expect(past()).toEqual(['توجه لطفاً | گفته شد', 'درد دارم | گفته شد', 'بسه | گفته شد', 'کمک | گفته شد'])
 })
 
@@ -401,7 +401,7 @@ it('keeps a message that is deleted word by word or letter by letter, but not th
   await type('ن', 'و', 'ن')
   for (let i = 0; i < 3; i++) await type('پاک کردن یه حرف')
   await type('ن', 'پاک کردن یه حرف')
-  await click('تاریخچه')
+  await click('بستن', 'تاریخچه')
   expect(past()).toEqual(['نون | نوشته شد', 'من چایی | نوشته شد'])
 })
 
@@ -447,9 +447,9 @@ it('deletes one message or all of them, also from «برگردوندن پیام�
   }
   await click('تاریخچه', 'پاک کردن', 'حذف: ممنون')
   expect(past()).toEqual(['سلام | نوشته شد'])
-  await click('برگردوندن پیام')
+  await click('بستن', 'برگردوندن پیام')
   expect(message()).toBe('سلام')
-  await click('همه رو پاک کن', 'کل تاریخچه رو پاک کن', 'نه، بمونه', 'کل تاریخچه رو پاک کن', 'آره، پاکش کن')
+  await click('همه رو پاک کن', 'تاریخچه', 'پاک کردن', 'کل تاریخچه رو پاک کن', 'نه، بمونه', 'کل تاریخچه رو پاک کن', 'آره، پاکش کن')
   expect(past()).toEqual([])
   expect(screen.queryByRole('button', { name: 'برگردوندن پیام' })).toBeNull()
   expect(localStorage['farsi-aac:history']).toBe('[]')
@@ -465,4 +465,265 @@ it('keeps nothing new when the history is off', async () => {
   expect(localStorage['farsi-aac:history']).toBeUndefined()
   await click('تنظیمات', 'تاریخچه')
   expect(screen.getByText(/تاریخچه خاموشه/)).toBeDefined()
+})
+
+// ---------- Settings ----------
+
+it('has the way back under the other settings, and keeps the history buttons on the main screen', async () => {
+  render(<App />)
+  await press('من')
+  await click('همه رو پاک کن')
+  expect(button('تاریخچه')).toBeDefined()
+  await click('تنظیمات')
+  const header = within(screen.getByRole('banner'))
+  expect(header.queryByRole('button', { name: 'تاریخچه' })).toBeNull()
+  expect(header.queryByRole('button', { name: 'برگردوندن پیام' })).toBeNull()
+  const rows = board().getAllByRole('button')
+  expect(rows.map((row) => row.textContent)).toEqual(['کیبورد', 'تاریخچه', 'دکمه‌های من', 'اسم من رو بنویس', 'بیشتر', 'بستن'])
+  expect(rows.every((row) => row.querySelector('svg'))).toBe(true)
+  await click('بستن')
+  expect(step()).toBe('کی؟')
+  expect(header.getByRole('button', { name: 'برگردوندن پیام' })).toBeDefined()
+})
+
+/** Farsi that is still in an English menu. What is marked as Farsi belongs there: words, names and the way back. */
+const farsiInMenus = () => {
+  const left: string[] = []
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  const own = (element: Element) => element.closest('[lang]')?.getAttribute('lang') === 'fa'
+  while (walker.nextNode()) if (/[\u0600-\u06ff]/.test(walker.currentNode.textContent!) && !own(walker.currentNode.parentElement!)) left.push(walker.currentNode.textContent!)
+  for (const element of document.querySelectorAll('[aria-label], [placeholder], [title]')) {
+    // What stands between these marks is a word of the person's own.
+    const names = [element.getAttribute('aria-label'), element.getAttribute('placeholder')].join(' ').replace(/\u2068.*?\u2069/g, '')
+    if (/[\u0600-\u06ff]/.test(names) && !(own(element) && element.matches('.word, .fixed, .tools button, .drawings button'))) left.push(names)
+  }
+  return left
+}
+
+it('changes every menu to English, but no word, and remembers it', async () => {
+  const first = render(<App />)
+  await click('تنظیمات')
+  await userEvent.click(screen.getByRole('radio', { name: 'English' }))
+  expect(document.documentElement.lang).toBe('en')
+  first.unmount()
+  document.documentElement.lang = 'fa'
+
+  render(<App />)
+  expect(document.documentElement.lang).toBe('en')
+  expect(farsiInMenus()).toEqual([])
+  await press('من', 'Category: Food and drink', 'آب', 'می‌خوام')
+  const said = () => screen.getByRole('group', { name: 'Message' }).querySelector('[aria-live]')!.textContent
+  expect(said()).toBe('من آب می‌خوام')
+  await click('Other forms')
+  expect(farsiInMenus()).toEqual([])
+  await click(/^Past:/)
+  await press('Phrases', 'Page 2')
+  await click('Clear all')
+  expect(farsiInMenus()).toEqual([])
+  await click('Urgent')
+  expect(farsiInMenus()).toEqual([])
+  await click('Settings')
+  expect(farsiInMenus()).toEqual([])
+  await click('Farsi keyboard')
+  expect(farsiInMenus()).toEqual([])
+  await press('123 ?')
+  expect(farsiInMenus()).toEqual([])
+  await click('Settings', 'History')
+  await click('Close', 'Settings')
+  await press('History')
+  expect(farsiInMenus()).toEqual([])
+  await press('Delete…', 'Delete the whole history')
+  expect(farsiInMenus()).toEqual([])
+  await click('Settings', 'More')
+  for (const part of ['Look', 'Speech', 'About']) {
+    await click(part)
+    expect(farsiInMenus()).toEqual([])
+  }
+  await click('Settings', 'Add my name')
+  expect(farsiInMenus()).toEqual([])
+  await click('Cancel')
+  await click('My buttons', 'Make a new button')
+  for (const part of ['Picture', 'Sound', 'Text']) {
+    await click(part)
+    expect(farsiInMenus()).toEqual([])
+  }
+  await userEvent.type(screen.getByLabelText('What should the button show?'), 'سوشی')
+  await click('Save')
+  expect(farsiInMenus()).toEqual([])
+  await click('Settings')
+  await userEvent.click(screen.getByRole('radio', { name: 'فارسی' }))
+  expect(button('کیبورد')).toBeDefined()
+})
+
+// ---------- The text box and the keys of a computer ----------
+
+const box = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'نوشتن پیام' })
+
+it('writes in the message behind the words that are there, and a word card closes the keyboard', async () => {
+  const speak = fakeVoice('fa-IR')
+  render(<App />)
+  expect(box().placeholder).toBe('یه کلمه بزن یا بنویس')
+  await press('من')
+  await userEvent.click(document.querySelector('.message .box')!)
+  expect(document.activeElement).toBe(box())
+  await userEvent.keyboard(' سوشی ')
+  expect(speak.mock.lastCall![0].text).toBe('سوشی')
+  await userEvent.keyboard('تا')
+  expect(box().value).toBe('سوشی تا')
+  expect(boxes()).toEqual(['من'])
+  await press('چیکار؟')
+  expect(document.activeElement).not.toBe(box())
+  expect(boxes()).toEqual(['من', 'سوشی', 'تا'])
+  // Going back into the box goes on with the same text.
+  await userEvent.click(box())
+  expect(box().value).toBe('سوشی تا')
+  await press('می‌خوام')
+  expect(document.activeElement).not.toBe(box())
+  expect(message()).toBe('من سوشی تا می‌خوام')
+  await userEvent.click(box())
+  expect(box().value).toBe('')
+  await userEvent.keyboard('ن{Enter}')
+  expect(document.activeElement).not.toBe(box())
+  expect(message()).toBe('من سوشی تا می‌خوام ن')
+})
+
+it('has one keyboard open at a time', async () => {
+  render(<App />)
+  await click('تنظیمات', 'کیبورد')
+  await type('آ', 'ب')
+  await userEvent.click(box())
+  expect(screen.queryByRole('group', { name: 'صفحه‌کلید فارسی' })).toBeNull()
+  await userEvent.keyboard('ی')
+  expect(message()).toBe('')
+  await click('تنظیمات')
+  expect(message()).toBe('آبی')
+})
+
+it('deletes a word with Backspace or Delete, and a letter while typing', async () => {
+  render(<App />)
+  await press('من', 'دسته خوراکی‌ها', 'آب', 'می‌خوام')
+  await userEvent.keyboard('{Backspace}')
+  expect(message()).toBe('من آب')
+  await userEvent.keyboard('{Delete}')
+  expect(message()).toBe('من')
+  // Held down, it doesn't take more.
+  fireEvent.keyDown(document.body, { key: 'Backspace', repeat: true })
+  expect(message()).toBe('من')
+  await userEvent.click(box())
+  await userEvent.keyboard('نون{Backspace}{Delete}')
+  expect(box().value).toBe('ن')
+  await userEvent.keyboard('{Backspace}')
+  fireEvent.keyDown(box(), { key: 'Backspace', repeat: true })
+  expect(boxes()).toEqual(['من'])
+  await userEvent.keyboard('{Backspace}')
+  expect(boxes()).toEqual([])
+})
+
+it('deletes letters and then words while its own keyboard is open', async () => {
+  render(<App />)
+  await press('من')
+  await click('تنظیمات', 'کیبورد')
+  await type('ن', 'و')
+  await userEvent.keyboard('{Backspace}')
+  expect(boxes()).toEqual(['من', 'ن'])
+  await userEvent.keyboard('{Backspace}')
+  expect(boxes()).toEqual(['من'])
+  await userEvent.keyboard('{Backspace}')
+  expect(boxes()).toEqual([])
+})
+
+it('closes what is open with Escape, then clears the message, which can come back', async () => {
+  render(<App />)
+  await press('من')
+  await openSettings()
+  await userEvent.keyboard('{Escape}')
+  expect(step()).toBe('چی؟ / کجا؟')
+  fireEvent.keyDown(document.body, { key: 'Escape', repeat: true })
+  expect(message()).toBe('من')
+  await userEvent.keyboard('{Escape}')
+  expect(message()).toBe('')
+  await click('برگردوندن پیام')
+  expect(message()).toBe('من')
+})
+
+it('leaves the keys to the other text boxes', async () => {
+  render(<App />)
+  await press('من')
+  await click('تنظیمات', 'اسم من رو بنویس')
+  await userEvent.type(screen.getByLabelText('اسمت چیه؟'), 'مکس{Backspace}')
+  expect(screen.getByLabelText<HTMLInputElement>('اسمت چیه؟').value).toBe('مک')
+  fireEvent.keyDown(screen.getByLabelText('اسمت چیه؟'), { key: 'Escape' })
+  expect(message()).toBe('من')
+})
+
+// ---------- The wheel ----------
+
+const space = { key: ' ', code: 'Space' }
+const wheel = () => screen.queryByRole('group', { name: 'شکل فعل' })
+/** Holds Space long enough, does something, and lets go. */
+async function holdSpace(during: () => void = () => {}, time = 300) {
+  vi.useFakeTimers()
+  const on = document.activeElement ?? document.body
+  fireEvent.keyDown(on, space)
+  act(() => void vi.advanceTimersByTime(time))
+  fireEvent.keyDown(document.activeElement ?? on, { ...space, repeat: true })
+  during()
+  fireEvent.keyUp(document.activeElement ?? on, space)
+  vi.useRealTimers()
+}
+
+it('opens the verb forms in a wheel while Space is held', async () => {
+  const speak = fakeVoice('fa-IR')
+  render(<App />)
+  await press('من')
+  await holdSpace(() => expect(wheel()).toBeNull())
+  await press('چیکار؟', 'می‌رم')
+  ;(document.activeElement as HTMLElement).blur()
+  // Too short.
+  await holdSpace(() => expect(wheel()).toBeNull(), 100)
+  // Letting go in the middle changes nothing.
+  await holdSpace(() => {
+    expect([...wheel()!.querySelectorAll('[data-id]')].map((choice) => choice.textContent)).toEqual(
+      ['منفی', 'گذشته', 'بعد از می‌خوام', 'به کسی بگو', 'من', 'تو', 'اون', 'ما', 'شما', 'اونا', 'می‌رم'])
+    expect([...wheel()!.querySelectorAll('span.on')].map((choice) => choice.textContent)).toEqual(['من'])
+  })
+  expect(wheel()).toBeNull()
+  expect(message()).toBe('من می‌رم')
+
+  const point = (x: number, y: number) => {
+    vi.spyOn(wheel()!, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 500, height: 500 } as DOMRect)
+    const screenArea = wheel()!.parentElement!
+    // The first one is only where the mouse already was.
+    fireEvent(screenArea, new MouseEvent('pointermove', { bubbles: true, clientX: 250, clientY: 250 }))
+    fireEvent(screenArea, new MouseEvent('pointermove', { bubbles: true, clientX: x, clientY: y }))
+  }
+  await holdSpace(() => point(250, 140))
+  expect(message()).toBe('من نمی‌رم')
+  expect(speak.mock.lastCall![0].text).toBe('نمی‌رم')
+  await holdSpace(() => point(150, 80))
+  expect(message()).toBe('من نمی‌ریم')
+  await holdSpace(() => {
+    point(250, 140)
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+    expect(wheel()).toBeNull()
+  })
+  expect(message()).toBe('من نمی‌ریم')
+  // The key goes up in another window.
+  await holdSpace(() => {
+    point(250, 140)
+    fireEvent(window, new Event('blur'))
+    expect(wheel()).toBeNull()
+  })
+  expect(message()).toBe('من نمی‌ریم')
+})
+
+it('leaves out people when the verb is the same for everyone, and stays closed while typing', async () => {
+  localStorage.setItem('farsi-aac:message', JSON.stringify({ tokens: [{ kind: 'verb', id: 'home-verb-must', verb: 'must', form: 'present', negative: false, person: 'I', startForm: 'present', startPerson: 'I' }], cleared: [] }))
+  render(<App />)
+  expect(message()).toBe('باید')
+  await holdSpace(() => expect(wheel()!.querySelectorAll('[data-id]').length).toBeLessThan(6))
+  await userEvent.click(box())
+  await holdSpace(() => expect(wheel()).toBeNull())
+  await click('تنظیمات', 'کیبورد')
+  await holdSpace(() => expect(wheel()).toBeNull())
 })

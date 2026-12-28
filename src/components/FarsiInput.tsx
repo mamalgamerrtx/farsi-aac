@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { useTexts } from '../lib/texts'
 import { eraseLast, Keys, type Letters } from './Keys'
 
 interface Props {
@@ -14,6 +15,7 @@ interface Props {
 export function FarsiInput({ label, detail, value, letters, maxLength, onChange }: Props) {
   const [showKeys, setShowKeys] = useState(false)
   const id = useId()
+  const t = useTexts()
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
@@ -31,7 +33,7 @@ export function FarsiInput({ label, detail, value, letters, maxLength, onChange 
           onChange={(event) => onChange(event.target.value)}
         />
         <button type="button" className="choice" aria-pressed={showKeys} onClick={() => setShowKeys(!showKeys)}>
-          کیبورد فارسی
+          {t.farsiKeyboard}
         </button>
       </div>
       {detail && (

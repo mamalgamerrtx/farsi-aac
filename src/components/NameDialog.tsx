@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { deleteMedia, saveMedia } from '../lib/media'
 import { saveName, usePersonal } from '../lib/personal'
-import { notSaved } from './ButtonDialog'
+import { useTexts } from '../lib/texts'
 import { Dialog } from './Dialog'
 import { FarsiInput } from './FarsiInput'
 import type { Letters } from './Keys'
@@ -10,6 +10,7 @@ import { Recorder, type Sound } from './Recorder'
 /** The name that goes in «من … هستم». */
 export function NameDialog({ letters, onClose }: { letters: Letters; onClose: () => void }) {
   const { name } = usePersonal()
+  const t = useTexts()
   const [text, setText] = useState(name?.text ?? '')
   const [sound, setSound] = useState<Sound>(name?.sound)
   const [problem, setProblem] = useState<string>()
@@ -25,16 +26,16 @@ export function NameDialog({ letters, onClose }: { letters: Letters; onClose: ()
       onClose()
     } catch {
       void deleteMedia(added)
-      setProblem(notSaved)
+      setProblem(t.notSaved)
     }
   }
 
   return (
-    <Dialog title="اسم من" onClose={onClose}>
+    <Dialog title={t.nameTitle} onClose={onClose}>
       <form onSubmit={(event) => void save(event)}>
         <FarsiInput
-          label="اسمت چیه؟"
-          detail="برای دکمه‌ی «من … هستم» توی جمله‌ها."
+          label={t.yourName}
+          detail={t.yourNameDetail}
           value={text}
           letters={letters}
           maxLength={40}
@@ -44,10 +45,10 @@ export function NameDialog({ letters, onClose }: { letters: Letters; onClose: ()
         {problem && <p className="problem" role="alert">{problem}</p>}
         <div className="dialog-buttons">
           <button type="submit" className="speak">
-            ذخیره
+            {t.save}
           </button>
           <button type="button" onClick={onClose}>
-            لغو
+            {t.cancel}
           </button>
         </div>
       </form>

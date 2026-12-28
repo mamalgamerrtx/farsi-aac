@@ -25,11 +25,22 @@ To try it on a phone on the same Wi-Fi, run `npm run dev -- --host` and open the
 - **Pages:** a category shows a few words at a time. Scrolling with a mouse, a trackpad or a finger goes down one whole page at a time, so a word is in the same place every time. A number leads straight to each page, for people who can't scroll.
 - **Arrow keys** move between the buttons by where they are on the screen, and Enter presses one.
 - **Dark mode:** the moon beside «بگو». It is dim and soft rather than black and white, and the device remembers it.
-- **Always there:** «نه», «آره», «بسه» and «کمک» speak at once from every step. «فوری» has pain, the bathroom, a break and more, which also speak at once. «تنظیمات» has the rest.
+- **Always there:** «نه», «آره», «بسه» and «کمک» speak at once from every step. «فوری» has pain, the bathroom, a break and more, which also speak at once. «تنظیمات» has the rest, with the way back as its last row.
+- **The message is a text box.** Pressing it opens the device's own keyboard, and pressing anywhere else closes it. A word card still takes one press. What is typed becomes a box for each word. The app's own Farsi keyboard, for devices without one, is under «تنظیمات». Only one of the two is open at a time.
+
+## On a computer
+
+- **Backspace or Delete** takes away the last word, or one letter while you type. Held down, it stops at the end of the typed letters.
+- **Escape** closes a window or the settings. With nothing open, it clears the message, and «برگردوندن پیام» brings it back.
+- **Hold Space** when the message has a verb, and its forms open in a wheel: the forms inside, the people outside. Point with the mouse or the arrow keys and let go to choose. Letting go in the middle, or Escape, changes nothing. «شکل‌های دیگه» has the same choices without holding a key. A short press of Space still presses a button, and in a text box Space is a space.
+
+## Farsi and English menus
+
+The first row of «تنظیمات» changes the language of everything that opens something or explains something: steps, categories, settings, messages and the names for screen readers. The white cards, the message and the voice stay in Farsi, and nothing on the board changes its place. This is separate from «انگلیسی زیر کلمه‌ها», which puts English under the words on the cards. All of these texts are in `src/lib/texts.ts`. A test fails if one of them is missing in English.
 
 ## The history
 
-«تاریخچه» is beside «برگردوندن پیام» when the message is empty, and always under «تنظیمات».
+«تاریخچه» is beside «برگردوندن پیام» on the main screen when the message is empty, and always under «تنظیمات».
 
 - **What goes in:** a message goes in when «بگو» says it, and when it leaves the screen, by «همه رو پاک کن» or word by word. «نه», «آره», «بسه», «کمک» and the urgent words go in as they are pressed. Words said one by one are kept as the message they made. The words of a mistake that was corrected on the way are not kept.
 - **What it shows:** the newest first, by day, with the time and whether the message was said as a whole («گفته شد») or only written («نوشته شد»). The white button says it again. «بذار توی پیام» puts it in the message, where it can be changed.

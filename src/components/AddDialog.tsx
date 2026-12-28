@@ -3,7 +3,7 @@ import { mine } from '../data/categories'
 import { messageText, tokenLabel, type Token } from '../lib/grammar'
 import { nextPlace } from '../lib/pages'
 import { getPersonal, newId, saveButton, type OwnButton, type PersonalButton } from '../lib/personal'
-import { notSaved } from './ButtonDialog'
+import { useTexts } from '../lib/texts'
 import { Dialog } from './Dialog'
 
 interface Props {
@@ -32,18 +32,19 @@ export function keptMessage(tokens: Token[]): PersonalButton {
 
 /** Asks what the new button is: the message that is already there, or something new. */
 export function AddDialog({ tokens, onNew, onClose }: Props) {
+  const t = useTexts()
   const [problem, setProblem] = useState<string>()
   return (
-    <Dialog title="دکمه‌ی تازه چی باشه؟" onClose={onClose}>
+    <Dialog title={t.whatButton} onClose={onClose}>
       <div className="stack">
-        <button type="button" className="choice" onClick={() => (saveButton(keptMessage(tokens)) ? onClose() : setProblem(notSaved))}>
-          همین پیام: «{messageText(tokens, tokenLabel)}»
+        <button type="button" className="choice" onClick={() => (saveButton(keptMessage(tokens)) ? onClose() : setProblem(t.notSaved))}>
+          {t.thisMessage(messageText(tokens, tokenLabel))}
         </button>
         <button type="button" className="choice" onClick={onNew}>
-          یه چیز تازه، با عکس و صدای خودم
+          {t.somethingNew}
         </button>
         {problem && <p className="problem" role="alert">{problem}</p>}
-        <button type="button" className="choice plain" onClick={onClose}>لغو</button>
+        <button type="button" className="choice plain" onClick={onClose}>{t.cancel}</button>
       </div>
     </Dialog>
   )

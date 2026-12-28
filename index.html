@@ -2,12 +2,14 @@
 <html lang="fa" dir="rtl">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual" />
     <meta name="theme-color" content="#f2f3f0" />
     <script>
-      // A dark board starts dark, with no bright flash. See src/lib/theme.ts.
+      // A dark board starts dark, with no bright flash. See src/lib/theme.ts and src/lib/texts.ts.
       try {
-        if (JSON.parse(localStorage.getItem('farsi-aac:settings')).dark) document.documentElement.setAttribute('data-dark', '')
+        const settings = JSON.parse(localStorage.getItem('farsi-aac:settings'))
+        if (settings.dark) document.documentElement.setAttribute('data-dark', '')
+        if (settings.language === 'en') document.documentElement.lang = 'en'
       } catch {}
     </script>
     <title>Farsi AAC board</title>

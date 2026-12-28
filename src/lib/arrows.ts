@@ -1,7 +1,7 @@
 // Moves between buttons with the arrow keys. It goes by what is where on the screen,
 // so «left» is always left, also in a board that reads from the right.
 
-const directions: Record<string, [number, number]> = {
+export const directions: Record<string, [number, number]> = {
   ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
 }
 
@@ -9,7 +9,7 @@ const buttonsIn = (area: ParentNode) =>
   [...area.querySelectorAll<HTMLElement>('button:not(:disabled)')].filter((button) => button.getClientRects().length > 0)
 
 /** The nearest button in a direction. A little sideways is fine, but a button straight ahead wins. */
-function nearest(from: HTMLElement, buttons: HTMLElement[], [x, y]: [number, number]): HTMLElement | undefined {
+export function nearest(from: HTMLElement, buttons: HTMLElement[], [x, y]: [number, number]): HTMLElement | undefined {
   const start = from.getBoundingClientRect()
   let best: HTMLElement | undefined
   let bestScore = Infinity
@@ -21,7 +21,8 @@ function nearest(from: HTMLElement, buttons: HTMLElement[], [x, y]: [number, num
     const gap = x > 0 ? box.left - start.right : x < 0 ? start.left - box.right : y > 0 ? box.top - start.bottom : start.top - box.bottom
     if (button === from || gap < -4) continue
     const score = Math.abs(across) + 3 * Math.abs(aside)
-    if (score < bestScore) [best, bestScore] = [button, score]
+    // Two that are equally near differ by a rounding error. The first one wins.
+    if (score < bestScore - 0.5) [best, bestScore] = [button, score]
   }
   return best
 }
@@ -31,7 +32,7 @@ function firstInSight(): HTMLElement | undefined {
   const main = document.querySelector('main')
   if (!main) return undefined
   const top = main.querySelector('.scroller')?.getBoundingClientRect().top ?? -Infinity
-  const words = [...main.querySelectorAll<HTMLElement>('.word, .opens, .switch, .say')]
+  const words = [...main.querySelectorAll<HTMLElement>('.word, .opens, .switch, .say, .row')]
   return words.find((button) => button.getBoundingClientRect().top >= top - 2) ?? buttonsIn(main)[0]
 }
 

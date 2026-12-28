@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Settings } from '../lib/storage'
+import { useTexts } from '../lib/texts'
 
 export type Letters = Settings['letters']
 
@@ -18,26 +19,21 @@ const standard = ['ض ص ث ق ف غ ع ه خ ح ج چ', 'ش س ی ب ل ا ت �
 const alphabet = ['آ ا ب پ ت ث ج', 'چ ح خ د ذ ر ز', 'ژ س ش ص ض ط ظ', 'ع غ ف ق ک گ ل', 'م ن و ه ی ئ ء']
 const signs = ['۱ ۲ ۳ ۴ ۵ ۶ ۷ ۸ ۹ ۰', '. ، ؟ ! : ؛ « » ( )', '- / + = ٪ ء ؤ أ ً ّ']
 
-const names: Record<string, string> = {
-  '.': 'نقطه', '،': 'ویرگول', '؟': 'علامت سؤال', '!': 'علامت تعجب', ':': 'دو نقطه', '؛': 'نقطه‌ویرگول',
-  '«': 'گیومه‌ی باز', '»': 'گیومه‌ی بسته', '(': 'پرانتز باز', ')': 'پرانتز بسته',
-  '-': 'خط تیره', '/': 'خط کج', '+': 'به‌علاوه', '=': 'مساوی', '٪': 'درصد', 'ء': 'همزه', 'ً': 'تنوین', 'ّ': 'تشدید',
-}
-
 /** The keys alone. They never move, whatever is typed. */
 export function Keys({ letters, onKey, onErase }: Props) {
+  const t = useTexts()
   const [showSigns, setShowSigns] = useState(false)
   const alphabetical = letters === 'alphabet'
   const rows = (showSigns ? signs : alphabetical ? alphabet : standard).map((row) => row.split(' '))
   if (!showSigns && !alphabetical) rows.at(-1)!.push(erase)
 
   const eraseKey = (
-    <button key={erase} type="button" className="key wide" aria-label="پاک کردن یه حرف" onClick={onErase}>
+    <button key={erase} type="button" className="key wide" aria-label={t.eraseLetter} onClick={onErase}>
       ⌫
     </button>
   )
   return (
-    <div className="keys" role="group" aria-label="صفحه‌کلید فارسی">
+    <div className="keys" role="group" aria-label={t.keys}>
       {rows.map((row, i) => (
         <div key={i} className="key-row" dir={!showSigns && alphabetical ? 'rtl' : 'ltr'}>
           {row.map((character) =>
@@ -48,7 +44,8 @@ export function Keys({ letters, onKey, onErase }: Props) {
                 key={character}
                 type="button"
                 className="key"
-                aria-label={names[character]}
+                lang="fa"
+                aria-label={t.signs[character]}
                 onClick={() => onKey(character)}
               >
                 {/* Marks like «ّ» need a letter to sit on. */}
@@ -60,13 +57,13 @@ export function Keys({ letters, onKey, onErase }: Props) {
       ))}
       <div className="key-row" dir="ltr">
         <button type="button" className="key wide" onClick={() => setShowSigns(!showSigns)}>
-          {showSigns ? 'الفبا' : '۱۲۳ ؟'}
+          {showSigns ? t.lettersKey : t.signsKey}
         </button>
         <button type="button" className="key half" onClick={() => onKey(halfSpace)}>
-          نیم‌فاصله
+          {t.halfSpace}
         </button>
         <button type="button" className="key space" onClick={() => onKey(' ')}>
-          فاصله
+          {t.space}
         </button>
         {(showSigns || alphabetical) && eraseKey}
       </div>
