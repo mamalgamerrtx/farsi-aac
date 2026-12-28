@@ -18,6 +18,8 @@ export interface Settings {
   dark: boolean
   /** Go to the next step by itself when a word is pressed. */
   nextStep: boolean
+  /** Keep what was said and written. See history.ts. */
+  history: boolean
   /** Bigger buttons mean fewer on a page. */
   size: ButtonSize
   /** How the Farsi keyboard is laid out. Alphabetical has fewer, wider keys. */
@@ -34,6 +36,7 @@ export const defaultSettings: Settings = {
   manyColors: true,
   dark: false,
   nextStep: true,
+  history: true,
   size: 'normal',
   letters: 'standard',
 }
@@ -80,6 +83,7 @@ export function loadMessage(): MessageState {
     cleared: (Array.isArray(saved.cleared) ? saved.cleared : [])
       .map(usableTokens)
       .filter((tokens) => tokens.length > 0),
+    kept: saved.kept === true,
   }
 }
 

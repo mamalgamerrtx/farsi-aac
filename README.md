@@ -27,6 +27,15 @@ To try it on a phone on the same Wi-Fi, run `npm run dev -- --host` and open the
 - **Dark mode:** the moon beside «بگو». It is dim and soft rather than black and white, and the device remembers it.
 - **Always there:** «نه», «آره», «بسه» and «کمک» speak at once from every step. «فوری» has pain, the bathroom, a break and more, which also speak at once. «تنظیمات» has the rest.
 
+## The history
+
+«تاریخچه» is beside «برگردوندن پیام» when the message is empty, and always under «تنظیمات».
+
+- **What goes in:** a message goes in when «بگو» says it, and when it leaves the screen, by «همه رو پاک کن» or word by word. «نه», «آره», «بسه», «کمک» and the urgent words go in as they are pressed. Words said one by one are kept as the message they made. The words of a mistake that was corrected on the way are not kept.
+- **What it shows:** the newest first, by day, with the time and whether the message was said as a whole («گفته شد») or only written («نوشته شد»). The white button says it again. «بذار توی پیام» puts it in the message, where it can be changed.
+- **Private speech:** it is saved in this browser only, with no password, so anyone who opens the board on this device can read it. «پاک کردن» deletes one message or all of them, and «برگردوندن پیام» forgets them too. «بیشتر» › «حرف زدن» has a switch that stops it from keeping new ones.
+- **Limits:** the newest 2,000 messages. That is a number in `src/lib/history.ts`, chosen so that the person's own buttons, which share the same 5 MB, always have room. There is no backup and no sync between devices yet.
+
 ## Make it personal
 
 Everything here is saved in the person's own browser and sent nowhere. It is all under «تنظیمات».
@@ -87,6 +96,7 @@ Read on December 27, 2026, in the version dated April 28, 2026. This isn't legal
 | `src/data/board.ts` | Loads both files and gives them types |
 | `src/lib/grammar.ts` | Picks the verb form, and what the verb forms do |
 | `src/lib/message.ts` | Add, change, delete, clear and bring back |
+| `src/lib/history.ts` | What was said and written, and when |
 | `src/lib/arrows.ts` | Moves between buttons with the arrow keys |
 | `src/lib/useWheelPages.ts` | Makes one turn of a wheel one page |
 | `src/lib/theme.ts` | Turns the dark mode on and off |
@@ -135,13 +145,13 @@ Typed text and own buttons work the same way. A recording comes first. Without o
 - Clips joined into a sentence sound less smooth than a ready-made phrase.
 - A noun doesn't change the verb: «مامان» then «میاد» needs «شکل‌های دیگه». «مامان می‌خوام» can mean "I want Mom", so the app doesn't guess.
 - «من و تو» doesn't become "we" by itself.
-- There is no backup yet. If the browser's data is cleared, the person's own buttons, photos and recordings are gone. Browsers can also clear the data of a page that isn't used for a while.
+- There is no backup yet. If the browser's data is cleared, the person's own buttons, photos, recordings and history are gone. Browsers can also clear the data of a page that isn't used for a while.
 - The keyboard adds and deletes at the end of the text only.
 - Typing a pronoun doesn't change the next verb button. Pressing its button does.
 
 ## Next phases
 
-- **5, backup:** everything a person made is one localStorage entry (`farsi-aac:personal`) and the `media` store in IndexedDB. A backup file needs both. The entry names photos and recordings by their key.
+- **5, backup:** everything a person made is one localStorage entry (`farsi-aac:personal`) and the `media` store in IndexedDB. A backup file needs both. The history is a third place, `farsi-aac:history`. It is private, so ask before putting it in a backup. The entry names photos and recordings by their key.
 - **5, offline and home screen:** add `vite-plugin-pwa`. A full voice is about 17 MB, so store clips as they are used, or ask first.
 
 Never put a Gemini key in this app. Anything in a web page can be read by everyone who opens it.

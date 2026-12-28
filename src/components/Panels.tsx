@@ -10,11 +10,20 @@ import type { Settings } from '../lib/storage'
 import { FitText } from './FitText'
 import { Grid, Word } from './Words'
 
-export function Panel({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+interface PanelProps {
+  title: string
+  /** More buttons beside «بستن». */
+  tools?: ReactNode
+  onClose: () => void
+  children: ReactNode
+}
+
+export function Panel({ title, tools, onClose, children }: PanelProps) {
   return (
     <main className="panel" aria-label={title}>
       <div className="panel-top">
         <h2>{title}</h2>
+        {tools}
         <button type="button" onClick={onClose}>بستن</button>
       </div>
       {children}
@@ -76,12 +85,13 @@ export function VerbForms({ verb, polite, onChange }: { verb: VerbToken; polite:
   )
 }
 
-export type MenuChoice = 'keyboard' | 'buttons' | 'name' | 'settings'
+export type MenuChoice = 'keyboard' | 'history' | 'buttons' | 'name' | 'settings'
 
 export function Menu({ onChoose }: { onChoose: (choice: MenuChoice) => void }) {
   const { name } = usePersonal()
   const choices: [MenuChoice, string][] = [
     ['keyboard', 'کیبورد'],
+    ['history', 'تاریخچه'],
     ['buttons', 'دکمه‌های من'],
     ['name', name ? `اسم من: ${name.text}` : 'اسم من رو بنویس'],
     ['settings', 'بیشتر'],

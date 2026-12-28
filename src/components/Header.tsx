@@ -15,6 +15,8 @@ interface Props {
   verb: VerbToken | undefined
   polite: boolean
   canRestore: boolean
+  /** Undefined when there is nothing in the history. */
+  history: 'open' | 'closed' | undefined
   /** The message is being read aloud. */
   reading: boolean
   /** The keyboard is open, so show where the next letter goes. */
@@ -31,6 +33,7 @@ interface Props {
   onDelete: () => void
   onClear: () => void
   onRestore: () => void
+  onHistory: () => void
 }
 
 /** The message. What can't be used right now isn't shown, and its place stays empty, so nothing moves. */
@@ -83,6 +86,9 @@ export function Header(props: Props) {
           <button type="button" aria-label={verbText(opposite)} onClick={() => props.onChangeVerb(opposite)}>{changingPart(opposite)}</button>
         )}
         {verb && !choosingForm && <button type="button" onClick={props.onForms}>شکل‌های دیگه</button>}
+        {empty && props.history && (
+          <button type="button" aria-expanded={props.history === 'open'} onClick={props.onHistory}>تاریخچه</button>
+        )}
         <i />
         {!empty && <button type="button" onClick={props.onDelete}>یکی یکی پاک کن</button>}
         {!empty && <button type="button" onClick={props.onClear}>همه رو پاک کن</button>}

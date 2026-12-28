@@ -1,7 +1,8 @@
-import { useEffect, useReducer, useState, useSyncExternalStore } from 'react'
+import { useEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react'
 import { AddDialog, blankButton } from './components/AddDialog'
 import { ButtonDialog } from './components/ButtonDialog'
 import { Header } from './components/Header'
+import { HistoryPanel } from './components/HistoryPanel'
 import { Keyboard } from './components/Keyboard'
 import { NameDialog } from './components/NameDialog'
 import { Menu, MyButtons, Panel, Urgent, VerbForms, type MenuChoice } from './components/Panels'
@@ -9,8 +10,10 @@ import { SettingsPanel } from './components/SettingsPanel'
 import { Steps, topOf, type Place } from './components/Steps'
 import { findItem, type Item } from './data/board'
 import { staysAfter, type Step } from './data/categories'
+import { attention } from './lib/clips'
 import { lastVerbIndex, newToken, textToken, typed, type Token, type VerbToken } from './lib/grammar'
-import { messageReducer, typedText } from './lib/message'
+import { notHeard, remember, saidText, useHistory } from './lib/history'
+import { leaving, messageReducer, typedText, type MessageAction } from './lib/message'
 import { nameButton, showItem, spokenText, usePersonal, type PersonalButton } from './lib/personal'
 import { chime } from './lib/player'
 import {
@@ -28,7 +31,7 @@ function noticeFor(problem: Problem): string {
 }
 
 /** What takes the place of the steps for a moment. */
-type OpenPanel = 'urgent' | 'forms' | 'menu' | 'keyboard' | 'buttons' | 'settings'
+type OpenPanel = 'urgent' | 'history' | 'forms' | 'menu' | 'keyboard' | 'buttons' | 'settings'
 /** The window that is open over everything. */
 type OpenWindow = { window: 'name' } | { window: 'add' } | { window: 'button'; button: PersonalButton; isNew: boolean }
 
@@ -45,7 +48,7 @@ function stepOf(token: Token | undefined, isFirst: boolean): Step | undefined {
 }
 
 export function App() {
-  const [message, dispatch] = useReducer(messageReducer, undefined, loadMessage)
+  const [message, change] = useReducer(messageReducer, undefined, loadMessage)
   const [settings, setSettings] = useState(loadSettings)
   const [place, setPlace] = useState<Place>(topOf('who'))
   const [panel, setPanel] = useState<OpenPanel>()
@@ -53,7 +56,10 @@ export function App() {
   const [notice, setNotice] = useState<string>()
   /** True while «بگو» is reading the message, which turns it into a stop button. */
   const [reading, setReading] = useState(false)
+  /** Goes up with every reading, so that an older one doesn't take away the stop button. */
+  const readings = useRef(0)
   const personal = usePersonal()
+  const history = useHistory()
   const isPhone = useIsPhone()
   const voiceName = useSyncExternalStore(onVoicesChanged, () => findFarsiVoice()?.name)
 
@@ -69,18 +75,35 @@ export function App() {
   const { polite } = settings
   const verb = tokens[lastVerbIndex(tokens)] as VerbToken | undefined
 
+  /** Changes the message. One that leaves the screen goes into the history first. */
+  function dispatch(action: MessageAction) {
+    const left = settings.history && leaving(message, action)
+    if (left) remember(left, false)
+    change(action)
+  }
+
   // ---------- Speaking ----------
 
   /** Speaks when the person asked to be heard, and says so when it can't. */
-  async function sayAloud(speech: Promise<Problem | undefined>) {
+  async function sayAloud(words: Token[], speech = speakMessage(words)) {
+    // Kept at once: the page can be closed before the sentence is over.
+    const id = settings.history && remember(words, true)
     const problem = await speech
-    if (problem) setNotice(noticeFor(problem))
+    if (!problem) return
+    setNotice(noticeFor(problem))
+    if (id) notHeard(id)
   }
 
-  async function readMessage() {
+  async function read(words: Token[]) {
+    const mine = ++readings.current
     setReading(true)
-    await sayAloud(speakMessage(tokens))
-    setReading(false)
+    await sayAloud(words)
+    if (mine === readings.current) setReading(false)
+  }
+
+  function readMessage() {
+    if (settings.history) change({ type: 'said' })
+    void read(tokens)
   }
 
   /** Says words as their button is pressed. With no voice at all, it stays quiet until «بگو». */
@@ -93,8 +116,8 @@ export function App() {
   // ---------- Adding and changing words ----------
 
   function add(added: Token[], aloud = false) {
-    dispatch({ type: 'add', tokens: added })
-    if (aloud) void sayAloud(speakMessage(added))
+    dispatch({ type: 'add', tokens: added, kept: aloud && settings.history })
+    if (aloud) void sayAloud(added)
     else void sayWords(added)
   }
 
@@ -191,13 +214,15 @@ export function App() {
         notice={notice}
         dark={settings.dark}
         onDark={() => setSettings({ ...settings, dark: !settings.dark })}
-        onSpeak={() => void readMessage()}
+        onSpeak={readMessage}
         onStop={stopSpeaking}
         onChangeVerb={changeVerb}
         onForms={() => setPanel('forms')}
         onDelete={deleteLast}
         onClear={clear}
         onRestore={() => dispatch({ type: 'restore' })}
+        history={history.length > 0 ? (panel === 'history' ? 'open' : 'closed') : undefined}
+        onHistory={() => togglePanel('history')}
       />
       {!panel && (
         <Steps
@@ -214,7 +239,7 @@ export function App() {
             onWord={(item) => addWord(item, true)}
             onAttention={() => {
               chime()
-              void sayAloud(speakAttention())
+              void sayAloud([textToken(typed, attention.text)], speakAttention())
             }}
           />
         </Panel>
@@ -237,6 +262,18 @@ export function App() {
         </Panel>
       )}
       {panel === 'menu' && <Panel title="تنظیمات" onClose={closePanel}><Menu onChoose={choose} /></Panel>}
+      {panel === 'history' && (
+        <HistoryPanel
+          on={settings.history}
+          onClose={closePanel}
+          onSay={(said) => void read(said.tokens)}
+          onUse={(said) => {
+            dispatch({ type: 'add', tokens: said.tokens, kept: true })
+            closePanel()
+          }}
+          onForgotten={(said) => dispatch({ type: 'forget', text: said && saidText(said.tokens) })}
+        />
+      )}
       {panel === 'buttons' && (
         <Panel title="دکمه‌های من" onClose={closePanel}>
           <MyButtons polite={polite} onNew={startNewButton} onChange={(button) => setOpened({ window: 'button', button, isNew: false })} />

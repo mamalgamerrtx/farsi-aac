@@ -3,11 +3,15 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { App } from './App'
 import { items } from './data/board'
+import { reloadHistory } from './lib/history'
 import { reloadPersonal, type PersonalButton } from './lib/personal'
 
 // The same result with or without the clips on this computer.
 vi.mock('./data/voice.json', () => ({ default: {} }))
-beforeEach(reloadPersonal)
+beforeEach(() => {
+  reloadPersonal()
+  reloadHistory()
+})
 
 const button = (name: string | RegExp) => screen.getByRole('button', { name })
 const board = () => within(screen.getByRole('main'))
@@ -362,4 +366,103 @@ it('turns dark with the moon, and stays dark', async () => {
   expect(document.documentElement.hasAttribute('data-dark')).toBe(true)
   await click('حالت تاریک')
   expect(document.documentElement.hasAttribute('data-dark')).toBe(false)
+})
+
+/** Each message in the open history: its text, and whether it was said or only written. */
+const past = () => [...screen.getByRole('main', { name: 'تاریخچه' }).querySelectorAll('.say')].map((row) =>
+  `${row.querySelector('span')!.textContent} | ${row.querySelector('small')!.textContent!.split('، ')[1]}`)
+
+it('keeps what was said and what was only written, once each, newest first', async () => {
+  fakeVoice('fa-IR')
+  render(<App />)
+  expect(screen.queryByRole('button', { name: 'تاریخچه' })).toBeNull()
+  await press('من', 'چیکار؟', 'می‌رم')
+  await click('بگو', 'همه رو پاک کن')
+  await press('ما', 'چیکار؟', 'می‌رم')
+  await click('همه رو پاک کن', 'تنظیمات', 'کیبورد')
+  await type('آ', 'ب', 'فاصله', 'ن')
+  await click('همه رو پاک کن', 'تاریخچه')
+  expect(past()).toEqual(['آب ن | نوشته شد', 'ما می‌ریم | نوشته شد', 'من می‌رم | گفته شد'])
+})
+
+it('keeps no, yes, stop, help and urgent words when they are pressed', async () => {
+  fakeVoice('fa-IR')
+  render(<App />)
+  await click('کمک', 'بسه', 'فوری', 'درد دارم', 'توجه لطفاً', 'همه رو پاک کن', 'تاریخچه')
+  expect(past()).toEqual(['توجه لطفاً | گفته شد', 'درد دارم | گفته شد', 'بسه | گفته شد', 'کمک | گفته شد'])
+})
+
+it('keeps a message that is deleted word by word or letter by letter, but not the steps on the way', async () => {
+  render(<App />)
+  await press('من', 'دسته خوراکی‌ها', 'آب')
+  await click('یکی یکی پاک کن')
+  await press('دسته خوراکی‌ها', 'چایی')
+  await click('یکی یکی پاک کن', 'یکی یکی پاک کن', 'تنظیمات', 'کیبورد')
+  await type('ن', 'و', 'ن')
+  for (let i = 0; i < 3; i++) await type('پاک کردن یه حرف')
+  await type('ن', 'پاک کردن یه حرف')
+  await click('تاریخچه')
+  expect(past()).toEqual(['نون | نوشته شد', 'من چایی | نوشته شد'])
+})
+
+it('says so when a message was never heard', async () => {
+  fakeVoice('ar-SA')
+  render(<App />)
+  await press('جمله‌ها', 'سلام')
+  await click('بگو', 'همه رو پاک کن', 'تاریخچه')
+  expect(past()).toEqual(['سلام | نوشته شد'])
+})
+
+it('says a message again without moving anything, and puts it back to change it', async () => {
+  const speak = fakeVoice('fa-IR')
+  const first = render(<App />)
+  await press('من', 'چیکار؟', 'می‌رم')
+  await click('همه رو پاک کن')
+  await press('جمله‌ها', 'سلام')
+  await click('همه رو پاک کن')
+  first.unmount()
+  reloadHistory()
+
+  render(<App />)
+  await click('تنظیمات')
+  await press('تاریخچه')
+  const before = past()
+  await press('بگو: من می‌رم')
+  expect(speak.mock.lastCall![0].text).toBe('من می‌رم')
+  expect(message()).toBe('')
+  expect(past()).toEqual(before)
+  await click('توقف')
+  await press('بذار توی پیام: من می‌رم')
+  await click('نمی‌رم')
+  expect(message()).toBe('من نمی‌رم')
+  await click('همه رو پاک کن', 'تاریخچه')
+  expect(past()).toEqual(['من نمی‌رم | نوشته شد', 'من می‌رم | گفته شد', ...before])
+})
+
+it('deletes one message or all of them, also from «برگردوندن پیام»', async () => {
+  render(<App />)
+  for (const name of ['سلام', 'ممنون']) {
+    await press('جمله‌ها', name)
+    await click('همه رو پاک کن')
+  }
+  await click('تاریخچه', 'پاک کردن', 'حذف: ممنون')
+  expect(past()).toEqual(['سلام | نوشته شد'])
+  await click('برگردوندن پیام')
+  expect(message()).toBe('سلام')
+  await click('همه رو پاک کن', 'کل تاریخچه رو پاک کن', 'نه، بمونه', 'کل تاریخچه رو پاک کن', 'آره، پاکش کن')
+  expect(past()).toEqual([])
+  expect(screen.queryByRole('button', { name: 'برگردوندن پیام' })).toBeNull()
+  expect(localStorage['farsi-aac:history']).toBe('[]')
+})
+
+it('keeps nothing new when the history is off', async () => {
+  fakeVoice('fa-IR')
+  render(<App />)
+  await openSettings()
+  await click('حرف زدن')
+  await userEvent.click(screen.getByRole('switch', { name: 'تاریخچه رو نگه دار' }))
+  await click('بستن', 'کمک', 'بگو', 'همه رو پاک کن')
+  expect(localStorage['farsi-aac:history']).toBeUndefined()
+  await click('تنظیمات', 'تاریخچه')
+  expect(screen.getByText(/تاریخچه خاموشه/)).toBeDefined()
 })

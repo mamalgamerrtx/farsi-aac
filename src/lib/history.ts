@@ -1,0 +1,124 @@
+// What the person said and wrote, so that it can be found and said again. A message
+// goes in when «بگو» says it, when a button that always speaks says it, or when it
+// leaves the screen. It is private speech: it stays on this device, and it can be
+// turned off and deleted.
+import { useSyncExternalStore } from 'react'
+import { messageText, tokenLabel, type Token } from './grammar'
+import { read, usableTokens, write } from './storage'
+
+export interface Said {
+  id: string
+  /** When, in milliseconds since 1970. */
+  at: number
+  /** The words themselves rather than only their text, so the verb can still be changed. */
+  tokens: Token[]
+  /** Said as a whole. Otherwise it was only written, or said word by word. */
+  aloud: boolean
+}
+
+/**
+ * localStorage holds about 5 MB for everything, the person's own buttons included.
+ * This many messages take well under half of it.
+ */
+export const mostToKeep = 2000
+/** Saying the same thing again right away is one message, not five. */
+const sameMoment = 2 * 60 * 1000
+
+const key = 'farsi-aac:history'
+
+function load(): Said[] {
+  const saved = read(key)
+  if (!Array.isArray(saved)) return []
+  return saved
+    .filter((each: Partial<Said> | null): each is Said => typeof each?.id === 'string' && Number.isFinite(each.at))
+    .map((each) => ({ ...each, tokens: usableTokens(each.tokens) }))
+    .filter((each) => each.tokens.length > 0)
+}
+
+let current: Said[] | undefined
+const listeners = new Set<() => void>()
+
+/** Newest first. */
+export const getHistory = () => (current ??= load())
+
+/** Reads what is saved again. Another tab may have changed it. */
+export function reloadHistory() {
+  current = undefined
+  for (const listener of listeners) listener()
+}
+
+const onStorage = (event: StorageEvent) => {
+  if (event.key === key || event.key === null) reloadHistory()
+}
+function subscribe(listener: () => void) {
+  if (listeners.size === 0) window.addEventListener('storage', onStorage)
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+    if (listeners.size === 0) window.removeEventListener('storage', onStorage)
+  }
+}
+export const useHistory = () => useSyncExternalStore(subscribe, getHistory)
+
+/** Always starts from what is saved, so two open tabs can't undo each other. False if it can't be saved. */
+function change(edit: (history: Said[]) => Said[]): boolean {
+  let next = edit(load())
+  // With no room left, the oldest make place for the newest.
+  while (!write(key, next)) {
+    if (next.length < 2) return false
+    next = next.slice(0, Math.floor(next.length / 2))
+  }
+  current = next
+  for (const listener of listeners) listener()
+  return true
+}
+
+export const saidText = (tokens: Token[]) => messageText(tokens, tokenLabel)
+
+/** Keeps a message, and returns its id. */
+export function remember(tokens: Token[], aloud: boolean, at = Date.now()): string {
+  let id = `${at.toString(36)}${Math.random().toString(36).slice(2, 7)}`
+  change((history) => {
+    const [newest, ...older] = history
+    if (newest && at - newest.at < sameMoment && saidText(newest.tokens) === saidText(tokens)) {
+      id = newest.id
+      return [{ ...newest, at, aloud: newest.aloud || aloud }, ...older]
+    }
+    return [{ id, at, tokens, aloud }, ...history].slice(0, mostToKeep)
+  })
+  return id
+}
+
+/** For a message that turned out to have no voice. */
+export const notHeard = (id: string) =>
+  change((history) => history.map((each) => (each.id === id ? { ...each, aloud: false } : each)))
+
+export const forget = (id: string) => change((history) => history.filter((each) => each.id !== id))
+export const forgetAll = () => change(() => [])
+
+// ---------- Days ----------
+
+export interface Day {
+  name: string
+  said: Said[]
+}
+
+const dayOf = (time: number) => new Date(time).toDateString()
+const dayName = new Intl.DateTimeFormat('fa-IR', { weekday: 'long', day: 'numeric', month: 'long' })
+const clock = new Intl.DateTimeFormat('fa-IR', { hour: 'numeric', minute: '2-digit', hourCycle: 'h23' })
+export const timeOf = ({ at }: Said) => clock.format(at)
+
+export function byDay(history: Said[], now = Date.now()): Day[] {
+  const yesterday = new Date(now)
+  yesterday.setDate(yesterday.getDate() - 1)
+  const names = new Map([[dayOf(now), 'امروز'], [yesterday.toDateString(), 'دیروز']])
+  const days: Day[] = []
+  let last: string | undefined
+  for (const said of history) {
+    const day = dayOf(said.at)
+    if (day !== last) days.push({ name: names.get(day) ?? dayName.format(said.at), said: [] })
+    last = day
+    days.at(-1)!.said.push(said)
+  }
+  return days
+}

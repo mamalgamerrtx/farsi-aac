@@ -31,7 +31,7 @@ function firstInSight(): HTMLElement | undefined {
   const main = document.querySelector('main')
   if (!main) return undefined
   const top = main.querySelector('.scroller')?.getBoundingClientRect().top ?? -Infinity
-  const words = [...main.querySelectorAll<HTMLElement>('.word, .opens, .switch')]
+  const words = [...main.querySelectorAll<HTMLElement>('.word, .opens, .switch, .say')]
   return words.find((button) => button.getBoundingClientRect().top >= top - 2) ?? buttonsIn(main)[0]
 }
 
