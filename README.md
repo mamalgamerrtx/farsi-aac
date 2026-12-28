@@ -60,7 +60,7 @@ When the free requests for the day run out, `make` stops. Run it again after mid
 
 ### How it works
 
-- One request holds 40 clips with a pause after each, because the free plan allows few requests a day. `voice/cut.ts` cuts the recording apart and checks each piece against its text. If a word seems to be missing or said twice, it saves nothing from that recording and tries a smaller one. The refused recording stays in `voice/work/refused`.
+- One request holds 40 clips with a pause after each, because the free plan allows few requests a day. `voice/cut.ts` cuts the recording apart and checks each piece against its text. If a word seems to be missing or said twice, it saves nothing from that recording and tries a smaller one. The refused recording stays in `voice/work/refused`. The next `npm run voice make` cuts it again first, in case the cutting has improved, and saves any clip that is still missing.
 - `voice/say.json` holds the vowel marks that tell look-alikes apart, like «نَرَم» (that I don't go) and «نرم» (soft). Only the voice sees them.
 - `voice/takes.json` remembers what each clip says, who made it and whether you heard it. If you correct a word in `words.json`, its clip is made again.
 - `src/data/voice.json` is the list of clips the app may play. The voice maker writes it, so don't edit it.

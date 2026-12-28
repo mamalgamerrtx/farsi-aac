@@ -53,6 +53,48 @@ it('refuses a recording with a word too few or too many', () => {
   expect(() => cut(recording({ twice: 5 }), words)).toThrow(CutError)
 })
 
+/** Adds a short, faint sound, like the clicks in some of Gemini's recordings. */
+function addSound({ samples }: Sound, at: number, length: number, level: number) {
+  const start = Math.round(at * rate)
+  for (let i = 0; i < length * rate; i++) samples[start + i] = level * Math.sin((2 * Math.PI * 900 * i) / rate)
+}
+/** Where the pauses after the words start, in seconds. */
+function pauses({ samples }: Sound): number[] {
+  const found: number[] = []
+  let quiet = 0
+  samples.forEach((sample, i) => {
+    quiet = Math.abs(sample) < 1e-6 ? quiet + 1 : 0
+    if (quiet === 0.5 * rate) found.push(i / rate - 0.5)
+  })
+  return found
+}
+
+it('ignores faint clicks in the pauses, and leaves them out of the clips', () => {
+  const clean = cut(recording(), words).map(({ sound }) => finish(sound))
+  const clicked = recording()
+  const [first, , third, , fifth] = pauses(clicked)
+  addSound(clicked, first! + 0.3, 0.01, 0.008)
+  addSound(clicked, third! + 0.2, 0.05, 0.008)
+  addSound(clicked, fifth! + 0.25, 0.01, 0.008)
+  addSound(clicked, fifth! + 0.3, 0.01, 0.008)
+  const clips = cut(clicked, words).map(({ sound }) => finish(sound))
+  clips.forEach((clip, i) => expect(seconds(clip), words[i]).toBeCloseTo(seconds(clean[i]!), 1))
+})
+
+it('keeps the quiet end of a word', () => {
+  const plain = seconds(finish(cut(recording(), words)[4]!.sound))
+  const withEnd = recording()
+  // Like the «ت» that lets go a moment after the word.
+  addSound(withEnd, pauses(withEnd)[4]! + 0.08, 0.03, 0.008)
+  expect(seconds(finish(cut(withEnd, words)[4]!.sound))).toBeGreaterThan(plain + 0.08)
+})
+
+it.each([0.008, 0.05])('never takes a click for a missing word, at level %d', (level) => {
+  const clicked = recording({ skip: 5 })
+  addSound(clicked, pauses(clicked)[4]! + 0.3, 0.05, level)
+  expect(() => cut(clicked, words)).toThrow(CutError)
+})
+
 it('gives every clip the same loudness and short edges', () => {
   const clips = cut(recording(), words).map(({ sound }) => finish(sound))
   const loud = clips.map((clip) => Math.max(...loudness(clip)))

@@ -3,16 +3,14 @@
 // npm run voice review     listen, mark bad clips, use your own recordings
 // npm run voice make       make the clips that are missing or marked bad
 // npm run voice voices     voices that Google lists as made for Farsi
-import { mkdirSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { stageNames, type Clip, type Stage } from '../src/lib/clips.ts'
 import { cut, CutError } from './cut.ts'
 import { DailyLimit, farsiVoices, readKey, sayLines, SlowDown } from './gemini.ts'
+import { keepRefused, recoverRefused } from './recover.ts'
 import { startReview } from './review.ts'
-import { toWav, type Sound } from './sound.ts'
 import {
   addTakes, clips, clipsToMake, readSample, readTakes, refresh, sampleClips, saveSample, sayings, settings,
-  workFolder, type NewSound,
+  type NewSound,
 } from './store.ts'
 
 const wait = (seconds: number) => new Promise((done) => setTimeout(done, seconds * 1000))
@@ -32,7 +30,7 @@ async function record(items: Clip[], voice: string, key: string): Promise<NewSou
       try {
         return cut(sound, items.map((item) => item.text)).map((piece, i) => ({ clip: items[i]!, ...piece }))
       } catch (error) {
-        if (error instanceof CutError) keepRefused(sound, items, error)
+        if (error instanceof CutError) keepRefused(sound, items, voice, error)
         throw error
       }
     } catch (error) {
@@ -43,15 +41,6 @@ async function record(items: Clip[], voice: string, key: string): Promise<NewSou
       await wait(error.waitSeconds)
     }
   }
-}
-
-/** A recording that couldn't be cut is kept, so the cutting can be improved from it. */
-function keepRefused(sound: Sound, items: Clip[], error: Error) {
-  const folder = join(workFolder, 'refused')
-  mkdirSync(folder, { recursive: true })
-  const name = join(folder, new Date().toISOString().replaceAll(':', '-'))
-  writeFileSync(`${name}.wav`, toWav(sound))
-  writeFileSync(`${name}.txt`, `${error.message}\n\n${items.map((item) => `${item.id}\t${item.text}`).join('\n')}\n`)
 }
 
 const outOfRequests =
@@ -80,6 +69,10 @@ async function sample(voices: string[]) {
 async function make() {
   const { voice, clipsPerRequest } = settings()
   if (!voice) throw new Error('Choose a voice first: npm run voice sample, then npm run voice review')
+  const saved = recoverRefused(voice)
+  if (saved.length > 0) {
+    console.log(`Saved ${howMany(saved.length, 'clip')} from recordings that were refused before. No request used.`)
+  }
   let queue = clipsToMake()
   if (queue.length === 0) return console.log('Every clip is made. To check them: npm run voice review')
 

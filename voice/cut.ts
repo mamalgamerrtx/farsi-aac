@@ -17,6 +17,14 @@ const shortestGap = 6
 const surestStop = 15
 /** Nobody waits this long inside a word, or inside a phrase with no comma. */
 const longestStop = 25
+/**
+ * Some recordings have a faint click or two in the silence between words. A click
+ * is very short, hardly louder than the silence, and stands alone. The end of a
+ * «ت» or «ک» is louder or right beside its word, so it is never taken for one.
+ */
+const longestClick = 8
+const loudestClick = 10
+const clickDistance = 12
 /** How much a clip's length may differ from what its spelling suggests (a natural log). */
 const spread = 0.35
 
@@ -28,6 +36,29 @@ function expectedLength(text: string): number {
   return 2.5 + letters + pauses * 3
 }
 
+/** Takes the clicks out of `speech`, and returns the recording with silence in their place. */
+function removeClicks(recording: Sound, levels: number[], speech: boolean[], limit: number): Sound {
+  const sounds: { start: number; end: number }[] = []
+  for (let at = speech.indexOf(true); at >= 0; at = speech.indexOf(true, at)) {
+    const silence = speech.indexOf(false, at)
+    const end = silence < 0 ? speech.length : silence
+    const last = sounds.at(-1)
+    // Two clicks close together count as one, and so do the parts of a word.
+    if (last && at - last.end < clickDistance) last.end = end
+    else sounds.push({ start: at, end })
+    at = end
+  }
+  const samples = recording.samples.slice()
+  const size = Math.round(recording.rate / hundredths)
+  for (const { start, end } of sounds) {
+    if (end - start > longestClick) continue
+    if (Math.max(...levels.slice(start, end)) > limit + loudestClick) continue
+    speech.fill(false, start, end)
+    samples.fill(0, Math.max(0, start - 1) * size, (end + 1) * size)
+  }
+  return { samples, rate: recording.rate }
+}
+
 /**
  * Finds the pauses between clips. It picks the set of pauses that are long and
  * that give every clip a length that suits its text, so a pause inside a phrase
@@ -37,6 +68,7 @@ export function cut(recording: Sound, texts: string[]): Piece[] {
   const levels = loudness(recording)
   const limit = speechLevel(levels)
   const speech = levels.map((level) => level > limit)
+  const clean = removeClicks(recording, levels, speech, limit)
   const first = speech.indexOf(true)
   const last = speech.lastIndexOf(true)
   if (first < 0) throw new CutError('The recording is silent.')
@@ -102,12 +134,14 @@ export function cut(recording: Sound, texts: string[]): Piece[] {
     // Take in half of each pause: the quiet start and end of a word are there.
     const left = s === 0 ? 0 : (gaps[s - 1]!.start + gaps[s - 1]!.end) / 2
     const right = e === gaps.length ? levels.length : (gaps[e]!.start + gaps[e]!.end) / 2
-    const samples = recording.samples.slice(Math.round(left * size), Math.round(right * size))
+    const samples = clean.samples.slice(Math.round(left * size), Math.round(right * size))
     const off = misfit(clip, s, e)
     const nearby = [gaps[s - 1], gaps[e]].filter((gap) => gap !== undefined)
     const tight = nearby.some((gap) => gap.end - gap.start < usualGap * 0.35)
     const inside = Math.max(0, ...gaps.slice(s, e).map((gap) => gap.end - gap.start))
     if (nearby.some((gap) => gap.end - gap.start < Math.min(surestStop, usualGap * 0.3))) slipped++
+    // No word is this short, so a louder click has taken the place of a missing word.
+    if (ends[e]! - starts[s]! <= longestClick) slipped++
     const hasComma = /[،؛]/.test(texts[clip]!)
     // A pause at a comma is fine, but not one as long as the pauses between clips.
     if (inside > (hasComma ? usualGap * 0.8 : longestStop)) slipped++
