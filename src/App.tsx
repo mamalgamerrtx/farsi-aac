@@ -172,9 +172,9 @@ export function App() {
   }
 
   /** On every page, and always speaks. */
-  const fixed = (id: string) => {
+  const fixed = (id: string, color: 'no' | 'yes' | 'help') => {
     const item = findItem(id)!
-    return <button type="button" className="fixed" onClick={() => addWord(item, true)}>{showItem(item, polite).label}</button>
+    return <button type="button" className={`fixed ${color}`} onClick={() => addWord(item, true)}>{showItem(item, polite).label}</button>
   }
 
   return (
@@ -248,10 +248,10 @@ export function App() {
         </Panel>
       )}
       <nav className="bottom" aria-label="دکمه‌های ثابت">
-        {fixed('home-no')}
-        {fixed('home-yes')}
-        {fixed('home-enough')}
-        {fixed('home-help')}
+        {fixed('home-no', 'no')}
+        {fixed('home-yes', 'yes')}
+        {fixed('home-enough', 'help')}
+        {fixed('home-help', 'help')}
         <button type="button" className="fixed urgent" aria-expanded={panel === 'urgent'} onClick={() => togglePanel('urgent')}>فوری</button>
         <button type="button" className="fixed more" aria-expanded={panel === 'menu'} onClick={() => togglePanel('menu')}>تنظیمات</button>
       </nav>

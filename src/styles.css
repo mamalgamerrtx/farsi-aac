@@ -11,6 +11,10 @@
   --deep: #235a6b;
   --on-deep: #fff;
   --warm: #f3d5ca;
+  /* The bottom row: no, yes, and stop and help. */
+  --no: #f0a09c;
+  --yes: #a3d6ab;
+  --help: #f5dc74;
   --pressed: #d9e6ea;
   --danger: #a3123a;
   --link: #0b57d0;
@@ -40,6 +44,9 @@
   --deep: #93bac5;
   --on-deep: #14242a;
   --warm: #573c34;
+  --no: #7c3036;
+  --yes: #285a3b;
+  --help: #695708;
   --pressed: #435057;
   --danger: #e09aa8;
   --link: #9cc4ee;
@@ -281,6 +288,18 @@ header {
   font-weight: 500;
   background: var(--white);
   border-radius: var(--round);
+}
+
+.fixed.no {
+  background: var(--no);
+}
+
+.fixed.yes {
+  background: var(--yes);
+}
+
+.fixed.help {
+  background: var(--help);
 }
 
 .fixed.urgent {

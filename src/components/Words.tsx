@@ -8,7 +8,7 @@ import { useWheelPages } from '../lib/useWheelPages'
 import { FitText } from './FitText'
 import { PictureView } from './PictureView'
 
-// One rule holds everywhere: a white button speaks, a colored button opens something.
+// One rule holds on the board: a white button speaks, a colored button opens something. The bottom row has colors of its own.
 
 /** What every page of words needs to know. */
 export interface Words {
