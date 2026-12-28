@@ -32,7 +32,7 @@ interface UrgentProps {
 /** Always speaks at once, whatever the settings say. */
 export function Urgent({ settings, isPhone, onWord, onAttention }: UrgentProps) {
   return (
-    <Grid columns={isPhone ? 2 : 4} rows={isPhone ? 4 : 2}>
+    <Grid columns={isPhone ? 2 : 3} rows={isPhone ? 3 : 2}>
       {urgent.map((item) => <Word key={item.id} item={item} settings={settings} onPress={() => onWord(item)} />)}
       <button type="button" className="word" onClick={onAttention}><FitText text={attention.text} /></button>
     </Grid>

@@ -77,6 +77,7 @@ export const whatCategories = ['food', 'people', 'place', 'things', 'feel', 'ask
 /** «با», «و» and «این» need another word after them, so they don't move on to the verb. */
 export const staysAfter = 'words'
 
+/** Behind «فوری». «بسه» and «کمک» are always in the bottom row, so they aren't here again. */
 export const urgent = pick(
-  'home-enough', 'home-help', 'phrase-27', 'phrase-30', 'phrase-11', 'feelings-im-getting-overwhelmed', 'phrase-15',
+  'phrase-27', 'phrase-30', 'phrase-11', 'feelings-im-getting-overwhelmed', 'phrase-15',
 )

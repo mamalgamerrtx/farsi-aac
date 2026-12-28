@@ -250,6 +250,8 @@ export function App() {
       <nav className="bottom" aria-label="دکمه‌های ثابت">
         {fixed('home-no')}
         {fixed('home-yes')}
+        {fixed('home-enough')}
+        {fixed('home-help')}
         <button type="button" className="fixed urgent" aria-expanded={panel === 'urgent'} onClick={() => togglePanel('urgent')}>فوری</button>
         <button type="button" className="fixed more" aria-expanded={panel === 'menu'} onClick={() => togglePanel('menu')}>تنظیمات</button>
       </nav>

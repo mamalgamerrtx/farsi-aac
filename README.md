@@ -25,7 +25,7 @@ To try it on a phone on the same Wi-Fi, run `npm run dev -- --host` and open the
 - **Pages:** a category shows a few words at a time. Scrolling with a mouse, a trackpad or a finger goes down one whole page at a time, so a word is in the same place every time. A number leads straight to each page, for people who can't scroll.
 - **Arrow keys** move between the buttons by where they are on the screen, and Enter presses one.
 - **Dark mode:** the moon beside «بگو». It is dim and soft rather than black and white, and the device remembers it.
-- **Always there:** «نه», «آره», «فوری» (stop, help, pain, bathroom, a break and more, which always speak at once) and «تنظیمات».
+- **Always there:** «نه», «آره», «بسه» and «کمک» speak at once from every step. «فوری» has pain, the bathroom, a break and more, which also speak at once. «تنظیمات» has the rest.
 
 ## Make it personal
 

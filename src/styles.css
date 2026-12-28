@@ -267,12 +267,16 @@ header {
 /* The fixed buttons */
 
 .bottom {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--gap);
+  display: flex;
+  gap: 6px;
 }
 
+/* As wide as its word needs, and the rest is shared. */
 .fixed {
+  flex: 1 1 auto;
+  min-width: 48px;
+  padding: 0 4px;
+  white-space: nowrap;
   font-size: 18px;
   font-weight: 500;
   background: var(--white);
@@ -1105,6 +1109,14 @@ header {
   .band button {
     font-size: 16px;
   }
+
+  .bottom {
+    gap: 4px;
+  }
+
+  .fixed {
+    font-size: 16px;
+  }
 }
 
 @media (max-width: 340px) {
@@ -1114,6 +1126,12 @@ header {
 
   .band button {
     font-size: 15px;
+  }
+
+  .fixed {
+    min-width: 44px;
+    padding: 0 2px;
+    font-size: 14px;
   }
 }
 
@@ -1172,8 +1190,13 @@ header {
   }
 
   .bottom {
-    grid-template-rows: repeat(4, minmax(0, 1fr));
-    grid-template-columns: minmax(0, 1fr);
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .fixed {
+    flex-basis: 0;
+    font-size: 16px;
   }
 
   .steps {

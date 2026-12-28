@@ -157,24 +157,26 @@ it('brings a cleared message back, even after a reload', async () => {
   expect(message()).toBe('من می‌رم')
 })
 
-it('can say no from every step and panel, and urgent things always speak', async () => {
+it('can say no, yes, stop and help from every step and panel, and urgent things always speak', async () => {
   const speak = fakeVoice('fa-IR')
   localStorage.setItem('farsi-aac:settings', JSON.stringify({ sayEachWord: false }))
   render(<App />)
   const fixed = within(screen.getByRole('navigation', { name: 'دکمه‌های ثابت' }))
-  const sayNo = async () => {
-    speak.mockClear()
-    await userEvent.click(fixed.getByRole('button', { name: 'نه' }))
-    expect(speak.mock.lastCall![0].text).toBe('نه')
+  const sayFixed = async () => {
+    for (const name of ['نه', 'آره', 'بسه', 'کمک']) {
+      speak.mockClear()
+      await userEvent.click(fixed.getByRole('button', { name }))
+      expect(speak.mock.lastCall![0].text).toBe(name)
+    }
   }
   for (const name of ['کی؟', 'چی؟ / کجا؟', 'چیکار؟', 'جمله‌ها']) {
     await press(name)
-    await sayNo()
+    await sayFixed()
   }
   await click('تنظیمات')
-  await sayNo()
+  await sayFixed()
   await click('فوری')
-  await sayNo()
+  await sayFixed()
   await press('درد دارم')
   expect(speak.mock.lastCall![0].text).toBe('درد دارم')
   await press('توجه لطفاً')
