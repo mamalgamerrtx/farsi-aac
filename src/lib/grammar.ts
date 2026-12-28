@@ -103,8 +103,8 @@ export function tokenSpoken(token: Token): string {
 /** Whole sentences keep their own question mark, even with more words after them. */
 const isSentence = (token: Token) => token.kind === 'text' || findItem(token.id)?.folder === 'phrases'
 
-/** Joins the words. The question mark of «می‌شه؟» moves to the end. */
-export function messageText(tokens: Token[], textOf: (token: Token) => string): string {
+/** The text of each word. The question mark of «می‌شه؟» moves to the last one. */
+export function messageParts(tokens: Token[], textOf: (token: Token) => string): string[] {
   let question = false
   const words = tokens.map((token, i) => {
     const text = textOf(token)
@@ -112,9 +112,12 @@ export function messageText(tokens: Token[], textOf: (token: Token) => string): 
     question = true
     return text.slice(0, -1)
   })
-  const text = words.join(' ')
-  return question && !text.endsWith('؟') ? `${text}؟` : text
+  const last = words.at(-1)
+  return question && last && !last.endsWith('؟') ? [...words.slice(0, -1), `${last}؟`] : words
 }
+
+export const messageText = (tokens: Token[], textOf: (token: Token) => string): string =>
+  messageParts(tokens, textOf).join(' ')
 
 // ---------- Adding a word ----------
 

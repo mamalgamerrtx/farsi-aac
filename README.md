@@ -19,20 +19,22 @@ To try it on a phone on the same Wi-Fi, run `npm run dev -- --host` and open the
 
 ## The board
 
-- **Steps:** «کی؟», «چی؟», «چیکار؟» and «جمله‌ها». A word moves on to the next step. Any step can be pressed at any time or skipped, «حذف» goes back to the step of the deleted word, and settings can turn the moving off.
+- **Steps:** «کی؟», «چی؟ / کجا؟», «چیکار؟» and «جمله‌ها». A word moves on to the next step. Any step can be pressed at any time or skipped, «یکی یکی پاک کن» goes back to the step of the deleted word, and settings can turn the moving off.
 - **White speaks, color opens.** Every white button says something. Every colored button opens a category or a page.
 - **Nothing that can't be used is shown.** Its place stays empty, so nothing else moves.
-- **Pages:** a category shows a few words at a time, with a number for each page.
-- **Always there:** «نه», «آره», «فوری» (stop, help, pain, bathroom, a break and more, which always speak at once) and «بیشتر».
+- **Pages:** a category shows a few words at a time. Scrolling with a mouse, a trackpad or a finger goes down one whole page at a time, so a word is in the same place every time. A number leads straight to each page, for people who can't scroll.
+- **Arrow keys** move between the buttons by where they are on the screen, and Enter presses one.
+- **Dark mode:** the moon beside «بگو». It is dim and soft rather than black and white, and the device remembers it.
+- **Always there:** «نه», «آره», «فوری» (stop, help, pain, bathroom, a break and more, which always speak at once) and «تنظیمات».
 
 ## Make it personal
 
-Everything here is saved in the person's own browser and sent nowhere. It is all under «بیشتر».
+Everything here is saved in the person's own browser and sent nowhere. It is all under «تنظیمات».
 
 - **Own buttons:** a text, and if you like a photo or one of the board's drawings, a longer sentence to say, and a recording. If there is a message, it can become a button as it is. New buttons go to «دکمه‌های من», or to a category of your choice, after its own words.
 - **Name:** «من … هستم» says it.
 - **Keyboard:** Farsi letters with word suggestions. Settings has an alphabetical layout with wider keys.
-- **Settings:** pictures on or off, one color or a color for each category, bigger buttons, moving on by itself, saying each word, «شما», and English under the words.
+- **«بیشتر»:** pictures on or off, one color or a color for each category, bigger buttons, moving on by itself, saying each word, «شما», and English under the words.
 
 Bigger buttons mean fewer on a page. For one size, a button is always in the same place.
 
@@ -85,6 +87,9 @@ Read on December 27, 2026, in the version dated April 28, 2026. This isn't legal
 | `src/data/board.ts` | Loads both files and gives them types |
 | `src/lib/grammar.ts` | Picks the verb form, and what the verb forms do |
 | `src/lib/message.ts` | Add, change, delete, clear and bring back |
+| `src/lib/arrows.ts` | Moves between buttons with the arrow keys |
+| `src/lib/useWheelPages.ts` | Makes one turn of a wheel one page |
+| `src/lib/theme.ts` | Turns the dark mode on and off |
 | `src/lib/speech.ts` | Decides what speaks: the clips, the device's voice, or neither |
 | `src/lib/player.ts` | Loads and plays the clips |
 | `src/lib/clips.ts` | The name of every clip |
@@ -111,7 +116,7 @@ A verb button shows the "I" form. When it is pressed, the app picks a form:
 
 1. **Person:** the last pronoun since the last verb. A pronoun after a preposition («با تو») or before «رو» isn't doing the action, so it is skipped. With no pronoun, it's "I".
 2. **After «می‌خوام» and similar words:** the next verb takes the form that follows them, and keeps the same person: «تو می‌خوای بری». The list is `layout.verb_rules.that_form_after` in `words.json`. «چون» and «ولی» end this.
-3. **By hand:** the button beside the message turns the last verb into its opposite, and «شکل‌های دیگه» has the past, after "want", telling someone, and other people.
+3. **By hand:** the first button under the message turns the last verb into its opposite, and «شکل‌های دیگه» has the past, after "want", telling someone, and other people.
 
 The app never reorders what the person pressed.
 

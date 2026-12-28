@@ -17,6 +17,8 @@ import {
   findFarsiVoice, onVoicesChanged, prepareToken, speakAttention, speakMessage, stopSpeaking, type Problem,
 } from './lib/speech'
 import { loadMessage, loadSettings, saveMessage, saveSettings, usableTokens } from './lib/storage'
+import { moveWithArrows } from './lib/arrows'
+import { showTheme } from './lib/theme'
 import { useIsPhone } from './lib/useIsPhone'
 
 function noticeFor(problem: Problem): string {
@@ -57,6 +59,11 @@ export function App() {
 
   useEffect(() => saveMessage(message), [message])
   useEffect(() => saveSettings(settings), [settings])
+  useEffect(() => showTheme(settings.dark), [settings.dark])
+  useEffect(() => {
+    document.addEventListener('keydown', moveWithArrows)
+    return () => document.removeEventListener('keydown', moveWithArrows)
+  }, [])
 
   const { tokens } = message
   const { polite } = settings
@@ -94,7 +101,7 @@ export function App() {
   function addWord(item: Item, aloud = false) {
     if (item.id !== nameButton) return add([newToken(item, tokens, polite)], aloud)
     const { name } = personal
-    if (!name) setNotice('اسمت رو می‌تونی توی «بیشتر» بنویسی.')
+    if (!name) setNotice('اسمت رو می‌تونی توی «تنظیمات» بنویسی.')
     // «من مکس هستم»: with a name it is three words, so the verb can change too.
     const parts = name && [
       newToken(findItem('home-i')!, [], polite),
@@ -182,6 +189,8 @@ export function App() {
         typing={panel === 'keyboard'}
         choosingForm={panel === 'forms'}
         notice={notice}
+        dark={settings.dark}
+        onDark={() => setSettings({ ...settings, dark: !settings.dark })}
         onSpeak={() => void readMessage()}
         onStop={stopSpeaking}
         onChangeVerb={changeVerb}
@@ -227,14 +236,14 @@ export function App() {
           <Keyboard text={typedText(tokens) ?? ''} letters={settings.letters} isPhone={isPhone} onType={type} />
         </Panel>
       )}
-      {panel === 'menu' && <Panel title="بیشتر" onClose={closePanel}><Menu onChoose={choose} /></Panel>}
+      {panel === 'menu' && <Panel title="تنظیمات" onClose={closePanel}><Menu onChoose={choose} /></Panel>}
       {panel === 'buttons' && (
         <Panel title="دکمه‌های من" onClose={closePanel}>
           <MyButtons polite={polite} onNew={startNewButton} onChange={(button) => setOpened({ window: 'button', button, isNew: false })} />
         </Panel>
       )}
       {panel === 'settings' && (
-        <Panel title="تنظیمات" onClose={closePanel}>
+        <Panel title="بیشتر" onClose={closePanel}>
           <SettingsPanel settings={settings} voiceName={voiceName} onChange={setSettings} />
         </Panel>
       )}
@@ -242,7 +251,7 @@ export function App() {
         {fixed('home-no')}
         {fixed('home-yes')}
         <button type="button" className="fixed urgent" aria-expanded={panel === 'urgent'} onClick={() => togglePanel('urgent')}>فوری</button>
-        <button type="button" className="fixed more" aria-expanded={panel === 'menu'} onClick={() => togglePanel('menu')}>بیشتر</button>
+        <button type="button" className="fixed more" aria-expanded={panel === 'menu'} onClick={() => togglePanel('menu')}>تنظیمات</button>
       </nav>
       {opened?.window === 'name' && <NameDialog letters={settings.letters} onClose={() => setOpened(undefined)} />}
       {opened?.window === 'add' && <AddDialog tokens={tokens} onNew={newButton} onClose={() => setOpened(undefined)} />}

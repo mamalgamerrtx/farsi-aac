@@ -84,7 +84,7 @@ export function Menu({ onChoose }: { onChoose: (choice: MenuChoice) => void }) {
     ['keyboard', 'کیبورد'],
     ['buttons', 'دکمه‌های من'],
     ['name', name ? `اسم من: ${name.text}` : 'اسم من رو بنویس'],
-    ['settings', 'تنظیمات'],
+    ['settings', 'بیشتر'],
   ]
   return (
     <div className="list">

@@ -24,18 +24,20 @@ export function Steps({ words, place, onPlace }: Props) {
 
   let body
   if (category) {
-    body = <Pages words={words} category={findCategory(category)} page={place.page} onPage={(page) => onPlace({ ...place, page })} />
+    body = <Pages key={category} words={words} category={findCategory(category)} page={place.page} onPage={(page) => onPlace({ ...place, page })} />
   } else if (step === 'what') {
     body = (
-      <Grid columns={isPhone ? 2 : 4} rows={isPhone ? 4 : 2}>
-        {whatCategories.map((each) => <CategoryButton key={each.id} category={each} settings={settings} onPress={() => open(each.id)} />)}
-      </Grid>
+      <div className="categories" data-arrows>
+        <Grid columns={isPhone ? 2 : 4} rows={isPhone ? 4 : 2}>
+          {whatCategories.map((each) => <CategoryButton key={each.id} category={each} settings={settings} onPress={() => open(each.id)} />)}
+        </Grid>
+      </div>
     )
   } else {
     const first = step === 'do' ? firstWords.do : firstWords.who
     const more = findCategory(step === 'do' ? 'do' : 'people')
     body = (
-      <div className="first">
+      <div className="first" data-arrows>
         <Grid columns={isPhone ? 2 : 3} rows={isPhone ? 3 : 2}>
           {first.map((item) => <Word key={item.id} item={item} settings={settings} onPress={() => onWord(item)} />)}
         </Grid>
@@ -48,7 +50,7 @@ export function Steps({ words, place, onPlace }: Props) {
   const shownHue = category ? findCategory(category).hue : steps.find(({ id }) => id === step)!.hue
   return (
     <main className="steps tinted" style={hue(shownHue)}>
-      <nav className="band" aria-label="قدم‌ها">
+      <nav className="band" aria-label="قدم‌ها" data-arrows>
         {steps.map((each) => (
           <button key={each.id} type="button" aria-label={each.label} style={hue(each.hue)} aria-current={each.id === step ? 'step' : undefined} onClick={() => onPlace(topOf(each.id))}>
             {each.label}

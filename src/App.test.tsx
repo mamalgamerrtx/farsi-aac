@@ -19,7 +19,7 @@ const press = async (...names: string[]) => {
 const click = async (...names: (string | RegExp)[]) => {
   for (const name of names) await userEvent.click(button(name))
 }
-const openSettings = () => click('بیشتر', 'تنظیمات')
+const openSettings = () => click('تنظیمات', 'بیشتر')
 
 function fakeVoice(lang: string) {
   const speak = vi.fn()
@@ -43,7 +43,7 @@ it('builds a sentence step by step, with the verb last, and speaks it', async ()
   render(<App />)
   expect(step()).toBe('کی؟')
   await press('من')
-  expect(step()).toBe('چی؟')
+  expect(step()).toBe('چی؟ / کجا؟')
   await press('دسته خوراکی‌ها', 'آب')
   expect(step()).toBe('چیکار؟')
   await press('می‌خوام')
@@ -56,7 +56,7 @@ it('uses the right person for the verb after a question or a noun', async () => 
   render(<App />)
   await press('تو', 'دسته سؤال‌ها', 'چی', 'می‌خوام')
   expect(message()).toBe('تو چی می‌خوای')
-  await click('پاک همه')
+  await click('همه رو پاک کن')
   await press('ما', 'دسته جا و زمان', 'پارک', 'می‌رم')
   expect(message()).toBe('ما پارک می‌ریم')
 })
@@ -72,14 +72,14 @@ it('lets any step be skipped', async () => {
 it('goes back to the step of a deleted word, and to the first one after clearing', async () => {
   render(<App />)
   await press('من', 'دسته خوراکی‌ها', 'آب', 'می‌خوام')
-  await click('حذف')
+  await click('یکی یکی پاک کن')
   expect(step()).toBe('چیکار؟')
-  await click('حذف')
-  expect(step()).toBe('چی؟')
-  await click('حذف')
+  await click('یکی یکی پاک کن')
+  expect(step()).toBe('چی؟ / کجا؟')
+  await click('یکی یکی پاک کن')
   expect(step()).toBe('کی؟')
   await press('من')
-  await click('پاک همه')
+  await click('همه رو پاک کن')
   expect(step()).toBe('کی؟')
 })
 
@@ -89,17 +89,17 @@ it('stays in the same place when moving on by itself is off', async () => {
   await click('حرف زدن')
   await userEvent.click(screen.getByRole('switch', { name: 'خودش بره قدم بعدی' }))
   await click('بستن')
-  await press('من', 'چی؟', 'دسته خوراکی‌ها', 'آب', 'چایی')
+  await press('من', 'چی؟ / کجا؟', 'دسته خوراکی‌ها', 'آب', 'چایی')
   expect(message()).toBe('من آب چایی')
-  await click('حذف')
+  await click('یکی یکی پاک کن')
   expect(board().getByRole('button', { name: 'آب' })).toBeDefined()
 })
 
 it('stays with the small words, which need another word after them', async () => {
   render(<App />)
   await press('من', 'دسته کلمه‌ها', 'با')
-  expect(step()).toBe('چی؟')
-  await press('چی؟', 'دسته آدم‌ها', 'مامان', 'می‌رم')
+  expect(step()).toBe('چی؟ / کجا؟')
+  await press('چی؟ / کجا؟', 'دسته آدم‌ها', 'مامان', 'می‌رم')
   expect(message()).toBe('من با مامان می‌رم')
 })
 
@@ -126,7 +126,7 @@ it('reaches every word and phrase, at every button size', async () => {
     await tap('جمله‌ها')
     await lookThrough()
     for (const name of ['خوراکی‌ها', 'آدم‌ها', 'جا و زمان', 'چیزها', 'حس و بدن', 'سؤال‌ها', 'کلمه‌ها', 'دکمه‌های من']) {
-      await tap('چی؟')
+      await tap('چی؟ / کجا؟')
       await tap(`دسته ${name}`)
       await lookThrough()
     }
@@ -149,7 +149,7 @@ it('changes the last verb', async () => {
 it('brings a cleared message back, even after a reload', async () => {
   const first = render(<App />)
   await press('من', 'چیکار؟', 'می‌رم')
-  await click('پاک همه')
+  await click('همه رو پاک کن')
   expect(message()).toBe('')
   first.unmount()
   render(<App />)
@@ -167,11 +167,11 @@ it('can say no from every step and panel, and urgent things always speak', async
     await userEvent.click(fixed.getByRole('button', { name: 'نه' }))
     expect(speak.mock.lastCall![0].text).toBe('نه')
   }
-  for (const name of ['کی؟', 'چی؟', 'چیکار؟', 'جمله‌ها']) {
+  for (const name of ['کی؟', 'چی؟ / کجا؟', 'چیکار؟', 'جمله‌ها']) {
     await press(name)
     await sayNo()
   }
-  await click('بیشتر')
+  await click('تنظیمات')
   await sayNo()
   await click('فوری')
   await sayNo()
@@ -183,7 +183,7 @@ it('can say no from every step and panel, and urgent things always speak', async
 
 it('comes back to the same page when a panel closes', async () => {
   render(<App />)
-  await press('چی؟', 'دسته خوراکی‌ها', 'صفحه ۲')
+  await press('چی؟ / کجا؟', 'دسته خوراکی‌ها', 'صفحه ۲')
   await click('فوری', 'بستن')
   expect(button('صفحه ۲').getAttribute('aria-current')).toBe('page')
 })
@@ -216,7 +216,7 @@ it('types a sentence, and deletes it a letter or a word at a time', async () => 
   const speak = fakeVoice('fa-IR')
   render(<App />)
   await press('من')
-  await click('بیشتر', 'کیبورد')
+  await click('تنظیمات', 'کیبورد')
   await type('س', 'و', 'ش', 'ی', 'فاصله', 'ه', 'ا')
   await click('بگو')
   expect(speak.mock.lastCall![0].text).toBe('من سوشی ها')
@@ -224,16 +224,16 @@ it('types a sentence, and deletes it a letter or a word at a time', async () => 
   await type('پاک کردن یه حرف')
   await click('بگو')
   expect(speak.mock.lastCall![0].text).toBe('من سوشی ه')
-  await click('حذف', 'بستن')
+  await click('یکی یکی پاک کن', 'بستن')
   expect(message()).toBe('من سوشی')
-  await click('حذف')
+  await click('یکی یکی پاک کن')
   expect(message()).toBe('من')
 })
 
 it('says a typed word when it is finished, but not letter by letter', async () => {
   const speak = fakeVoice('fa-IR')
   render(<App />)
-  await click('بیشتر', 'کیبورد')
+  await click('تنظیمات', 'کیبورد')
   await type('آ', 'ب')
   expect(speak).not.toHaveBeenCalled()
   await type('فاصله')
@@ -242,7 +242,7 @@ it('says a typed word when it is finished, but not letter by letter', async () =
 
 it('takes a suggestion, and letters from a real keyboard', async () => {
   render(<App />)
-  await click('بیشتر', 'کیبورد')
+  await click('تنظیمات', 'کیبورد')
   await userEvent.keyboard('میخ')
   await userEvent.click(within(screen.getByRole('group', { name: 'پیشنهاد کلمه' })).getByRole('button', { name: 'می‌خوام' }))
   await click('بستن')
@@ -252,7 +252,7 @@ it('takes a suggestion, and letters from a real keyboard', async () => {
 it('makes a button that stays, speaks its own text, and can change category and be deleted', async () => {
   const speak = fakeVoice('fa-IR')
   const first = render(<App />)
-  await press('چی؟', 'دسته دکمه‌های من', 'دکمه‌ی تازه بساز')
+  await press('چی؟ / کجا؟', 'دسته دکمه‌های من', 'دکمه‌ی تازه بساز')
   await click('ذخیره')
   expect(screen.getByRole('alert').textContent).toContain('اول بنویس')
   await userEvent.type(screen.getByLabelText('روی دکمه چی باشه؟'), 'سوشی')
@@ -266,13 +266,13 @@ it('makes a button that stays, speaks its own text, and can change category and 
 
   render(<App />)
   expect(message()).toBe('من سوشی دوست دارم')
-  await click('بیشتر', 'دکمه‌های من', 'تغییر سوشی')
+  await click('تنظیمات', 'دکمه‌های من', 'تغییر سوشی')
   await userEvent.selectOptions(screen.getByLabelText('توی کدوم دسته؟'), 'خوراکی‌ها')
   await click('ذخیره', 'بستن')
-  await press('چی؟', 'دسته خوراکی‌ها')
+  await press('چی؟ / کجا؟', 'دسته خوراکی‌ها')
   await userEvent.click(within(screen.getByRole('navigation', { name: 'صفحه‌ها' })).getAllByRole('button').at(-1)!)
   await press('سوشی')
-  await click('بیشتر', 'دکمه‌های من', 'تغییر سوشی', 'حذف دکمه', 'آره، حذفش کن')
+  await click('تنظیمات', 'دکمه‌های من', 'تغییر سوشی', 'حذف دکمه', 'آره، حذفش کن')
   expect(screen.queryByRole('button', { name: 'تغییر سوشی' })).toBeNull()
   // The message still has its words.
   expect(message()).toBe('من سوشی دوست دارم من سوشی دوست دارم')
@@ -287,35 +287,35 @@ it('still shows the buttons that were made on the phase 4 board', async () => {
   ])
   render(<App />)
   const lastPage = async () => userEvent.click(within(screen.getByRole('navigation', { name: 'صفحه‌ها' })).getAllByRole('button').at(-1)!)
-  await press('چی؟', 'دسته حس و بدن')
+  await press('چی؟ / کجا؟', 'دسته حس و بدن')
   await lastPage()
-  await press('زخم', 'چی؟', 'دسته دکمه‌های من')
+  await press('زخم', 'چی؟ / کجا؟', 'دسته دکمه‌های من')
   await lastPage()
   await press('قطار')
   expect(message()).toBe('زخم قطار')
-  await click('بیشتر', 'دکمه‌های من')
+  await click('تنظیمات', 'دکمه‌های من')
   expect(button('تغییر می‌رم')).toBeDefined()
 })
 
 it('keeps the current message as a button', async () => {
   render(<App />)
   await press('من', 'چیکار؟', 'می‌رم')
-  await click('نمی‌رم', 'بیشتر', 'دکمه‌های من', 'دکمه‌ی تازه بساز', /همین پیام/, 'پاک همه', 'بستن')
-  await press('چی؟', 'دسته دکمه‌های من', 'من نمی‌رم')
+  await click('نمی‌رم', 'تنظیمات', 'دکمه‌های من', 'دکمه‌ی تازه بساز', /همین پیام/, 'همه رو پاک کن', 'بستن')
+  await press('چی؟ / کجا؟', 'دسته دکمه‌های من', 'من نمی‌رم')
   expect(message()).toBe('من نمی‌رم')
 })
 
 it('keeps one word as a second button that works like the first', async () => {
   render(<App />)
   await press('چیکار؟', 'می‌رم')
-  await click('بیشتر', 'دکمه‌های من', 'دکمه‌ی تازه بساز', /همین پیام/, 'پاک همه', 'بستن')
+  await click('تنظیمات', 'دکمه‌های من', 'دکمه‌ی تازه بساز', /همین پیام/, 'همه رو پاک کن', 'بستن')
   await press('ما', 'دسته دکمه‌های من', 'می‌رم')
   expect(message()).toBe('ما می‌ریم')
 })
 
 it("puts the person's name in «من … هستم»", async () => {
   render(<App />)
-  await click('بیشتر', 'اسم من رو بنویس')
+  await click('تنظیمات', 'اسم من رو بنویس')
   await userEvent.type(screen.getByLabelText('اسمت چیه؟'), 'مکس')
   await click('ذخیره', 'بستن')
   await press('جمله‌ها')
@@ -333,4 +333,31 @@ it('keeps the question mark of a whole sentence where it belongs', async () => {
   localStorage.setItem('farsi-aac:message', JSON.stringify({ tokens: [{ kind: 'word', id: 'phrase-36', polite: false }, { kind: 'word', id: 'phrase-42', polite: false }], cleared: [] }))
   render(<App />)
   expect(message()).toBe('حالت چطوره؟ ممنون')
+})
+
+const boxes = () => [...screen.getByRole('group', { name: 'پیام' }).querySelectorAll('.box')].map((box) => box.textContent)
+
+it('shows each word of the message in its own box', async () => {
+  render(<App />)
+  await press('من', 'دسته جا و زمان', 'اتاق', 'دوست دارم')
+  expect(boxes()).toEqual(['من', 'اتاق', 'دوست دارم'])
+  await click('همه رو پاک کن')
+  // The question mark of «می‌شه؟» still goes to the end.
+  await press('چی؟ / کجا؟', 'دسته سؤال‌ها', 'می‌شه؟', 'می‌رم')
+  expect(boxes()).toEqual(['می‌شه', 'برم؟'])
+  await click('همه رو پاک کن', 'تنظیمات', 'کیبورد')
+  await type('آ', 'ب', 'فاصله', 'ن')
+  expect(boxes()).toEqual(['آب', 'ن'])
+})
+
+it('turns dark with the moon, and stays dark', async () => {
+  const first = render(<App />)
+  await click('حالت تاریک')
+  expect(document.documentElement.hasAttribute('data-dark')).toBe(true)
+  first.unmount()
+  document.documentElement.removeAttribute('data-dark')
+  render(<App />)
+  expect(document.documentElement.hasAttribute('data-dark')).toBe(true)
+  await click('حالت تاریک')
+  expect(document.documentElement.hasAttribute('data-dark')).toBe(false)
 })

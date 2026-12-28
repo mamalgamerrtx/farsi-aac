@@ -62,7 +62,7 @@ export const categoryOfPage = (page: string) => categories.find(({ pages }) => p
 /** From the right. Farsi puts the verb last: «من آب می‌خوام». */
 export const steps: { id: Step; label: string; english: string; hue: number }[] = [
   { id: 'who', label: 'کی؟', english: 'who', hue: findCategory('people').hue },
-  { id: 'what', label: 'چی؟', english: 'what', hue: findCategory('place').hue },
+  { id: 'what', label: 'چی؟ / کجا؟', english: 'what, where', hue: findCategory('place').hue },
   { id: 'do', label: 'چیکار؟', english: 'doing what', hue: findCategory('do').hue },
   { id: 'phrases', label: 'جمله‌ها', english: 'phrases', hue: findCategory('phrases').hue },
 ]

@@ -4,6 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#f2f3f0" />
+    <script>
+      // A dark board starts dark, with no bright flash. See src/lib/theme.ts.
+      try {
+        if (JSON.parse(localStorage.getItem('farsi-aac:settings')).dark) document.documentElement.setAttribute('data-dark', '')
+      } catch {}
+    </script>
     <title>Farsi AAC board</title>
     <meta name="description" content="A calm right-to-left Farsi communication board that builds a sentence step by step: who, what, doing what." />
   </head>

@@ -1,9 +1,10 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { pictureFor, type Item } from '../data/board'
 import type { Category } from '../data/categories'
 import { pagesOf, shapeOf, type Shape, type Slot } from '../lib/pages'
 import { showButton, showItem, type Personal, type PersonalButton, type Shown } from '../lib/personal'
 import type { Settings } from '../lib/storage'
+import { useWheelPages } from '../lib/useWheelPages'
 import { FitText } from './FitText'
 import { PictureView } from './PictureView'
 
@@ -60,13 +61,47 @@ interface PagesProps {
   onPage: (page: number) => void
 }
 
-/** One page of a category, and a number for each page. */
+/** The pages of a category, one above the other, and a number that leads straight to each. */
 export function Pages({ words, category, page, onPage }: PagesProps) {
   const { settings, isPhone, personal, onWord, onPersonal } = words
   const shape = shapeOf(settings.size, isPhone, category.phrases)
   const pages = pagesOf(category, shape, personal.buttons)
+  const area = useRef<HTMLElement>(null)
+  const scroller = useRef<HTMLDivElement>(null)
   // Bigger buttons, a turned phone or a deleted button can leave fewer pages than before.
   const shownPage = Math.min(page, Math.max(1, pages.length))
+
+  /** How far apart two pages are. */
+  const step = () => {
+    const [first, second] = scroller.current?.children ?? []
+    return first && second ? second.getBoundingClientRect().top - first.getBoundingClientRect().top : 0
+  }
+  /** The page that a glide is on its way to. */
+  const target = useRef<number>(undefined)
+  const goTo = (next: number, glide = false) => {
+    if (next < 1 || next > pages.length) return
+    const top = (next - 1) * step()
+    // A number leads straight there. Turning the wheel glides, unless the person has turned motion off.
+    if (glide && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      target.current = next
+      scroller.current?.scrollTo({ top, behavior: 'smooth' })
+    } else if (scroller.current) {
+      target.current = undefined
+      scroller.current.scrollTop = top
+    }
+    onPage(next)
+  }
+  function onScroll() {
+    const height = step()
+    const now = height ? Math.round(scroller.current!.scrollTop / height) + 1 : 1
+    if (target.current && target.current !== now) return
+    target.current = undefined
+    if (now !== shownPage) onPage(now)
+  }
+  useWheelPages(area, (by) => goTo(shownPage + by, true))
+  // Coming back from a panel, or changing the button size, shows the same page.
+  useLayoutEffect(() => goTo(shownPage), [settings.size, isPhone])
+
   const show = (slot: Slot, i: number) => {
     if (slot && 'item' in slot) return <Word key={slot.item.id} item={slot.item} settings={settings} onPress={() => onWord(slot.item)} />
     const shown = slot && showButton(slot.button, settings.polite)
@@ -78,11 +113,22 @@ export function Pages({ words, category, page, onPage }: PagesProps) {
     )
   }
   return (
-    <section className="pages" aria-label={category.label}>
-      {pages.length > 0 ? <Grid {...shape}>{pages[shownPage - 1]!.map(show)}</Grid> : <Invitation onNew={words.onNew} />}
-      <nav className="numbers" aria-label="صفحه‌ها">
+    <section ref={area} className="pages" aria-label={category.label}>
+      {pages.length > 0 ? (
+        <div
+          ref={scroller}
+          className="scroller"
+         
+          onScroll={onScroll}
+        >
+          {pages.map((slots, i) => <Grid key={i} {...shape}>{slots.map(show)}</Grid>)}
+        </div>
+      ) : (
+        <Invitation onNew={words.onNew} />
+      )}
+      <nav className="numbers" aria-label="صفحه‌ها" data-arrows>
         {pages.length > 1 && pages.map((_, i) => (
-          <button key={i} type="button" aria-label={`صفحه ${number(i + 1)}`} aria-current={shownPage === i + 1 ? 'page' : undefined} onClick={() => onPage(i + 1)}>
+          <button key={i} type="button" aria-label={`صفحه ${number(i + 1)}`} aria-current={shownPage === i + 1 ? 'page' : undefined} onClick={() => goTo(i + 1)}>
             <span>{number(i + 1)}</span>
           </button>
         ))}

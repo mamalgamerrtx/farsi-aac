@@ -14,6 +14,8 @@ export interface Settings {
   pictures: boolean
   /** Give each category its own color, instead of one for all. */
   manyColors: boolean
+  /** Light words on a dark board, for eyes that a bright screen hurts. */
+  dark: boolean
   /** Go to the next step by itself when a word is pressed. */
   nextStep: boolean
   /** Bigger buttons mean fewer on a page. */
@@ -30,6 +32,7 @@ export const defaultSettings: Settings = {
   showEnglish: false,
   pictures: true,
   manyColors: true,
+  dark: false,
   nextStep: true,
   size: 'normal',
   letters: 'standard',
