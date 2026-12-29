@@ -1,12 +1,10 @@
 import { useId } from 'react'
 import { usePersonal } from '../lib/personal'
-import { useLanguage, useTexts, type Language } from '../lib/texts'
+import { useTexts, type Language } from '../lib/texts'
 import { Icon, type IconName } from './Icon'
+import { Languages } from './Languages'
 
 export type MenuChoice = 'keyboard' | 'history' | 'buttons' | 'name' | 'settings'
-
-/** Each in its own language, so that anyone can find the way back. */
-const languages: [Language, string][] = [['fa', 'فارسی'], ['en', 'English']]
 
 interface Props {
   onLanguage: (language: Language) => void
@@ -18,7 +16,6 @@ interface Props {
 export function Menu({ onLanguage, onChoose, onClose }: Props) {
   const { name } = usePersonal()
   const t = useTexts()
-  const language = useLanguage()
   const id = useId()
   const choices: [MenuChoice, IconName, string][] = [
     ['keyboard', 'keyboard', t.keyboard],
@@ -29,17 +26,10 @@ export function Menu({ onLanguage, onChoose, onClose }: Props) {
   ]
   return (
     <div className="menu" dir={t.dir}>
-      <div className="row" role="radiogroup" aria-labelledby={id}>
+      <div className="row">
         <Icon name="language" />
         <span id={id}>{t.menuLanguage}</span>
-        <div className="languages">
-          {languages.map(([each, label]) => (
-            <label key={each} lang={each}>
-              <input type="radio" name="language" className="sr-only" checked={language === each} onChange={() => onLanguage(each)} />
-              {label}
-            </label>
-          ))}
-        </div>
+        <Languages labelledBy={id} onLanguage={onLanguage} />
       </div>
       {choices.map(([choice, icon, label]) => (
         <button key={choice} type="button" className="row" onClick={() => onChoose(choice)}><Icon name={icon} /><span>{label}</span></button>

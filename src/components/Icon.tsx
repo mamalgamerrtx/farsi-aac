@@ -8,6 +8,10 @@ const drawings = {
   settings: 'M4 8h7M17 8h3M14 5.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5ZM4 16h2M12 16h8M9 13.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5Z',
   /** Points back to where the language starts. See `.back` in styles.css. */
   back: 'M9 5L4.5 9.5L9 14M5 9.5h9.5a5 5 0 0 1 0 10H9',
+  /** A screen with a play sign. */
+  video: 'M5.5 5.5h13A2.5 2.5 0 0 1 21 8v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16V8A2.5 2.5 0 0 1 5.5 5.5ZM10 9v6l5-3Z',
+  down: 'M12 4v15M5.5 12.5L12 19l6.5-6.5',
+  up: 'M12 20V5M5.5 11.5L12 5l6.5 6.5',
   moon: 'M20 14.2A8.3 8.3 0 0 1 9.8 4a8.3 8.3 0 1 0 10.2 10.2Z',
 }
 export type IconName = keyof typeof drawings

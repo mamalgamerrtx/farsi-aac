@@ -28,6 +28,8 @@ interface Props {
   choosingForm: boolean
   notice: string | undefined
   dark: boolean
+  /** The text box can't be used in this step of the guide. */
+  locked: boolean
   input: RefObject<HTMLInputElement | null>
   onWrite: () => void
   onType: (text: string) => void
@@ -52,7 +54,7 @@ export function Header(props: Props) {
   return (
     <header>
       <div className={canSpeak ? 'said' : 'said wide'} role="group" aria-label={t.message}>
-        <MessageBox tokens={tokens} ownKeyboard={props.ownKeyboard} input={props.input} onWrite={props.onWrite} onType={props.onType} />
+        <MessageBox tokens={tokens} ownKeyboard={props.ownKeyboard} locked={props.locked} input={props.input} onWrite={props.onWrite} onType={props.onType} />
         <p className="notice" role="status" dir={t.dir}>{notice}</p>
       </div>
       {canSpeak && (
@@ -63,13 +65,13 @@ export function Header(props: Props) {
       <button type="button" className="moon" aria-label={t.dark} aria-pressed={props.dark} onClick={props.onDark}><Icon name="moon" /></button>
       <div className="tools">
         {opposite && !choosingForm && (
-          <button type="button" lang="fa" aria-label={verbText(opposite)} onClick={() => props.onChangeVerb(opposite)}>{changingPart(opposite)}</button>
+          <button type="button" className="changes" lang="fa" aria-label={verbText(opposite)} onClick={() => props.onChangeVerb(opposite)}>{changingPart(opposite)}</button>
         )}
-        {verb && !choosingForm && <button type="button" onClick={props.onForms}>{t.otherForms}</button>}
+        {verb && !choosingForm && <button type="button" className="changes" onClick={props.onForms}>{t.otherForms}</button>}
         {empty && atHome && props.hasHistory && <button type="button" onClick={props.onHistory}>{t.history}</button>}
         <i />
-        {!empty && <button type="button" onClick={props.onDelete}>{t.deleteLast}</button>}
-        {!empty && <button type="button" onClick={props.onClear}>{t.clear}</button>}
+        {!empty && <button type="button" className="delete-last" onClick={props.onDelete}>{t.deleteLast}</button>}
+        {!empty && <button type="button" className="clear" onClick={props.onClear}>{t.clear}</button>}
         {empty && atHome && props.canRestore && <button type="button" onClick={props.onRestore}>{t.restore}</button>}
       </div>
     </header>

@@ -24,6 +24,8 @@ export type MessageAction =
   | { type: 'said' }
   /** Takes back the promise to bring cleared messages back: those with this text, or all. */
   | { type: 'forget'; text?: string }
+  /** Another message takes its place, for the guide. */
+  | { type: 'replace'; message: MessageState }
 
 export const emptyMessage: MessageState = { tokens: [], cleared: [] }
 const clearedToKeep = 5
@@ -68,6 +70,8 @@ export function messageReducer(state: MessageState, action: MessageAction): Mess
       const last = cleared.at(-1)
       return last ? { tokens: last, cleared: cleared.slice(0, -1), kept: true } : state
     }
+    case 'replace':
+      return action.message
     case 'said':
       return { ...state, kept: true }
     case 'forget':

@@ -7,6 +7,7 @@ import type { Settings } from '../lib/storage'
 import { nameIn, useLanguage, useTexts } from '../lib/texts'
 import { useWheelPages } from '../lib/useWheelPages'
 import { FitText } from './FitText'
+import { Icon } from './Icon'
 import { PictureView } from './PictureView'
 
 // One rule holds on the board: a white button speaks, a colored button opens something. The bottom row has colors of its own.
@@ -19,6 +20,8 @@ export interface Words {
   onWord: (item: Item) => void
   onPersonal: (button: PersonalButton) => void
   onNew: () => void
+  /** The guide shows which way to scroll. */
+  arrow?: 'down' | 'up'
 }
 
 export const hue = (value: number) => ({ '--h': value }) as CSSProperties
@@ -43,7 +46,7 @@ function Face({ shown, settings, hint }: { shown: Shown; settings: Settings; hin
 export function Word({ item, settings, onPress }: { item: Item; settings: Settings; onPress: () => void }) {
   const shown = showItem(item, settings.polite)
   return (
-    <button type="button" className="word" lang="fa" aria-label={shown.hint ? `${shown.label} (${shown.hint})` : shown.label} onClick={onPress}>
+    <button type="button" className="word" data-id={item.id} lang="fa" aria-label={shown.hint ? `${shown.label} (${shown.hint})` : shown.label} onClick={onPress}>
       <Face shown={shown} settings={settings} hint={needsHint.has(item.id) ? shown.hint : undefined} />
     </button>
   )
@@ -127,6 +130,9 @@ export function Pages({ words, category, page, onPage }: PagesProps) {
       ) : (
         <Invitation onNew={words.onNew} />
       )}
+      {words.arrow && (words.arrow === 'down') === (shownPage === 1) && (
+        <span key={words.arrow} className={`scroll-arrow ${words.arrow}`}><Icon name={words.arrow} /></span>
+      )}
       <nav className="numbers" aria-label={t.pages} data-arrows>
         {pages.length > 1 && pages.map((_, i) => (
           <button key={i} type="button" aria-label={t.page(t.number(i + 1))} aria-current={shownPage === i + 1 ? 'page' : undefined} onClick={() => goTo(i + 1)}>
@@ -153,7 +159,7 @@ export function CategoryButton({ category, settings, onPress }: { category: Cate
   const language = useLanguage()
   const name = nameIn(language, category)
   return (
-    <button type="button" className="opens category" style={hue(category.hue)} aria-label={t.category(name)} onClick={onPress}>
+    <button type="button" className="opens category" data-id={category.id} style={hue(category.hue)} aria-label={t.category(name)} onClick={onPress}>
       {settings.pictures && <PictureView picture={pictureFor(category.picture)} />}
       <span>
         <bdi>{name}</bdi>

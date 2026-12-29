@@ -28,6 +28,21 @@ To try it on a phone on the same Wi-Fi, run `npm run dev -- --host` and open the
 - **Always there:** «نه», «آره», «بسه» and «کمک» speak at once from every step. «فوری» has pain, the bathroom, a break and more, which also speak at once. «تنظیمات» has the rest, with the way back as its last row.
 - **The message is a text box.** Pressing it opens the device's own keyboard, and pressing anywhere else closes it. A word card still takes one press. What is typed becomes a box for each word. The app's own Farsi keyboard, for devices without one, is under «تنظیمات». Only one of the two is open at a time.
 
+## The first visit and the guide
+
+The first page asks one thing, in Farsi: «من تازه‌واردم» or «قبلاً اینجا بودم». A language switch is on the same page, and it is the same setting as in «تنظیمات».
+
+- **«قبلاً اینجا بودم»** goes straight to the board. There is no login, so it only skips the guide. It can't bring buttons or history from another device.
+- **«من تازه‌واردم»** starts the guide. It runs on the real board: a short sentence at the top, a ring around the button to press, and everything else dim. Doing the step goes on by itself, and so does «بعدی». «قبلی» goes back, and «رد کن» leaves at any moment.
+- **Scrolling** is a step of its own, with an arrow that shows the way.
+- **The end** is a page with a welcome and a button to the YouTube channel. Its address is `channel` in `src/lib/guide.ts`.
+- **Phone or computer:** a device with a mouse or trackpad also learns the keys: Space, Backspace, Escape, the arrows and Enter. This goes by the device, not the width of the window.
+- **Always heard:** «نه», «آره», «بسه», «کمک» and «فوری» speak during the guide too.
+- **Only practice:** nothing pressed in the guide is saved or goes into the history. A message that was there before is back afterwards.
+- **Again:** «تنظیمات» › «بیشتر» › «درباره» › «راهنما رو دوباره ببین».
+
+The page shows once in each browser, until someone chooses «قبلاً اینجا بودم» or finishes or skips the guide. The steps are in `src/lib/guide.ts` and their sentences under `guideSteps` in `src/lib/texts.ts`. To see the first page again, run `localStorage.removeItem('farsi-aac:welcomed')` in the browser's console and reload.
+
 ## On a computer
 
 - **Backspace or Delete** takes away the last word, or one letter while you type. Held down, it stops at the end of the typed letters.
@@ -108,6 +123,7 @@ Read on December 27, 2026, in the version dated April 28, 2026. This isn't legal
 | `src/lib/grammar.ts` | Picks the verb form, and what the verb forms do |
 | `src/lib/message.ts` | Add, change, delete, clear and bring back |
 | `src/lib/history.ts` | What was said and written, and when |
+| `src/lib/guide.ts` | The steps of the guide, and when the first page shows |
 | `src/lib/arrows.ts` | Moves between buttons with the arrow keys |
 | `src/lib/useWheelPages.ts` | Makes one turn of a wheel one page |
 | `src/lib/theme.ts` | Turns the dark mode on and off |

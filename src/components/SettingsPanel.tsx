@@ -10,6 +10,7 @@ interface Props {
   settings: Settings
   voiceName: string | undefined
   onChange: (settings: Settings) => void
+  onGuide: () => void
 }
 
 type SwitchKey = { [Key in keyof Settings]: Settings[Key] extends boolean ? Key : never }[keyof Settings]
@@ -30,7 +31,7 @@ const layouts: Letters[] = ['standard', 'alphabet']
 const parts = ['look', 'speech', 'about'] as const
 
 /** Three short pages instead of one long one. */
-export function SettingsPanel({ settings, voiceName, onChange }: Props) {
+export function SettingsPanel({ settings, voiceName, onChange, onGuide }: Props) {
   const t = useTexts()
   const [part, setPart] = useState<(typeof parts)[number]>('look')
   const switches = (list: typeof looks) => list.map(([key, label, detail]) => (
@@ -53,13 +54,13 @@ export function SettingsPanel({ settings, voiceName, onChange }: Props) {
           </>
         )}
         {part === 'speech' && switches(speech)}
-        {part === 'about' && <About voiceName={voiceName} />}
+        {part === 'about' && <About voiceName={voiceName} onGuide={onGuide} />}
       </div>
     </div>
   )
 }
 
-function About({ voiceName }: { voiceName: string | undefined }) {
+function About({ voiceName, onGuide }: { voiceName: string | undefined; onGuide: () => void }) {
   const t = useTexts()
   const clips = clipCount()
   const all = clipsNeeded()
@@ -68,6 +69,7 @@ function About({ voiceName }: { voiceName: string | undefined }) {
   else if (clips < all) voiceProgress = t.voicePart(t.number(clips), t.number(all))
   return (
     <>
+      <button type="button" className="opens" onClick={onGuide}>{t.seeGuide}</button>
       <p>{voiceProgress}</p>
       <p>{voiceName ? <>{t.deviceVoice} <bdi>{voiceName}</bdi></> : t.noDeviceVoice}</p>
       <p>{t.onlyHere}</p>

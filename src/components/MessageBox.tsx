@@ -7,6 +7,8 @@ interface Props {
   tokens: Token[]
   /** The app's own keyboard is open, so show where its next letter goes. */
   ownKeyboard: boolean
+  /** Nothing can be written now. */
+  locked: boolean
   input: RefObject<HTMLInputElement | null>
   /** The person pressed the box to write in it, with the device's own keyboard. */
   onWrite: () => void
@@ -18,7 +20,7 @@ interface Props {
  * they typed last is plain text in a real text box behind the words, because only that
  * opens a phone's keyboard, with its own suggestions, dictation and cursor.
  */
-export function MessageBox({ tokens, ownKeyboard, input, onWrite, onType }: Props) {
+export function MessageBox({ tokens, ownKeyboard, locked, input, onWrite, onType }: Props) {
   const t = useTexts()
   const row = useRef<HTMLDivElement>(null)
   const [writing, setWriting] = useState(false)
@@ -64,6 +66,7 @@ export function MessageBox({ tokens, ownKeyboard, input, onWrite, onType }: Prop
         <input
           ref={input}
           type="text"
+          readOnly={locked}
           dir="rtl"
           autoComplete="off"
           autoCapitalize="none"

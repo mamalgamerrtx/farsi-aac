@@ -13,5 +13,9 @@ HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
 // Like newer browsers, where scrolling returns a promise.
 Element.prototype.scrollIntoView ??= (() => Promise.resolve()) as unknown as Element['scrollIntoView']
 
-beforeEach(() => localStorage.clear())
+beforeEach(() => {
+  localStorage.clear()
+  // Past the first page. Guide.test.tsx has the first visit.
+  localStorage.setItem('farsi-aac:welcomed', 'true')
+})
 afterEach(cleanup)
