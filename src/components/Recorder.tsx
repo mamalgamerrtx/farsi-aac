@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { readMedia } from '../lib/media'
 import { canRecord, longestRecording, startRecording, type Recording } from '../lib/recorder'
 import { stopSpeaking, voiceFor } from '../lib/speech'
 import { useTexts } from '../lib/texts'
+import { Icon } from './Icon'
 
 /** A new recording, or the key of a saved one. */
 export type Sound = Blob | string | undefined
@@ -12,9 +13,11 @@ interface Props {
   text: string
   sound: Sound
   onChange: (sound: Sound) => void
+  /** True from the press on «ضبط» until the sound is there. Saving would lose it before that. */
+  onBusy: (busy: boolean) => void
 }
 
-export function Recorder({ text, sound, onChange }: Props) {
+export function Recorder({ text, sound, onChange, onBusy }: Props) {
   const t = useTexts()
   const [state, setState] = useState<'ready' | 'starting' | 'recording' | 'finishing'>('ready')
   const [problem, setProblem] = useState<string>()
@@ -31,6 +34,13 @@ export function Recorder({ text, sound, onChange }: Props) {
       player.current?.pause()
     }
   }, [])
+
+  const reportBusy = useEffectEvent(onBusy)
+  useEffect(() => {
+    if (state === 'ready') return
+    reportBusy(true)
+    return () => reportBusy(false)
+  }, [state])
 
   async function start() {
     setProblem(undefined)
@@ -90,9 +100,12 @@ export function Recorder({ text, sound, onChange }: Props) {
     <fieldset className="field">
       <legend>{t.sound}</legend>
       {state === 'recording' ? (
-        <button type="button" className="choice recording" onClick={() => void stop()}>
-          {t.recording}
-        </button>
+        <div className="recording">
+          <p role="status">{t.recording}</p>
+          <Icon name="down" />
+          {/* It takes the place of the button that was pressed, so the keys go on here. */}
+          <button type="button" autoFocus onClick={() => void stop()}><i />{t.stopRecording}</button>
+        </div>
       ) : (
         <div className="choices">
           {sound && (
@@ -112,6 +125,7 @@ export function Recorder({ text, sound, onChange }: Props) {
           )}
         </div>
       )}
+      {sound instanceof Blob && state === 'ready' && !problem && <p className="recorded" role="status">{t.recorded}</p>}
       <p className="detail" role="status">
         {problem ?? (!sound && said && state === 'ready' ? (canRecord() ? t.withoutRecording[voiceFor(said)] : t.cannotRecord) : undefined)}
       </p>

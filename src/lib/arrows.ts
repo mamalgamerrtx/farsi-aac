@@ -6,7 +6,7 @@ export const directions: Record<string, [number, number]> = {
 }
 
 const buttonsIn = (area: ParentNode) =>
-  [...area.querySelectorAll<HTMLElement>('button:not(:disabled)')].filter((button) => button.getClientRects().length > 0)
+  [...area.querySelectorAll<HTMLElement>('button:not(:disabled)')].filter((button) => button.getClientRects().length > 0 && !button.closest('[inert]'))
 
 /** The nearest button in a direction. A little sideways is fine, but a button straight ahead wins. */
 export function nearest(from: HTMLElement, buttons: HTMLElement[], [x, y]: [number, number]): HTMLElement | undefined {
@@ -32,7 +32,7 @@ function firstInSight(): HTMLElement | undefined {
   const main = document.querySelector('main')
   if (!main) return undefined
   const top = main.querySelector('.scroller')?.getBoundingClientRect().top ?? -Infinity
-  const words = [...main.querySelectorAll<HTMLElement>('.word, .opens, .switch, .say, .row')]
+  const words = [...main.querySelectorAll<HTMLElement>('.word, .opens, .switch, .say, .row')].filter((button) => !button.closest('[inert]'))
   return words.find((button) => button.getBoundingClientRect().top >= top - 2) ?? buttonsIn(main)[0]
 }
 

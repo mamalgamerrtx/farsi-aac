@@ -50,11 +50,25 @@ const next = async (times: number) => {
   for (let i = 0; i < times; i++) await click('بعدی')
 }
 
+/** The two ways in, without the button for the dark mode. */
+const ways = () => screen.getAllByRole('button').flatMap((each) => each.querySelector('b')?.textContent ?? [])
+
+it('turns the dark mode on and off on the first page and in the guide', async () => {
+  render(<App />)
+  await click('حالت تاریک')
+  expect(document.documentElement.hasAttribute('data-dark')).toBe(true)
+  expect(saved('settings').dark).toBe(true)
+  await click(/تازه‌واردم/, 'حالت تاریک')
+  expect(document.documentElement.hasAttribute('data-dark')).toBe(false)
+  // Still at the first step.
+  expect(instruction()).toBe(says.who)
+})
+
 it('starts with one page in Farsi, with a language and two ways in', async () => {
   render(<App />)
-  expect(screen.getAllByRole('button').map((each) => each.querySelector('b')!.textContent)).toEqual(['من تازه‌واردم', 'قبلاً اینجا بودم'])
+  expect(ways()).toEqual(['من تازه‌واردم', 'قبلاً اینجا بودم'])
   await userEvent.click(screen.getByRole('radio', { name: 'English' }))
-  expect(screen.getAllByRole('button').map((each) => each.querySelector('b')!.textContent)).toEqual(['I’m new here', 'I’ve been here before'])
+  expect(ways()).toEqual(['I’m new here', 'I’ve been here before'])
   await click(/been here before/)
   // The same setting as in the menu.
   expect(button('Settings')).toBeDefined()
@@ -105,9 +119,9 @@ it('leads through a sentence on a phone, one press at a time', async () => {
   await click('یکی یکی پاک کن')
   expect(instruction()).toBe(says.always)
   expect(boxes()).toEqual([])
-  // Two of them, whichever.
-  await click('نه')
-  expect(instruction()).toBe(says.always)
+  // One of them, whichever, and an arrow shows where they are.
+  expect(ringed()).toEqual(['نه', 'آره', 'بسه', 'کمک', 'فوری'])
+  expect(document.querySelector('.bottom-arrow')).not.toBeNull()
   await click('آره')
   await screen.findByText(says.write)
   await userEvent.click(screen.getByRole('textbox', { name: 'نوشتن پیام' }))
@@ -150,7 +164,7 @@ it('gets to every step with «بعدی» too, with the right sentence and someth
 
 it('leaves what a step is not about alone, but always speaks for no, yes, stop, help and urgent', async () => {
   await start()
-  await click('تو', 'جمله‌ها', 'تنظیمات', 'حالت تاریک')
+  await click('تو', 'جمله‌ها', 'تنظیمات')
   await userEvent.click(screen.getByRole('textbox', { name: 'نوشتن پیام' }))
   await userEvent.keyboard('ن{Escape}{Backspace}')
   expect(instruction()).toBe(says.who)
@@ -159,10 +173,9 @@ it('leaves what a step is not about alone, but always speaks for no, yes, stop, 
   await click('من', 'کمک')
   expect(spoken.at(-1)).toBe('کمک')
   await click('فوری')
-  const pain = within(screen.getByRole('main')).getAllByRole('button')[1]!
-  await userEvent.click(pain)
+  await click('درد دارم')
   expect(spoken).toHaveLength(3)
-  await click('بستن')
+  await click('فوری')
   // Still at the same step, with the same sentence.
   expect(instruction()).toBe(says.open)
   expect(boxes()).toEqual(['من'])
@@ -174,7 +187,7 @@ it('can be left at any moment, and starts again from the settings without touchi
   await click('من', 'رد کن')
   expect(bar()).toBeNull()
   expect(boxes()).toEqual([])
-  await click('ما', 'تنظیمات', 'بیشتر', 'درباره', 'راهنما رو دوباره ببین')
+  await click('ما', 'تنظیمات', 'راهنما رو دوباره ببین')
   expect(instruction()).toBe(says.who)
   expect(boxes()).toEqual([])
   await click('من')

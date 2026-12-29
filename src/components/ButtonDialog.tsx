@@ -17,12 +17,12 @@ interface Props {
   onClose: () => void
 }
 
-/** Makes or changes one of the person's own buttons. */
+/** Makes or changes one of the person's own cards. In the code they are still called buttons. */
 export function ButtonDialog(props: Props) {
   const { button, isNew, onClose } = props
   const t = useTexts()
   return (
-    <Dialog title={isNew ? t.newButton : t.thisButton} onClose={onClose}>
+    <Dialog title={isNew ? t.newCard : t.thisCard} onClose={onClose}>
       {button.kind === 'own' ? (
         <OwnButtonForm {...props} button={button} />
       ) : (
@@ -98,6 +98,7 @@ function OwnButtonForm({ button, letters, onClose }: { button: OwnButton; letter
   const [picture, setPicture] = useState<PictureDraft>(button.picture)
   const [sound, setSound] = useState<Sound>(button.sound)
   const [saving, setSaving] = useState(false)
+  const [recording, setRecording] = useState(false)
   const [problem, setProblem] = useState<string>()
 
   function go(next: Part) {
@@ -146,7 +147,7 @@ function OwnButtonForm({ button, letters, onClose }: { button: OwnButton; letter
         void save()
       }}
     >
-      <nav className="parts" aria-label={t.buttonParts}>
+      <nav className="parts" aria-label={t.cardParts}>
         {parts.map((id) => (
           <button key={id} type="button" aria-current={part === id ? 'step' : undefined} onClick={() => go(id)}>{t[id]}</button>
         ))}
@@ -168,11 +169,11 @@ function OwnButtonForm({ button, letters, onClose }: { button: OwnButton; letter
             maxLength={300}
             onChange={setSay}
           />
-          <Recorder text={say.trim() || label} sound={sound} onChange={setSound} />
+          <Recorder text={say.trim() || label} sound={sound} onChange={setSound} onBusy={setRecording} />
         </>
       )}
       {problem && <p className="problem" role="alert">{problem}</p>}
-      <Actions onSave={() => void save()} onClose={onClose} saving={saving} />
+      <Actions onSave={() => void save()} onClose={onClose} saving={saving || recording} />
     </form>
   )
 }
@@ -182,14 +183,14 @@ function Delete({ button, onClose }: { button: PersonalButton; onClose: () => vo
   const [sure, setSure] = useState(false)
   const [problem, setProblem] = useState<string>()
   if (!sure) {
-    return <button type="button" className="choice delete" onClick={() => setSure(true)}>{t.deleteButton}</button>
+    return <button type="button" className="choice delete" onClick={() => setSure(true)}>{t.deleteCard}</button>
   }
   return (
-    <div className="field" role="group" aria-label={t.deleteButton}>
-      <p>{t.deleteButtonSure}</p>
+    <div className="field" role="group" aria-label={t.deleteCard}>
+      <p>{t.deleteCardSure}</p>
       <div className="choices">
         <button type="button" className="choice danger" onClick={() => (deleteButton(button) ? onClose() : setProblem(t.notSaved))}>
-          {t.yesDeleteButton}
+          {t.yesDeleteCard}
         </button>
         <button type="button" className="choice" onClick={() => setSure(false)}>{t.keep}</button>
       </div>

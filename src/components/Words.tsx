@@ -149,7 +149,7 @@ function Invitation({ onNew }: { onNew: () => void }) {
   return (
     <div className="invitation" dir={t.dir}>
       <p>{t.collect}</p>
-      <button type="button" className="opens" onClick={onNew}>{t.makeButton}</button>
+      <button type="button" className="opens" onClick={onNew}>{t.makeCard}</button>
     </div>
   )
 }

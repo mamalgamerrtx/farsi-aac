@@ -13,6 +13,7 @@ export function NameDialog({ letters, onClose }: { letters: Letters; onClose: ()
   const t = useTexts()
   const [text, setText] = useState(name?.text ?? '')
   const [sound, setSound] = useState<Sound>(name?.sound)
+  const [recording, setRecording] = useState(false)
   const [problem, setProblem] = useState<string>()
 
   async function save(event: FormEvent) {
@@ -41,10 +42,10 @@ export function NameDialog({ letters, onClose }: { letters: Letters; onClose: ()
           maxLength={40}
           onChange={setText}
         />
-        <Recorder text={text} sound={sound} onChange={setSound} />
+        <Recorder text={text} sound={sound} onChange={setSound} onBusy={setRecording} />
         {problem && <p className="problem" role="alert">{problem}</p>}
         <div className="dialog-buttons">
-          <button type="submit" className="speak">
+          <button type="submit" className="speak" disabled={recording}>
             {t.save}
           </button>
           <button type="button" onClick={onClose}>

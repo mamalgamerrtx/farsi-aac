@@ -29,6 +29,8 @@ export interface GuideStep {
   also?: string
   /** An arrow over the words, until the person has scrolled that way. */
   arrow?: 'down' | 'up'
+  /** An arrow that points at the bottom row, because a ring there is easy to miss. */
+  toBottom?: boolean
   /** The keys that do the same on a computer. They are drawn beside the text. */
   caps?: string[]
   /** What those keys are called in keyboard events. In other steps they do nothing. */
@@ -92,20 +94,20 @@ export function guideSteps(hasKeys: boolean): GuideStep[] {
           { text: 'arrows', tokens: none, place: at('who'), also: '.first .word', caps: ['← ↑ ↓ →', 'Enter'], done: length(1) },
         ] satisfies GuideStep[]
       : []),
-    { text: 'always', tokens: none, place: at('who'), target: speaksAlways, done: (now, start) => now.aside >= start.aside + 2 },
+    { text: 'always', tokens: none, place: at('who'), target: speaksAlways, toBottom: true, done: (now, start) => now.aside > start.aside },
     { text: hasKeys ? 'writeWithKeys' : 'write', tokens: none, place: at('who'), target: writes, keys: ['Backspace', 'Delete', 'Escape'], done: ({ tokens }) => tokens.length > 0, pause: 1000 },
     // Pressing «تنظیمات» ends the guide. See App.tsx.
     { text: 'settings', tokens: none, place: at('who'), target: '.more', done: () => false },
   ]
 }
-const speaksAlways = '.bottom :not(.more)'
+const speaksAlways = '.bottom .fixed:not(.more)'
 export const writes = '.message'
 
 /**
- * What can be pressed in every step: the guide itself, and everything that a person may
- * need to say right now. A panel that is open can always be used and closed.
+ * What can be pressed in every step: the guide itself, the dark mode, and everything that a
+ * person may need to say right now.
  */
-export const alwaysOpen = `.guide, .panel, ${speaksAlways}`
+export const alwaysOpen = `.guide, .panel, .moon, .urgent-list, ${speaksAlways}`
 
 /** A computer with a mouse or trackpad has keys. A phone or a tablet doesn't, also when it is wide. */
 export const hasKeys = () => window.matchMedia?.('(hover: hover) and (pointer: fine)').matches ?? false

@@ -13,7 +13,7 @@ interface Props {
   onClose: () => void
 }
 
-/** New buttons start in «دکمه‌های من». There is room for 138 of them. */
+/** New cards start in «کارت‌های من». There is room for 138 of them. */
 const newPlace = () => nextPlace(mine, getPersonal().buttons) ?? { page: 'favorites', place: { row: 1, column_from_right: 1 } }
 
 export const blankButton = (): OwnButton => ({ kind: 'own', id: newId(), ...newPlace(), label: '' })
@@ -35,7 +35,7 @@ export function AddDialog({ tokens, onNew, onClose }: Props) {
   const t = useTexts()
   const [problem, setProblem] = useState<string>()
   return (
-    <Dialog title={t.whatButton} onClose={onClose}>
+    <Dialog title={t.whatCard} onClose={onClose}>
       <div className="stack">
         <button type="button" className="choice" onClick={() => (saveButton(keptMessage(tokens)) ? onClose() : setProblem(t.notSaved))}>
           {t.thisMessage(messageText(tokens, tokenLabel))}

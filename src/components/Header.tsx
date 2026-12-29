@@ -2,8 +2,8 @@ import type { RefObject } from 'react'
 import { verbForms } from '../data/board'
 import { applySlot, verbText, type Token, type VerbToken } from '../lib/grammar'
 import { useTexts } from '../lib/texts'
-import { Icon } from './Icon'
 import { MessageBox } from './MessageBox'
+import { Moon } from './Moon'
 
 /** The part of a verb that changes: «درست نمی‌کنم» is shown as «نمی‌کنم», so that long verbs fit. */
 function changingPart(verb: VerbToken) {
@@ -62,7 +62,7 @@ export function Header(props: Props) {
           {reading ? t.stop : t.speak}
         </button>
       )}
-      <button type="button" className="moon" aria-label={t.dark} aria-pressed={props.dark} onClick={props.onDark}><Icon name="moon" /></button>
+      <Moon dark={props.dark} onDark={props.onDark} />
       <div className="tools">
         {opposite && !choosingForm && (
           <button type="button" className="changes" lang="fa" aria-label={verbText(opposite)} onClick={() => props.onChangeVerb(opposite)}>{changingPart(opposite)}</button>

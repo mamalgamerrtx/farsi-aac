@@ -5,13 +5,16 @@ import { GuideBar } from './components/GuideBar'
 import { GuideEnd } from './components/GuideEnd'
 import { Header } from './components/Header'
 import { HistoryPanel } from './components/HistoryPanel'
+import { Icon } from './components/Icon'
 import { Keyboard } from './components/Keyboard'
 import { eraseLast } from './components/Keys'
+import { Languages } from './components/Languages'
 import { Menu, type MenuChoice } from './components/Menu'
 import { NameDialog } from './components/NameDialog'
-import { MyButtons, Panel, Urgent, VerbForms } from './components/Panels'
+import { MyCards, Panel, VerbForms } from './components/Panels'
 import { SettingsPanel } from './components/SettingsPanel'
 import { Steps, topOf, type Place } from './components/Steps'
+import { Urgent } from './components/Urgent'
 import { Welcome } from './components/Welcome'
 import { Wheel } from './components/Wheel'
 import { findItem, type Item } from './data/board'
@@ -26,7 +29,7 @@ import { chime, prepare } from './lib/player'
 import {
   findFarsiVoice, onVoicesChanged, prepareToken, speakAttention, speakMessage, stopSpeaking, type Problem,
 } from './lib/speech'
-import { loadMessage, loadSettings, saveMessage, saveSettings, usableTokens } from './lib/storage'
+import { loadMessage, loadSettings, saveMessage, saveSettings, usableTokens, type Settings } from './lib/storage'
 import { moveWithArrows } from './lib/arrows'
 import { LanguageContext, showLanguage, texts, type Texts } from './lib/texts'
 import { showTheme } from './lib/theme'
@@ -38,7 +41,7 @@ function noticeFor(problem: Problem, t: Texts): string {
 }
 
 /** What takes the place of the steps for a moment. */
-type OpenPanel = 'urgent' | 'history' | 'forms' | 'menu' | 'keyboard' | 'buttons' | 'settings'
+type OpenPanel = 'history' | 'forms' | 'menu' | 'keyboard' | 'cards' | 'settings'
 /** The window that is open over everything. */
 type OpenWindow = { window: 'name' } | { window: 'add' } | { window: 'button'; button: PersonalButton; isNew: boolean }
 
@@ -59,6 +62,10 @@ export function App() {
   const [settings, setSettings] = useState(loadSettings)
   const [place, setPlace] = useState<Place>(topOf('who'))
   const [panel, setPanel] = useState<OpenPanel>()
+  /** The history opens from the board and from the settings, and goes back to where it was opened. */
+  const [fromMenu, setFromMenu] = useState(false)
+  /** The list of «فوری» is open, over the board or over a panel. */
+  const [urgent, setUrgent] = useState(false)
   const [opened, setOpened] = useState<OpenWindow>()
   const [notice, setNotice] = useState<string>()
   /** True while «بگو» is reading the message, which turns it into a stop button. */
@@ -219,19 +226,25 @@ export function App() {
   // ---------- Panels and windows ----------
 
   const closePanel = () => setPanel(undefined)
-  const togglePanel = (next: OpenPanel) => setPanel(panel === next ? undefined : next)
+  const openMenu = () => setPanel('menu')
+  const setLanguage = (language: Settings['language']) => setSettings({ ...settings, language })
+  const toggleDark = () => setSettings({ ...settings, dark: !settings.dark })
   const newButton = () => setOpened({ window: 'button', button: blankButton(), isNew: true })
   const startNewButton = () => (tokens.length > 0 ? setOpened({ window: 'add' }) : newButton())
 
-  function openMenu() {
+  /** The last button of the bottom row leads to the settings, or home from anything that covers the board. */
+  function homeOrSettings() {
+    if (panel) return closePanel()
     // The last step of the guide: only there it can be pressed.
     if (guide) return nextInGuide()
-    togglePanel('menu')
+    openMenu()
   }
 
   function choose(choice: MenuChoice) {
-    if (choice === 'name') setOpened({ window: 'name' })
-    else setPanel(choice)
+    if (choice === 'name') return setOpened({ window: 'name' })
+    if (choice === 'guide') return startGuide()
+    setFromMenu(true)
+    setPanel(choice)
   }
 
   // ---------- The first visit and the guide ----------
@@ -257,6 +270,7 @@ export function App() {
     change({ type: 'replace', message: { ...emptyMessage, tokens: start.tokens } })
     setPlace(start.place)
     closePanel()
+    setUrgent(false)
     setGuide({ steps, at, start, own })
   }
 
@@ -318,11 +332,15 @@ export function App() {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return
     // A window closes itself with Escape, and has text boxes of its own.
     if (page || document.querySelector('dialog[open]')) return
-    if (guideStep && !guideStep.keys?.includes(event.key) && !(panel && event.key === 'Escape')) return
+    if (guideStep && !guideStep.keys?.includes(event.key) && !((panel || urgent) && event.key === 'Escape')) return
     if (event.key === 'Escape') {
       // Held down, it would close the settings and then clear the message too.
       if (event.repeat) return
-      if (panel) closePanel()
+      if (urgent) {
+        // The focus would be lost together with the list.
+        if (document.activeElement?.closest('.urgent-list')) document.querySelector<HTMLElement>('.fixed.urgent')?.focus()
+        setUrgent(false)
+      } else if (panel) closePanel()
       else if (tokens.length > 0) clear()
       else return
     } else if (event.key === 'Backspace' || event.key === 'Delete') {
@@ -345,8 +363,18 @@ export function App() {
     return () => document.removeEventListener('keydown', onKey)
   }, [])
 
+  // On a wide screen there is room beside the board. A press there closes the list of «فوری» too.
+  useEffect(() => {
+    if (!urgent) return
+    const close = (event: MouseEvent) => {
+      if (event.target instanceof Element && !event.target.closest('.app')) setUrgent(false)
+    }
+    document.addEventListener('click', close)
+    return () => document.removeEventListener('click', close)
+  }, [urgent])
+
   /** On every page, and always speaks. */
-  const fixed = (id: string, color: 'no' | 'yes' | 'help') => {
+  const fixed = (id: string, color: 'no' | 'yes' | 'enough' | 'help') => {
     const item = findItem(id)!
     return <button type="button" className={`fixed ${color}`} lang="fa" onClick={() => addWord(item, true)}>{showItem(item, polite).label}</button>
   }
@@ -363,7 +391,9 @@ export function App() {
       <LanguageContext value={settings.language}>
         <Welcome
           manyColors={settings.manyColors}
-          onLanguage={(language) => setSettings({ ...settings, language })}
+          dark={settings.dark}
+          onLanguage={setLanguage}
+          onDark={toggleDark}
           onNew={startGuide}
           onReturning={() => {
             setWelcomed()
@@ -380,8 +410,13 @@ export function App() {
         data-size={settings.size}
         data-colors={settings.manyColors ? 'many' : 'one'}
         data-guide={guide && ''}
+        data-urgent={urgent ? '' : undefined}
         onClickCapture={(event) => {
-          if (waits(event.target as Element)) {
+          const target = event.target as Element
+          // A press outside the list of «فوری» closes it. On the board it does no more than that.
+          const outside = urgent && !target.closest('.urgent-spot')
+          if (outside) setUrgent(false)
+          if (waits(target) || (outside && target.closest('main'))) {
             event.preventDefault()
             event.stopPropagation()
           }
@@ -416,7 +451,7 @@ export function App() {
             prepare([])
           }}
           onType={type}
-          onDark={() => setSettings({ ...settings, dark: !settings.dark })}
+          onDark={toggleDark}
           onSpeak={readMessage}
           onStop={stopSpeaking}
           onChangeVerb={changeVerb}
@@ -424,7 +459,10 @@ export function App() {
           onDelete={deleteLast}
           onClear={clear}
           onRestore={() => dispatch({ type: 'restore' })}
-          onHistory={() => setPanel('history')}
+          onHistory={() => {
+            setFromMenu(false)
+            setPanel('history')
+          }}
         />
         {!panel && (
           <Steps
@@ -433,19 +471,6 @@ export function App() {
             place={place}
             onPlace={setPlace}
           />
-        )}
-        {panel === 'urgent' && (
-          <Panel title={t.urgent} onClose={closePanel}>
-            <Urgent
-              settings={settings}
-              isPhone={isPhone}
-              onWord={(item) => addWord(item, true)}
-              onAttention={() => {
-                chime()
-                void sayAside([textToken(typed, attention.text)], speakAttention())
-              }}
-            />
-          </Panel>
         )}
         {panel === 'forms' && verb && (
           <Panel title={t.verbForms} onClose={closePanel}>
@@ -460,19 +485,20 @@ export function App() {
           </Panel>
         )}
         {panel === 'keyboard' && (
-          <Panel title={t.keyboard} onClose={closePanel}>
+          <Panel title={t.keyboard} onBack={openMenu}>
             <Keyboard text={typedText(tokens) ?? ''} letters={settings.letters} isPhone={isPhone} onType={type} />
           </Panel>
         )}
         {panel === 'menu' && (
-          <Panel title={t.settings}>
-            <Menu onLanguage={(language) => setSettings({ ...settings, language })} onChoose={choose} onClose={closePanel} />
+          <Panel title={t.settings} beside={<Languages onLanguage={setLanguage} />}>
+            <Menu onChoose={choose} />
           </Panel>
         )}
         {panel === 'history' && (
           <HistoryPanel
             on={settings.history}
-            onClose={closePanel}
+            onBack={fromMenu ? openMenu : undefined}
+            onClose={fromMenu ? undefined : closePanel}
             onSay={(said) => void read(said.tokens)}
             onUse={(said) => {
               dispatch({ type: 'add', tokens: said.tokens, kept: true })
@@ -481,25 +507,39 @@ export function App() {
             onForgotten={(said) => dispatch({ type: 'forget', text: said && saidText(said.tokens) })}
           />
         )}
-        {panel === 'buttons' && (
-          <Panel title={t.myButtons} onClose={closePanel}>
-            <MyButtons polite={polite} onNew={startNewButton} onChange={(button) => setOpened({ window: 'button', button, isNew: false })} />
+        {panel === 'cards' && (
+          <Panel title={t.myCards} onBack={openMenu}>
+            <MyCards polite={polite} onNew={startNewButton} onChange={(button) => setOpened({ window: 'button', button, isNew: false })} />
           </Panel>
         )}
         {panel === 'settings' && (
-          <Panel title={t.more} onClose={closePanel}>
-            <SettingsPanel settings={settings} voiceName={voiceName} onChange={setSettings} onGuide={startGuide} />
+          <Panel title={t.more} onBack={openMenu}>
+            <SettingsPanel settings={settings} isPhone={isPhone} voiceName={voiceName} onChange={setSettings} />
           </Panel>
         )}
         <nav className="bottom" aria-label={t.fixedButtons}>
           {fixed('home-no', 'no')}
           {fixed('home-yes', 'yes')}
-          {fixed('home-enough', 'help')}
+          {fixed('home-enough', 'enough')}
           {fixed('home-help', 'help')}
-          <button type="button" className="fixed urgent" aria-expanded={panel === 'urgent'} onClick={() => togglePanel('urgent')}>{t.urgent}</button>
-          <button type="button" className="fixed more" aria-expanded={panel === 'menu'} onClick={openMenu}>{t.settings}</button>
+          <Urgent
+            open={urgent}
+            settings={settings}
+            onOpen={setUrgent}
+            onWord={(item) => addWord(item, true)}
+            onAttention={() => {
+              chime()
+              void sayAside([textToken(typed, attention.text)], speakAttention())
+            }}
+          />
+          {/* Both names take up room, so the other buttons stay where they are when it changes. */}
+          <button type="button" className="fixed more" aria-label={panel ? t.home : t.settings} onClick={homeOrSettings}>
+            <span data-shown={!panel}>{t.settings}</span>
+            <span data-shown={!!panel}><Icon name="home" />{t.home}</span>
+          </button>
+          {guideStep?.toBottom && !urgent && <span className="bottom-arrow"><Icon name="down" /></span>}
         </nav>
-        <Wheel verb={verb} polite={polite} off={panel === 'keyboard' || (!!guideStep && !guideStep.keys?.includes(' '))} onChange={changeVerb} />
+        <Wheel verb={verb} polite={polite} off={urgent || panel === 'keyboard' || (!!guideStep && !guideStep.keys?.includes(' '))} onChange={changeVerb} />
         {opened?.window === 'name' && <NameDialog letters={settings.letters} onClose={() => setOpened(undefined)} />}
         {opened?.window === 'add' && <AddDialog tokens={tokens} onNew={newButton} onClose={() => setOpened(undefined)} />}
         {opened?.window === 'button' && (

@@ -54,7 +54,7 @@ export const categories: Category[] = [
   { id: 'things', label: 'چیزها', english: 'Things, colors, numbers', picture: 'folder-things', hue: 115, pages: ['things'], parts: [[...folder('things'), ...numbers]] },
   { id: 'ask', label: 'سؤال‌ها', english: 'Questions', picture: 'home-what', hue: 305, pages: [], parts: [[...home(3), ...howMuch]] },
   { id: 'words', label: 'کلمه‌ها', english: 'Words', picture: 'folder-words', hue: 335, pages: ['words'], parts: [[...home(8, 10, nowAndLater), ...folder('words', howMuch)]] },
-  { id: mine, label: 'دکمه‌های من', english: 'My buttons', picture: 'folder-interests', hue: 185, pages: ['favorites', 'interests'], parts: [] },
+  { id: mine, label: 'کارت‌های من', english: 'My cards', picture: 'folder-interests', hue: 185, pages: ['favorites', 'interests'], parts: [] },
 ]
 export const findCategory = (id: string) => categories.find((category) => category.id === id)!
 export const categoryOfPage = (page: string) => categories.find(({ pages }) => pages.includes(page))

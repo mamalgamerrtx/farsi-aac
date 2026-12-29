@@ -1,16 +1,20 @@
-import { useState } from 'react'
-import { clipsNeeded } from '../data/board'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { clipsNeeded, findItem } from '../data/board'
+import { channel } from '../lib/guide'
+import { shapeOf } from '../lib/pages'
 import { clipCount } from '../lib/player'
 import type { ButtonSize, Settings } from '../lib/storage'
 import { useTexts, type Texts } from '../lib/texts'
 import { Choice } from './Choice'
-import type { Letters } from './Keys'
+import { Icon } from './Icon'
+import { Keys, type Letters } from './Keys'
+import { Grid, hue, Word } from './Words'
 
 interface Props {
   settings: Settings
+  isPhone: boolean
   voiceName: string | undefined
   onChange: (settings: Settings) => void
-  onGuide: () => void
 }
 
 type SwitchKey = { [Key in keyof Settings]: Settings[Key] extends boolean ? Key : never }[keyof Settings]
@@ -28,12 +32,15 @@ const speech: [SwitchKey, TextKey, TextKey?][] = [
 ]
 const sizes: ButtonSize[] = ['normal', 'large', 'largest']
 const layouts: Letters[] = ['standard', 'alphabet']
+/** For the sample of a size. As many are shown as there are in a row of the board. */
+const samples = ['home-i', 'food-water', 'home-verb-want', 'home-verb-go', 'home-you-informal'].map((id) => findItem(id)!)
 const parts = ['look', 'speech', 'about'] as const
 
 /** Three short pages instead of one long one. */
-export function SettingsPanel({ settings, voiceName, onChange, onGuide }: Props) {
+export function SettingsPanel({ settings, isPhone, voiceName, onChange }: Props) {
   const t = useTexts()
   const [part, setPart] = useState<(typeof parts)[number]>('look')
+  const { columns, rows } = shapeOf(settings.size, isPhone)
   const switches = (list: typeof looks) => list.map(([key, label, detail]) => (
     <button key={key} type="button" className="switch" role="switch" aria-checked={settings[key]} aria-label={t[label]} onClick={() => onChange({ ...settings, [key]: !settings[key] })}>
       <span>{t[label]}{detail && <small>{t[detail]}</small>}</span>
@@ -45,22 +52,44 @@ export function SettingsPanel({ settings, voiceName, onChange, onGuide }: Props)
       <nav className="parts" aria-label={t.parts}>
         {parts.map((id) => <button key={id} type="button" aria-current={part === id ? 'page' : undefined} onClick={() => setPart(id)}>{t[id]}</button>)}
       </nav>
-      <div className="list">
+      {/* Each part starts at its top. */}
+      <div key={part} className="list">
         {part === 'look' && (
           <>
             {switches(looks)}
             <Choice title={t.buttonSize} options={sizes.map((size) => [size, t.sizes[size]])} value={settings.size} onChange={(size) => onChange({ ...settings, size })} />
+            <Sample of={settings.size}>
+              <div className="size-sample" style={{ '--of': rows } as CSSProperties}>
+                <Grid columns={columns} rows={1}>
+                  {samples.slice(0, columns).map((item) => <Word key={item.id} item={item} settings={settings} onPress={() => {}} />)}
+                </Grid>
+              </div>
+            </Sample>
             <Choice title={t.letters} options={layouts.map((layout) => [layout, t.layouts[layout]])} value={settings.letters} onChange={(letters) => onChange({ ...settings, letters })} />
+            <Sample of={settings.letters}><Keys letters={settings.letters} onKey={() => {}} onErase={() => {}} /></Sample>
           </>
         )}
         {part === 'speech' && switches(speech)}
-        {part === 'about' && <About voiceName={voiceName} onGuide={onGuide} />}
+        {part === 'about' && <About voiceName={voiceName} />}
       </div>
     </div>
   )
 }
 
-function About({ voiceName, onGuide }: { voiceName: string | undefined; onGuide: () => void }) {
+/** What a choice looks like, right under it. It is only to look at. */
+function Sample({ of, children }: { of: string; children: ReactNode }) {
+  const area = useRef<HTMLDivElement>(null)
+  const before = useRef(of)
+  // On a small screen it may be below the edge.
+  useEffect(() => {
+    if (before.current !== of) area.current?.scrollIntoView?.({ block: 'nearest' })
+    before.current = of
+  }, [of])
+  return <div ref={area} className="sample" inert aria-hidden="true">{children}</div>
+}
+
+/** Who makes the app, and then the app itself. */
+function About({ voiceName }: { voiceName: string | undefined }) {
   const t = useTexts()
   const clips = clipCount()
   const all = clipsNeeded()
@@ -69,7 +98,14 @@ function About({ voiceName, onGuide }: { voiceName: string | undefined; onGuide:
   else if (clips < all) voiceProgress = t.voicePart(t.number(clips), t.number(all))
   return (
     <>
-      <button type="button" className="opens" onClick={onGuide}>{t.seeGuide}</button>
+      <h3 className="about-me">{t.aboutMe}</h3>
+      <p>{t.whatIMake}</p>
+      <p>{t.myChannel}</p>
+      <a className="opens channel" style={hue(15)} href={channel.address} target="_blank" rel="noopener noreferrer">
+        <b><Icon name="video" />{t.channel}</b>
+        <span lang="en" dir="ltr">{channel.name}</span>
+      </a>
+      <h3>{t.aboutApp}</h3>
       <p>{voiceProgress}</p>
       <p>{voiceName ? <>{t.deviceVoice} <bdi>{voiceName}</bdi></> : t.noDeviceVoice}</p>
       <p>{t.onlyHere}</p>

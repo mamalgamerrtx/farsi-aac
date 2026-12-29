@@ -2,6 +2,33 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.11.0: Clearer settings and a quick «فوری»
+
+Settings that are easier to find your way in, a recorder that says what to press, and urgent words without leaving the board.
+
+**What's new**
+- «فوری» opens a list upward, over the board. It stays open for a second press, and a press outside closes it.
+- «کمک» is blue and «بسه» stays yellow, so they are easy to tell apart.
+- In the settings, «تنظیمات» turns into «خونه», which leads back to the board. «برگشت» leads back to the list of settings.
+- «فارسی» and «English» are beside the title of the settings.
+- «دکمه‌های من» is now «کارت‌های من». Every card that was made before is still there.
+- «راهنما رو دوباره ببین» is in the list of settings.
+- While it records, the app says so, and an arrow points at «تموم شد».
+- «بزرگ» and «خیلی بزرگ» make a real difference now, on the cards and on everything around them. A sample under the choice shows the size, and another one shows the keyboard.
+- «درباره» says who makes the app, with the YouTube channel دنیای اوتیسم.
+- The dark mode can be turned on from the first page and during the guide.
+- In the guide, an arrow points at the bottom row, and one press there is enough.
+- 681 more voice clips. All 2,705 are there.
+
+**Fixed**
+- «ذخیره» during a recording no longer loses it. It waits until the recording is done.
+
+**Good to know**
+- With «بزرگ» or «خیلی بزرگ», fewer cards are on a page than before, so some are on another page now. With «معمولی», every card is where it was.
+- Not tested in Safari or on a real phone yet.
+
+Went live on December 29, 2026.
+
 ## 0.10.0: A guide for new people
 
 A first page welcomes new people, and a short guide shows them how the board works.

@@ -7,9 +7,10 @@ import type { ButtonSize } from './storage'
 
 export interface Shape { columns: number; rows: number }
 
+/** Each size is bigger than the one before it both ways, or the change would be hard to see. */
 const words: Record<'phone' | 'wide', Record<ButtonSize, Shape>> = {
-  phone: { normal: { columns: 3, rows: 3 }, large: { columns: 2, rows: 4 }, largest: { columns: 2, rows: 3 } },
-  wide: { normal: { columns: 5, rows: 3 }, large: { columns: 4, rows: 3 }, largest: { columns: 3, rows: 2 } },
+  phone: { normal: { columns: 3, rows: 3 }, large: { columns: 2, rows: 3 }, largest: { columns: 2, rows: 2 } },
+  wide: { normal: { columns: 5, rows: 3 }, large: { columns: 4, rows: 2 }, largest: { columns: 3, rows: 2 } },
 }
 const phrases: Record<ButtonSize, Shape> = {
   normal: { columns: 2, rows: 5 }, large: { columns: 2, rows: 4 }, largest: { columns: 1, rows: 4 },

@@ -20,12 +20,12 @@ To try it on a phone on the same Wi-Fi, run `npm run dev -- --host` and open the
 ## The board
 
 - **Steps:** «کی؟», «چی؟ / کجا؟», «چیکار؟» and «جمله‌ها». A word moves on to the next step. Any step can be pressed at any time or skipped, «یکی یکی پاک کن» goes back to the step of the deleted word, and settings can turn the moving off.
-- **White speaks, color opens.** Every white button says something. Every colored button opens a category or a page. The bottom row is the exception: «نه» is red, «آره» is green, «بسه» and «کمک» are yellow, and all four speak.
+- **White speaks, color opens.** Every white button says something. Every colored button opens a category or a page. The bottom row is the exception: «نه» is red, «آره» is green, «بسه» is yellow, «کمک» is blue, and all four speak.
 - **Nothing that can't be used is shown.** Its place stays empty, so nothing else moves.
 - **Pages:** a category shows a few words at a time. Scrolling with a mouse, a trackpad or a finger goes down one whole page at a time, so a word is in the same place every time. A number leads straight to each page, for people who can't scroll.
 - **Arrow keys** move between the buttons by where they are on the screen, and Enter presses one.
-- **Dark mode:** the moon beside «بگو». It is dim and soft rather than black and white, and the device remembers it.
-- **Always there:** «نه», «آره», «بسه» and «کمک» speak at once from every step. «فوری» has pain, the bathroom, a break and more, which also speak at once. «تنظیمات» has the rest, with the way back as its last row.
+- **Dark mode:** the moon beside «بگو», on the first page and during the guide too. It is dim and soft rather than black and white, and the device remembers it.
+- **Always there:** «نه», «آره», «بسه» and «کمک» speak at once from every step. «فوری» opens a list upward, over the board, with pain, the bathroom, a break and more, which also speak at once. It stays open, so that a second quick press doesn't land on a word behind it. A press outside, Escape or «فوری» itself closes it. «تنظیمات» has the rest. Whenever something covers the board, that button is «خونه» and leads back.
 - **The message is a text box.** Pressing it opens the device's own keyboard, and pressing anywhere else closes it. A word card still takes one press. What is typed becomes a box for each word. The app's own Farsi keyboard, for devices without one, is under «تنظیمات». Only one of the two is open at a time.
 
 ## The first visit and the guide
@@ -34,12 +34,12 @@ The first page asks one thing, in Farsi: «من تازه‌واردم» or «ق�
 
 - **«قبلاً اینجا بودم»** goes straight to the board. There is no login, so it only skips the guide. It can't bring buttons or history from another device.
 - **«من تازه‌واردم»** starts the guide. It runs on the real board: a short sentence at the top, a ring around the button to press, and everything else dim. Doing the step goes on by itself, and so does «بعدی». «قبلی» goes back, and «رد کن» leaves at any moment.
-- **Scrolling** is a step of its own, with an arrow that shows the way.
+- **Scrolling** is a step of its own, with an arrow that shows the way. So is the bottom row: an arrow points at it, and one press there goes on.
 - **The end** is a page with a welcome and a button to the YouTube channel. Its address is `channel` in `src/lib/guide.ts`.
 - **Phone or computer:** a device with a mouse or trackpad also learns the keys: Space, Backspace, Escape, the arrows and Enter. This goes by the device, not the width of the window.
 - **Always heard:** «نه», «آره», «بسه», «کمک» and «فوری» speak during the guide too.
 - **Only practice:** nothing pressed in the guide is saved or goes into the history. A message that was there before is back afterwards.
-- **Again:** «تنظیمات» › «بیشتر» › «درباره» › «راهنما رو دوباره ببین».
+- **Again:** «تنظیمات» › «راهنما رو دوباره ببین».
 
 The page shows once in each browser, until someone chooses «قبلاً اینجا بودم» or finishes or skips the guide. The steps are in `src/lib/guide.ts` and their sentences under `guideSteps` in `src/lib/texts.ts`. To see the first page again, run `localStorage.removeItem('farsi-aac:welcomed')` in the browser's console and reload.
 
@@ -51,7 +51,7 @@ The page shows once in each browser, until someone chooses «قبلاً اینج
 
 ## Farsi and English menus
 
-The first row of «تنظیمات» changes the language of everything that opens something or explains something: steps, categories, settings, messages and the names for screen readers. The white cards, the message and the voice stay in Farsi, and nothing on the board changes its place. This is separate from «انگلیسی زیر کلمه‌ها», which puts English under the words on the cards. All of these texts are in `src/lib/texts.ts`. A test fails if one of them is missing in English.
+The two buttons beside the title of «تنظیمات» change the language of everything that opens something or explains something: steps, categories, settings, messages and the names for screen readers. The white cards, the message and the voice stay in Farsi, and nothing on the board changes its place. This is separate from «انگلیسی زیر کلمه‌ها», which puts English under the words on the cards. All of these texts are in `src/lib/texts.ts`. A test fails if one of them is missing in English.
 
 ## The history
 
@@ -66,12 +66,13 @@ The first row of «تنظیمات» changes the language of everything that open
 
 Everything here is saved in the person's own browser and sent nowhere. It is all under «تنظیمات».
 
-- **Own buttons:** a text, and if you like a photo or one of the board's drawings, a longer sentence to say, and a recording. If there is a message, it can become a button as it is. New buttons go to «دکمه‌های من», or to a category of your choice, after its own words.
+- **Own cards:** a text, and if you like a photo or one of the board's drawings, a longer sentence to say, and a recording. If there is a message, it can become a card as it is. New cards go to «کارت‌های من», or to a category of your choice, after its own words.
 - **Name:** «من … هستم» says it.
-- **Keyboard:** Farsi letters with word suggestions. Settings has an alphabetical layout with wider keys.
+- **Recording:** while it records, an arrow points at «تموم شد», the one button that ends it. «ذخیره» waits until then, so a recording is never lost.
+- **Keyboard:** Farsi letters with word suggestions. Settings has an alphabetical layout with wider keys, and shows what each one looks like.
 - **«بیشتر»:** pictures on or off, one color or a color for each category, bigger buttons, moving on by itself, saying each word, «شما», and English under the words.
 
-Bigger buttons mean fewer on a page. For one size, a button is always in the same place.
+Bigger buttons mean fewer on a page. A sample under the choice shows the size, and the steps, the categories, the bottom row and the settings grow too. For one size, a button is always in the same place.
 
 ## Make the voice
 
@@ -116,6 +117,7 @@ Read on December 27, 2026, in the version dated April 28, 2026. This isn't legal
 
 | Path | What it does |
 | --- | --- |
+| `src/components/SettingsPanel.tsx` | «بیشتر», with who makes the app under «درباره». Its text is `aboutMe` and the two after it in `src/lib/texts.ts` |
 | `src/data/words.json` | Every word, phrase, position and verb form |
 | `src/data/categories.ts` | The steps, the categories and their colors, and what each one shows |
 | `src/data/pictures.json` | Which picture goes with which word |
