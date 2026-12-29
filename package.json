@@ -1,14 +1,15 @@
 {
   "name": "farsi-aac",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.10.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "voice": "node voice/cli.ts"
+    "voice": "node voice/cli.ts",
+    "release": "node scripts/release.ts"
   },
   "dependencies": {
     "@fontsource-variable/vazirmatn": "^6.0.0",

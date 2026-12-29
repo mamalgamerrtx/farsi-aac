@@ -1,0 +1,135 @@
+# What's new
+
+Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
+
+## 0.10.0: A guide for new people
+
+A first page welcomes new people, and a short guide shows them how the board works.
+
+**What's new**
+- The first visit asks one thing: «من تازه‌واردم» or «قبلاً اینجا بودم». The menu language, Farsi or English, can be chosen there too.
+- «من تازه‌واردم» starts a guide on the real board, one short sentence at a time, with a ring around the button to press.
+- Phones and tablets get 11 steps. Computers get 13, which include the keys.
+- The guide moves on when a step is done. «قبلی» goes back, «بعدی» goes on and «رد کن» leaves at any time.
+- It is only practice. Nothing goes into the history, and the message from before comes back afterwards.
+- The last page has a button to the YouTube channel دنیای اوتیسم.
+- 1,180 more voice clips, 2,024 of 2,705 in total.
+
+**Good to know**
+- People who already use the board see the first page once too. «قبلاً اینجا بودم» goes straight to the board, and nothing of theirs changes.
+- To see the guide again: «تنظیمات» › «بیشتر» › «درباره».
+- Not tested in Safari or on a real phone yet.
+
+Went live on December 29, 2026.
+
+## 0.9.0: English menus and a text box
+
+English menus, a real text box and keys for laptops.
+
+**What's new**
+- The first row of «تنظیمات» switches the menus between Farsi and English. The word cards and the voice stay in Farsi.
+- The message is a text box. Press it to type with the device's own keyboard, and press anywhere else to close it.
+- On a computer, Backspace or Delete takes away the last word, and Escape clears the message. «برگردوندن پیام» brings it back.
+- Hold Space to open a wheel with the other forms of the verb. «شکل‌های دیگه» does the same without holding a key.
+- Every row in the settings has an icon, and the way back is a clear last row.
+- «فوری» is now red, like «نه».
+
+**Fixed**
+- The arrow keys no longer pick at random between two buttons that are equally near.
+
+**Good to know**
+- Tested in Chrome's engine on a computer. Safari and a phone's real keyboard haven't been tested yet.
+
+Went live on December 28, 2026 (commit a2ff94d).
+
+## 0.8.0: Message history
+
+The app now remembers what was said and written.
+
+**What's new**
+- «تاریخچه» lists earlier messages by day, with the time and whether each one was said or only written.
+- Any message can be said again, or put back in the message box and changed.
+- Delete one message or all of them, or turn the history off under «تنظیمات» › «بیشتر».
+
+**Good to know**
+- The history is saved in that browser only and has no password, so anyone who opens the board on the same device can read it.
+- It keeps the newest 2,000 messages.
+
+Went live on December 28, 2026 (commit ee6fdd1).
+
+## 0.7.0: Stop and help in one press
+
+Stop and help are now one press away.
+
+**What's new**
+- «بسه» and «کمک» are in the bottom row, beside «نه» and «آره». All four speak at once, from every step.
+- They have their own colors: «نه» is red, «آره» is green, «بسه» and «کمک» are yellow. Dark mode has the same colors.
+
+Went live on December 28, 2026 (commit 21cf8df).
+
+## 0.6.0: Dark mode and scrolling
+
+Easier to read, easier on the eyes and easier to use on a computer.
+
+**What's new**
+- Each word of the message has its own box.
+- Dark mode: press the moon beside «بگو».
+- Categories scroll one whole page at a time. The page numbers still work too.
+- The arrow keys move between the buttons, and Enter presses one.
+- Clearer names: «همه رو پاک کن», «یکی یکی پاک کن» and «چی؟ / کجا؟».
+- «تنظیمات» and «بیشتر» traded places.
+- 500 more voice clips, 844 in total.
+
+**Fixed**
+- The voice maker no longer refuses good recordings because of tiny clicks in the silence. This is for making clips and changes nothing on the board.
+
+Went live on December 27, 2026 (commit 0caf2a8).
+
+## 0.5.0: One step at a time
+
+A much calmer board that asks one question at a time.
+
+**What's new**
+- The board goes step by step: «کی؟», «چی؟», «چیکار؟». Before, 55 buttons were on the screen at once.
+- The verb comes last, as it usually does in Farsi: «من آب می‌خوام».
+- White buttons speak. Colored buttons open something, and each category has its own soft color.
+- Buttons that can't be used right now are hidden, and the others stay in their places.
+- Buttons, names and recordings made in the earlier version still work.
+
+Went live on December 27, 2026 (commit 0e4ea32).
+
+## 0.4.0: Make it your own
+
+People can now make the board their own.
+
+**What's new**
+- Make your own buttons, with a photo or a drawing and a recorded voice.
+- A Farsi keyboard that suggests words while you type.
+- A page for favorites and an empty folder for the things a person loves.
+- Add a name, and «من … هستم» says it.
+- Three button sizes.
+
+**Fixed**
+- The question mark of a ready-made phrase stays in its place.
+
+**Good to know**
+- Everything a person makes is saved in that browser only. There is no backup yet.
+
+Went live on December 27, 2026 (commit fc39346).
+
+## 0.3.0: First version online
+
+The first version online: a Farsi communication board that speaks.
+
+**What's new**
+- 376 words and 60 ready-made phrases in everyday Farsi, laid out right to left, with pictures.
+- Pressing words builds a message, and «بگو» says it.
+- Verbs change to fit the person: «من» gives «می‌خوام» and «تو» gives «می‌خوای».
+- A recorded Farsi voice. The first 344 clips are in. When a clip is missing, the device's own Farsi voice reads the message, if it has one.
+- Messages and settings stay on the person's own device.
+
+**Good to know**
+- The version starts at 0.3.0 because the word list and the board were the first two stages, before the code was on GitHub.
+- No speech therapist has reviewed the board yet.
+
+Went live on December 27, 2026 (commit 89b0d35).

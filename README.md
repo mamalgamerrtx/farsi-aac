@@ -176,6 +176,10 @@ Typed text and own buttons work the same way. A recording comes first. Without o
 - The keyboard adds and deletes at the end of the text only.
 - Typing a pronoun doesn't change the next verb button. Pressing its button does.
 
+## Versions
+
+[CHANGELOG.md](CHANGELOG.md) says what's new in each version. [RELEASING.md](RELEASING.md) has the steps for the next one.
+
 ## Next phases
 
 - **5, backup:** everything a person made is one localStorage entry (`farsi-aac:personal`) and the `media` store in IndexedDB. A backup file needs both. The history is a third place, `farsi-aac:history`. It is private, so ask before putting it in a backup. The entry names photos and recordings by their key.
