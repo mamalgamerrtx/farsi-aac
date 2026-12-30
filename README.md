@@ -72,7 +72,7 @@ The two buttons beside the title of «تنظیمات» change the language of ev
 - **What goes in:** a message goes in when «بگو» says it, and when it leaves the screen, by «همه رو پاک کن» or word by word. «نه», «آره», «بسه», «کمک» and the urgent words go in as they are pressed. Words said one by one are kept as the message they made. The words of a mistake that was corrected on the way are not kept.
 - **What it shows:** the newest first, by day, with the time and whether the message was said as a whole («گفته شد») or only written («نوشته شد»). The white button says it again. «بذار توی پیام» puts it in the message, where it can be changed.
 - **Private speech:** it is saved in this browser only, with no password, so anyone who opens the board on this device can read it. «پاک کردن» deletes one message or all of them, and «برگردوندن پیام» forgets them too. «بیشتر» › «حرف زدن» has a switch that stops it from keeping new ones.
-- **Limits:** the newest 2,000 messages. That is a number in `src/lib/history.ts`, chosen so that the person's own buttons, which share the same 5 MB, always have room. There is no backup and no sync between devices yet.
+- **Limits:** the newest 2,000 messages. That is a number in `src/lib/history.ts`, chosen so that the person's own buttons, which share the same 5 MB, always have room. A backup has the history only when the person asks for it. There is no sync between devices.
 
 ## Without internet
 
@@ -87,6 +87,20 @@ The two buttons beside the title of «تنظیمات» change the language of ev
 How it works: `src/sw.ts` is the service worker, which saves the app's files. `vite-plugin-pwa` gives it the list of files at build time. The voices are not in that list. `src/lib/voices.ts` saves them in a database of their own, `farsi-aac-voice`, so nothing done to them can touch a person's cards and recordings. A build also puts the clips in packs of 50 (`scripts/voice-packs.ts`), so a full download is 55 requests and not 2,705. The free Vercel plan counts requests.
 
 To try it, run `npm run build` and `npm run preview`, open the page, and stop the preview. `npm run dev` has no service worker, so that changes show right away. If a preview keeps showing an old version, reload once more.
+
+## Backup
+
+«تنظیمات» › «پشتیبان» puts everything a person made in one file, and brings it back on the same device or another one. Nothing is sent anywhere.
+
+- **What goes in:** cards, photos, recordings, the name and the settings. The history goes in only when its switch is on, because it is private speech. The message on the screen and the downloaded voices stay out.
+- **The file has no password.** Anyone who has it can see the photos and hear the recordings, and the app says so.
+- **Saving it takes two presses:** one makes the file, one saves it. A phone opens its share sheet only right after a tap. On an iPhone that sheet has "Save to Files". Other devices download the file.
+- **Bringing it back only adds.** First the app says what will happen. What is on the device stays: a card that is different in the file comes as a second card, another name stays, and the settings change only if the switch for them is on. The same file twice adds nothing the second time.
+- **All or nothing:** the whole file is checked first. If the device is full halfway, or the app is closed, no card has changed.
+- **Not trusted:** a file can come from anyone. `src/lib/backup.ts` takes over only fields that it knows, and only the kinds of pictures and sounds that the app itself saves. If the app ever saves another kind, add it to `kinds` there, or it won't get into a backup. The same goes for new fields of a card.
+- **The format:** the word `gooya-backup`, the length and SHA-256 of a list in JSON, the list, then the photos and recordings one after the other. If an older app could no longer read a new file rightly, raise `format`. The app then asks people to update.
+
+`src/lib/bringBack.ts` puts everything back, and `src/lib/saveFile.ts` hands the file over.
 
 ## Make it personal
 
@@ -222,7 +236,7 @@ Typed text and own buttons work the same way. A recording comes first. Without o
 - Clips joined into a sentence sound less smooth than a ready-made phrase.
 - A noun doesn't change the verb: «مامان» then «میاد» needs «شکل‌های دیگه». «مامان می‌خوام» can mean "I want Mom", so the app doesn't guess.
 - «من و تو» doesn't become "we" by itself.
-- There is no backup yet. If the browser's data is cleared, the person's own buttons, photos, recordings and history are gone. Browsers can also clear the data of a page that isn't used for a while. An app on the Home Screen is safer.
+- The app never makes a backup by itself. If the browser's data is cleared, or the app is removed from an iPhone's Home Screen, everything since the last backup file is gone. Browsers can also clear the data of a page that isn't used for a while. An app on the Home Screen is safer.
 - The keyboard adds and deletes at the end of the text only.
 - Typing a pronoun doesn't change the next verb button. Pressing its button does.
 
@@ -232,6 +246,6 @@ Typed text and own buttons work the same way. A recording comes first. Without o
 
 ## Next phases
 
-- **5, backup:** everything a person made is one localStorage entry (`farsi-aac:personal`) and the `media` store in IndexedDB. A backup file needs both. The history is a third place, `farsi-aac:history`. It is private, so ask before putting it in a backup. The entry names photos and recordings by their key.
+- **6, test and launch:** try everything on real phones, above all in Safari and from the Home Screen, and have a speech therapist look at the board.
 
 Never put a Gemini key in this app. Anything in a web page can be read by everyone who opens it.

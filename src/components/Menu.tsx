@@ -2,7 +2,7 @@ import { usePersonal } from '../lib/personal'
 import { useTexts } from '../lib/texts'
 import { Icon, type IconName } from './Icon'
 
-export type MenuChoice = 'keyboard' | 'history' | 'cards' | 'name' | 'offline' | 'guide' | 'settings'
+export type MenuChoice = 'keyboard' | 'history' | 'cards' | 'name' | 'offline' | 'backup' | 'guide' | 'settings'
 
 /** What «تنظیمات» opens. The way back is «خونه», in the bottom row. */
 export function Menu({ onChoose }: { onChoose: (choice: MenuChoice) => void }) {
@@ -14,6 +14,7 @@ export function Menu({ onChoose }: { onChoose: (choice: MenuChoice) => void }) {
     ['cards', 'cards', t.myCards],
     ['name', 'name', name ? t.myName(name.text) : t.writeName],
     ['offline', 'download', t.offline],
+    ['backup', 'backup', t.backup],
     ['guide', 'question', t.seeGuide],
     ['settings', 'settings', t.more],
   ]

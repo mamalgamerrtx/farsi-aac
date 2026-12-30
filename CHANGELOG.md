@@ -2,6 +2,26 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.20.0: A backup in one file
+
+Cards, photos and recordings can be saved in a file, and brought back on the same phone or a new one.
+
+**What's new**
+- «تنظیمات» › «پشتیبان» makes one file with your cards, photos, recordings, name and settings.
+- The history stays out, unless you turn on «تاریخچه هم توش باشه».
+- «برگردوندن» first says what is in a file. It only adds: nothing on the device is deleted, and the same file twice adds nothing the second time.
+- If a card is different in the file, both versions stay.
+- A file that is cut off, changed or something else gets a plain message, and nothing changes. The same goes for a device that is full.
+- The steps for an iPhone's Home Screen now say to make a backup first, because the app starts empty there.
+
+**Good to know**
+- The file has no password, so anyone who has it can see the photos and hear the recordings. The app sends it nowhere.
+- The app doesn't make backups by itself.
+- The downloaded voices aren't in it. They can be downloaded again.
+- Not tested in Safari or on a real phone yet.
+
+Went live on December 29, 2026.
+
 ## 0.19.0: Hold a word for its other forms
 
 On a phone or a tablet, a finger that rests on a word opens its other forms right there.

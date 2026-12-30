@@ -74,6 +74,23 @@ function change(edit: (history: Said[]) => Said[]): boolean {
   return true
 }
 
+/** Those of the messages that aren't here yet, as many as there is room for. Nothing that is here has to go. */
+export function newToHistory(own: Said[], more: Said[]): Said[] {
+  const known = new Set(own.map(({ id }) => id))
+  const added = more.filter(({ id }) => !known.has(id) && known.add(id))
+  return added.toSorted((a, b) => b.at - a.at).slice(0, Math.max(0, mostToKeep - own.length))
+}
+
+/** Adds messages from a backup. All of them, or false and none. */
+export function addToHistory(more: Said[]): boolean {
+  const own = load()
+  const next = [...own, ...newToHistory(own, more)].toSorted((a, b) => b.at - a.at)
+  if (!write(key, next)) return false
+  current = next
+  for (const listener of listeners) listener()
+  return true
+}
+
 export const saidText = (tokens: Token[]) => messageText(tokens, tokenLabel)
 
 /** Keeps a message, and returns its id. */

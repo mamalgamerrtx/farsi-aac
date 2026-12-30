@@ -604,7 +604,7 @@ it('switches between the settings and home with one button, and keeps the histor
   expect(header.queryByRole('button', { name: 'تاریخچه' })).toBeNull()
   expect(header.queryByRole('button', { name: 'برگردوندن پیام' })).toBeNull()
   const rows = board().getAllByRole('button')
-  expect(rows.map((row) => row.textContent)).toEqual(['کیبورد', 'تاریخچه', 'کارت‌های من', 'اسم من رو بنویس', 'دانلود برای آفلاین', 'راهنما رو دوباره ببین', 'بیشتر'])
+  expect(rows.map((row) => row.textContent)).toEqual(['کیبورد', 'تاریخچه', 'کارت‌های من', 'اسم من رو بنویس', 'دانلود برای آفلاین', 'پشتیبان', 'راهنما رو دوباره ببین', 'بیشتر'])
   expect(rows.every((row) => row.querySelector('svg'))).toBe(true)
   // The two languages are beside the title.
   expect(screen.getByRole('heading', { name: 'تنظیمات' }).parentElement!.contains(screen.getByRole('radio', { name: 'English' }))).toBe(true)

@@ -97,7 +97,7 @@ function subscribe(listener: () => void) {
 export const usePersonal = () => useSyncExternalStore(subscribe, getPersonal)
 
 /** Always starts from what is saved, so two open tabs can't undo each other. False if it can't be saved. */
-function change(edit: (personal: Personal) => Personal): boolean {
+export function changePersonal(edit: (personal: Personal) => Personal): boolean {
   const next = edit(load())
   if (!write(key, next)) return false
   current = next
@@ -105,13 +105,14 @@ function change(edit: (personal: Personal) => Personal): boolean {
   return true
 }
 
-const mediaOf = (button: PersonalButton | undefined) =>
+/** The keys of a button's photo and recording. */
+export const mediaOf = (button: PersonalButton | undefined) =>
   button?.kind === 'own' ? [button.sound, button.picture && 'photo' in button.picture ? button.picture.photo : undefined] : []
 
 /** Adds a button, or replaces the one with the same id. */
 export function saveButton(button: PersonalButton): boolean {
   const old = getPersonal().buttons.find(({ id }) => id === button.id)
-  const saved = change((personal) => {
+  const saved = changePersonal((personal) => {
     const exists = personal.buttons.some(({ id }) => id === button.id)
     return {
       ...personal,
@@ -128,7 +129,7 @@ export function saveButton(button: PersonalButton): boolean {
 }
 
 export function deleteButton(button: PersonalButton): boolean {
-  const saved = change((personal) => ({
+  const saved = changePersonal((personal) => ({
     ...personal,
     buttons: personal.buttons.filter(({ id }) => id !== button.id),
   }))
@@ -138,7 +139,7 @@ export function deleteButton(button: PersonalButton): boolean {
 
 export function saveName(name: Name | undefined): boolean {
   const old = getPersonal().name
-  const saved = change((personal) => ({ ...personal, name }))
+  const saved = changePersonal((personal) => ({ ...personal, name }))
   if (saved && old?.sound !== name?.sound) void deleteMedia(old?.sound)
   return saved
 }

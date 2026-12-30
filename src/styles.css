@@ -1687,6 +1687,58 @@ a.channel {
   padding: 3px 0;
 }
 
+/* The backup */
+
+.backup .get {
+  background: var(--cat);
+}
+
+.backup :is(.opens, .choice) {
+  cursor: pointer;
+}
+
+.backup .opens b {
+  font-weight: 600;
+}
+
+.backup .get .icon {
+  margin-inline-end: 8px;
+  vertical-align: -6px;
+}
+
+.backup ul {
+  margin: 0;
+  padding: 0 6px;
+  padding-inline-start: 26px;
+}
+
+.backup li {
+  padding: 3px 0;
+}
+
+.backup h4 {
+  margin: 0;
+  padding: 0 6px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.backup h4:focus {
+  outline: none;
+}
+
+.backup .choices {
+  margin-top: 4px;
+}
+
+.backup .choice.yes {
+  background: var(--cat);
+}
+
+.backup .loading p {
+  padding: 0;
+}
+
 .credits {
   font-size: 13px;
   line-height: 1.5;

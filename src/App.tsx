@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react'
 import { AddDialog, blankButton } from './components/AddDialog'
+import { BackupPanel } from './components/BackupPanel'
 import { ButtonDialog } from './components/ButtonDialog'
 import { GuideBar } from './components/GuideBar'
 import { GuideEnd } from './components/GuideEnd'
@@ -47,7 +48,7 @@ function noticeFor(problem: Problem, t: Texts): string {
 }
 
 /** What takes the place of the steps for a moment. */
-type OpenPanel = 'history' | 'forms' | 'menu' | 'keyboard' | 'cards' | 'offline' | 'settings'
+type OpenPanel = 'history' | 'forms' | 'menu' | 'keyboard' | 'cards' | 'offline' | 'backup' | 'settings'
 /** The window that is open over everything. */
 type OpenWindow = { window: 'name' } | { window: 'add' } | { window: 'button'; button: PersonalButton; isNew: boolean }
 
@@ -552,6 +553,11 @@ export function App() {
         {panel === 'offline' && (
           <Panel title={t.offline} onBack={openMenu}>
             <OfflinePanel />
+          </Panel>
+        )}
+        {panel === 'backup' && (
+          <Panel title={t.backup} onBack={openMenu}>
+            <BackupPanel onSettings={(saved) => setSettings((now) => ({ ...now, ...saved }))} />
           </Panel>
         )}
         {panel === 'settings' && (

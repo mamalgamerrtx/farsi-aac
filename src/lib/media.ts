@@ -12,17 +12,30 @@ const use = database('farsi-aac', 'media')
 /** Saves a photo or a recording and returns its key. A changed one always gets a new key. */
 export async function saveMedia(blob: Blob): Promise<string> {
   const key = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`
-  const media: Media = { type: blob.type, data: await blob.arrayBuffer() }
-  await use('readwrite', (store) => store.put(media, key))
-  // Asks the browser not to delete it when space runs low. It may say no.
-  void navigator.storage?.persist?.().catch(() => undefined)
+  await putMedia(key, blob.type, await blob.arrayBuffer())
+  askToKeep()
   return key
 }
 
-export async function readMedia(key: string): Promise<Blob> {
+/** Asks the browser not to delete anything when space runs low. It may say no. */
+export const askToKeep = () => void navigator.storage?.persist?.().catch(() => undefined)
+
+/** Undefined when it is gone. Throws when the browser can't say. */
+export async function findMedia(key: string): Promise<Blob | undefined> {
   const media = await use<Media | undefined>('readonly', (store) => store.get(key))
+  return media && new Blob([media.data], { type: media.type })
+}
+
+export async function readMedia(key: string): Promise<Blob> {
+  const media = await findMedia(key)
   if (!media) throw new Error('This photo or recording is gone.')
-  return new Blob([media.data], { type: media.type })
+  return media
+}
+
+/** Saves a photo or a recording under a key of its own. */
+export async function putMedia(key: string, type: string, data: ArrayBuffer) {
+  const media: Media = { type, data }
+  await use('readwrite', (store) => store.put(media, key))
 }
 
 export async function deleteMedia(key: string | undefined) {
