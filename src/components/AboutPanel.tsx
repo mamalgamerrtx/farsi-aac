@@ -30,6 +30,9 @@ export function AboutPanel({ voiceName }: { voiceName: string | undefined }) {
         {last === '.' ? last : ` ${last}`}
       </p>
       <h3>{t.aboutApp}</h3>
+      {/* It opens here and not in a new window, which an iPhone may show without a way back. The page
+          leads back to the board, and the message is still there. */}
+      <p><a className="what-it-is" href={t.dir === 'rtl' ? './about.html' : './about.html#english'}>{t.whatItIs}</a></p>
       <p>{voiceProgress}</p>
       <p>{voiceName ? <>{t.deviceVoice} <bdi>{voiceName}</bdi></> : t.noDeviceVoice}</p>
       <p>{t.onlyHere}</p>

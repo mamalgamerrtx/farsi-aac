@@ -1876,6 +1876,14 @@ a.channel {
   vertical-align: -7px;
 }
 
+/* As easy to press as a button. */
+.what-it-is {
+  display: inline-block;
+  padding: 10px 0;
+  font-weight: 500;
+  color: var(--link);
+}
+
 /* Each address stays whole, reads from left to right, and can be selected to copy it. */
 .contact {
   line-height: 2;

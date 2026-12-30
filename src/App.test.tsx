@@ -726,6 +726,8 @@ it('says who makes the app, with the channel, above everything else in «درب�
   expect(mail!.getAttribute('href')).toBe(`mailto:${contact.email}`)
   expect(telegram!.getAttribute('href')).toBe(`https://t.me/${contact.telegram.replace('@', '')}`)
   expect(mail!.parentElement!.textContent).toBe(`برای ارتباط با ادمین به ایمیل ${contact.email} ایمیل بزنید یا به تلگرام ${contact.telegram} پیام بدهید.`)
+  const page = board().getByRole('link', { name: /چیه و چطور کار می‌کنه/ })
+  expect([page.getAttribute('href'), page.getAttribute('target')]).toEqual(['./about.html', null])
   // The licenses ask for these.
   for (const name of ['Mulberry Symbols', 'OpenMoji', 'CC BY-SA 4.0', /tiny-ava/, 'CC BY 4.0', 'Mana-TTS']) expect(board().getByRole('link', { name })).toBeDefined()
 })

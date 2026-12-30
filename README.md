@@ -95,7 +95,7 @@ To try it, run `npm run build` and `npm run preview`, open the page, and stop th
 ## Being found and shared
 
 - **`index.html`** has the title and description for search engines, and what Telegram, WhatsApp and others show under a shared link. `public/preview.png` is the picture there, 1200 by 630.
-- **`about.html`** is a page of its own that says what «گویا» is. The board has too little text for a search engine. It has no script but the one for the dark mode.
+- **`about.html`** is a page of its own that says what «گویا» is. The board has too little text for a search engine. It has no script but the one for the dark mode. «درباره» links to it, in the same window, so its button is the way back to the board.
 - **`public/sitemap.xml`** and **`public/robots.txt`** lead search engines to both pages.
 
 All of them have the whole address of the site in them, because chat apps and search engines need it. If the site moves, change it in `index.html`, `about.html`, those two files and `scripts/site.test.ts`. If the board can do something new, or a speech therapist has reviewed it, say so in `about.html` too.

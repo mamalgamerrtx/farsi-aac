@@ -139,6 +139,7 @@ const fa = {
   /** Around the email address and the Telegram name. */
   contact: ['برای ارتباط با ادمین به ایمیل', 'ایمیل بزنید یا به تلگرام', 'پیام بدهید.'],
   aboutApp: 'درباره‌ی «گویا»',
+  whatItIs: '«گویا» چیه و چطور کار می‌کنه؟',
   voiceDone: 'صدای برنامه کامله.',
   voiceNone: 'صدای خود برنامه هنوز ساخته نشده.',
   voicePart: (ready: string, all: string) => `${ready} از ${all} صدای برنامه آماده‌ست.`,
@@ -489,6 +490,7 @@ const en: Texts = {
   myChannel: 'I also have a YouTube channel called World of Autism. With simple animations, in Farsi, I talk about autism and ADHD in adults and about late diagnosis.',
   contact: ['To contact the admin, send an email to', 'or a message on Telegram to', '.'],
   aboutApp: 'About Gooya',
+  whatItIs: 'What is Gooya, and how does it work?',
   voiceDone: 'The app’s voice is complete.',
   voiceNone: 'The app’s own voice isn’t made yet.',
   voicePart: (ready, all) => `${ready} of ${all} sounds of the app’s voice are ready.`,
