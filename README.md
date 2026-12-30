@@ -1,4 +1,4 @@
-# Farsi AAC board
+# گویا (Gooya), a Farsi AAC board
 
 A right-to-left communication board for Farsi speakers who are non-speaking or minimally speaking. React, Vite and TypeScript, with no server and no online database: messages and settings stay on the person's device. After the first visit it opens without internet.
 
@@ -153,7 +153,7 @@ Read on December 27, 2026, in the version dated April 28, 2026. This isn't legal
 | `src/lib/voices.ts` | Which voices are saved on the device, and the download |
 | `src/lib/voiceStore.ts` | The saved voices themselves |
 | `src/lib/packs.ts`, `scripts/voice-packs.ts` | The packs that make the download quick |
-| `public/icons/` | The app's icon. The PNG files are made from `icon.svg` |
+| `public/icons/` | The app's icon, with «گویا» drawn as shapes, so it needs no font. The PNG files are made from `icon.svg`, and `icon-tab.svg` is for browser tabs, where the whole word is too small to read |
 | `src/lib/storage.ts` | Saves the message and settings on the device |
 | `src/lib/personal.ts` | Own buttons and the name, and which places are free |
 | `src/lib/media.ts` | Saves photos and recordings in the browser's database (IndexedDB, opened by `database.ts`) |

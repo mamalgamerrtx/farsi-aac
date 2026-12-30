@@ -22,8 +22,8 @@ export default defineConfig({
       injectManifest: { globPatterns: ['**/*.{html,js,css,svg,png,woff2,webmanifest}'] },
       manifest: {
         id: './',
-        name: 'Farsi AAC board',
-        short_name: 'Farsi AAC',
+        name: 'Gooya',
+        short_name: 'Gooya',
         description: 'A calm right-to-left Farsi communication board.',
         lang: 'fa',
         dir: 'rtl',

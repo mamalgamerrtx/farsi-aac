@@ -571,7 +571,7 @@ it('says who makes the app, with the channel, above everything else in «درب�
   render(<App />)
   await openSettings()
   await click('درباره')
-  expect(board().getAllByRole('heading').map((each) => each.textContent)).toEqual(['بیشتر', 'سلام، من مهیارم.', 'درباره‌ی برنامه'])
+  expect(board().getAllByRole('heading').map((each) => each.textContent)).toEqual(['بیشتر', 'سلام، من مهیارم.', 'درباره‌ی «گویا»'])
   expect(board().getByRole('link', { name: /دنیای اوتیسم/ }).getAttribute('href')).toBe('https://www.youtube.com/@donyayeotism')
 })
 

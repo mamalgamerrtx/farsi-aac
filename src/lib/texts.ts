@@ -14,7 +14,7 @@ const fa = {
 
   // The first visit
   hello: 'سلام!',
-  whatItDoes: 'با این برنامه می‌تونی حرفت رو بزنی.',
+  whatItDoes: 'با «گویا» می‌تونی حرفت رو بزنی.',
   newHere: 'من تازه‌واردم',
   newHereDetail: 'یه راهنمای کوتاه ببین',
   beenHere: 'قبلاً اینجا بودم',
@@ -125,7 +125,7 @@ const fa = {
   aboutMe: 'سلام، من مهیارم.',
   whatIMake: 'این برنامه رو برای فارسی‌زبان‌هایی می‌سازم که حرف نمی‌زنن یا حرف زدن براشون سخته، تا راحت‌تر بتونن حرفشون رو برسونن.',
   myChannel: 'یه کانال یوتیوب هم دارم به اسم «دنیای اوتیسم». اونجا با انیمیشن‌های ساده و به فارسی درباره‌ی اوتیسم و ADHD توی بزرگسالی و تشخیص دیرهنگام حرف می‌زنم.',
-  aboutApp: 'درباره‌ی برنامه',
+  aboutApp: 'درباره‌ی «گویا»',
   voiceDone: 'صدای برنامه کامله.',
   voiceNone: 'صدای خود برنامه هنوز ساخته نشده.',
   voicePart: (ready: string, all: string) => `${ready} از ${all} صدای برنامه آماده‌ست.`,
@@ -269,7 +269,7 @@ const en: Texts = {
   number: (value) => value.toLocaleString('en'),
 
   hello: 'Hello!',
-  whatItDoes: 'This app helps you say what you want in Farsi.',
+  whatItDoes: 'Gooya helps you say what you want in Farsi.',
   newHere: 'I’m new here',
   newHereDetail: 'See a short tutorial',
   beenHere: 'I’ve been here before',
@@ -373,7 +373,7 @@ const en: Texts = {
   aboutMe: 'Hi, I’m Max.',
   whatIMake: 'I’m making this app for Farsi speakers who don’t speak, or find speaking hard, so they can say what they want more easily.',
   myChannel: 'I also have a YouTube channel called World of Autism. With simple animations, in Farsi, I talk about autism and ADHD in adults and about late diagnosis.',
-  aboutApp: 'About the app',
+  aboutApp: 'About Gooya',
   voiceDone: 'The app’s voice is complete.',
   voiceNone: 'The app’s own voice isn’t made yet.',
   voicePart: (ready, all) => `${ready} of ${all} sounds of the app’s voice are ready.`,

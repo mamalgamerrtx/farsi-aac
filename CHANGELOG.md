@@ -2,6 +2,20 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.15.0: The app is called «گویا»
+
+The app has a name, and its icon says it.
+
+**What's new**
+- The app is called «گویا», on the first page and in «درباره». In the English menus and under the icon on a Home Screen it is Gooya.
+- The speech bubble of the icon has the word «گویا» in it. In a browser's tab, where that is too small to read, it has the letter «گ».
+
+**Good to know**
+- An app that is already on a Home Screen keeps its old icon and name until it is removed and added again. On an iPhone, removing it can also delete the cards and voices in it.
+- Nothing that people have saved changes.
+
+Went live on December 29, 2026.
+
 ## 0.14.0: A picture on every line of «فوری»
 
 Every line of «فوری» has a picture now, so the right one is quicker to find.
