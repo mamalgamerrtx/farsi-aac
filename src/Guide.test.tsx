@@ -246,3 +246,26 @@ it('teaches the keys on a computer, and each key works only in its own step', as
   await userEvent.keyboard('{Enter}')
   expect(instruction()).toBe(says.always)
 })
+
+it('lets a finger rest on the verb in the step that is about changing it', async () => {
+  await start()
+  const hold = async (element: Element) => {
+    fireEvent.pointerDown(element, { isPrimary: true, pointerType: 'touch' })
+    await act(() => new Promise((done) => setTimeout(done, 800)))
+    fireEvent.pointerUp(element)
+    await act(() => new Promise((done) => setTimeout(done, 450)))
+  }
+  const verb = () => [...document.querySelectorAll('.message .box')].at(-1)!
+  await next(5)
+  expect(instruction()).toBe(says.speak)
+  await hold(verb())
+  expect(screen.queryByRole('dialog')).toBeNull()
+  await next(1)
+  expect(instruction()).toBe(says.change)
+  await hold(screen.getByRole('main').querySelector('.word')!)
+  expect(screen.queryByRole('dialog')).toBeNull()
+  await hold(verb())
+  await click('گذشته: می‌خواستم')
+  expect(instruction()).toBe(says.delete)
+  expect(boxes()).toEqual(['من', 'آب', 'می‌خواستم'])
+}, 15_000)

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { boardClips, findItem } from '../data/board'
+import { boardClips, findItem, type Item } from '../data/board'
 import { channel } from '../lib/guide'
 import { shapeOf } from '../lib/pages'
 import { hasClip } from '../lib/player'
@@ -15,6 +15,8 @@ interface Props {
   isPhone: boolean
   voiceName: string | undefined
   onChange: (settings: Settings) => void
+  /** The card to try the speed of holding with was pressed. */
+  onTry: (item: Item) => void
 }
 
 type SwitchKey = { [Key in keyof Settings]: Settings[Key] extends boolean ? Key : never }[keyof Settings]
@@ -34,10 +36,15 @@ const sizes: ButtonSize[] = ['normal', 'large', 'largest']
 const layouts: Letters[] = ['standard', 'alphabet']
 /** For the sample of a size. As many are shown as there are in a row of the board. */
 const samples = ['home-i', 'food-water', 'home-verb-want', 'home-verb-go', 'home-you-informal'].map((id) => findItem(id)!)
+const holds: Settings['hold'][] = ['off', 'fast', 'normal', 'slow', 'slowest']
+/** A card to try the speed of holding with. */
+const toTry = findItem('home-verb-go')!
+/** With only a mouse there is nothing to hold with. */
+const hasTouch = () => window.matchMedia?.('(any-pointer: coarse)').matches ?? true
 const parts = ['look', 'speech', 'about'] as const
 
 /** Three short pages instead of one long one. */
-export function SettingsPanel({ settings, isPhone, voiceName, onChange }: Props) {
+export function SettingsPanel({ settings, isPhone, voiceName, onChange, onTry }: Props) {
   const t = useTexts()
   const [part, setPart] = useState<(typeof parts)[number]>('look')
   const { columns, rows } = shapeOf(settings.size, isPhone)
@@ -69,7 +76,23 @@ export function SettingsPanel({ settings, isPhone, voiceName, onChange }: Props)
             <Sample of={settings.letters}><Keys letters={settings.letters} onKey={() => {}} onErase={() => {}} /></Sample>
           </>
         )}
-        {part === 'speech' && switches(speech)}
+        {part === 'speech' && (
+          <>
+            {switches(speech)}
+            {hasTouch() && (
+              <>
+                <Choice title={t.holdWord} options={holds.map((hold) => [hold, t.holds[hold]])} value={settings.hold} onChange={(hold) => onChange({ ...settings, hold })} />
+                <p className="detail">{t.holdWordDetail}</p>
+                {settings.hold !== 'off' && (
+                  <div className="try">
+                    <Word item={toTry} settings={settings} onPress={() => onTry(toTry)} />
+                    <p>{t.tryHold}</p>
+                  </div>
+                )}
+              </>
+            )}
+          </>
+        )}
         {part === 'about' && <About voiceName={voiceName} />}
       </div>
     </div>

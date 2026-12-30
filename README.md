@@ -44,6 +44,17 @@ The first page asks one thing, in Farsi: «من تازه‌واردم» or «ق�
 
 The page shows once in each browser, until someone chooses «قبلاً اینجا بودم» or finishes or skips the guide. The steps are in `src/lib/guide.ts` and their sentences under `guideSteps` in `src/lib/texts.ts`. To see the first page again, run `localStorage.removeItem('farsi-aac:welcomed')` in the browser's console and reload.
 
+## On a phone or tablet: hold a word
+
+A finger that rests on a word for 0.4 seconds opens a small menu beside it, with the word's other forms.
+
+- **On a card:** the menu starts with the word as a normal press adds it, for someone who was only slow to let go. A form that is pressed goes into the message.
+- **In the message:** the form takes the place of the one that was held. Any verb can be changed, not only the last one.
+- **What has other forms:** every verb, and every word or sentence with a version for «شما». They come from `words.json`, so each has a clip. Other words do nothing special when held.
+- **How long:** «بیشتر» › «حرف زدن» has five choices: off, 0.25, 0.4 (the normal one), 0.8 and 1.5 seconds, with a card to try each. A shorter touch is a normal press.
+- **For shaking or slow hands:** a finger may move 16 pixels, and a swipe still turns the page. Letting go chooses nothing, and for 0.4 seconds after it no press counts. All these numbers are in `src/lib/useHold.ts`.
+- **Without holding:** «شکل‌های دیگه» has the same forms for the last verb. A mouse doesn't open the menu. A computer has Space for that.
+
 ## On a computer
 
 - **Backspace or Delete** takes away the last word, or one letter while you type. Held down, it stops at the end of the typed letters.
@@ -157,6 +168,8 @@ All three say that their numbers are from Iran's civil registry. The registry's 
 | `src/lib/guide.ts` | The steps of the guide, and when the first page shows |
 | `src/lib/arrows.ts` | Moves between buttons with the arrow keys |
 | `src/lib/useWheelPages.ts` | Makes one turn of a wheel one page |
+| `src/lib/useHold.ts` | Tells a finger that rests from a press and a swipe |
+| `src/lib/otherForms.ts` | Which words have something to show when they are held |
 | `src/lib/theme.ts` | Turns the dark mode on and off |
 | `src/lib/speech.ts` | Decides what speaks: the clips, the device's voice, or neither |
 | `src/lib/player.ts` | Loads and plays the clips |
@@ -190,7 +203,7 @@ A verb button shows the "I" form. When it is pressed, the app picks a form:
 
 1. **Person:** the last pronoun since the last verb. A pronoun after a preposition («با تو») or before «رو» isn't doing the action, so it is skipped. With no pronoun, it's "I".
 2. **After «می‌خوام» and similar words:** the next verb takes the form that follows them, and keeps the same person: «تو می‌خوای بری». The list is `layout.verb_rules.that_form_after` in `words.json`. «چون» and «ولی» end this.
-3. **By hand:** the first button under the message turns the last verb into its opposite, and «شکل‌های دیگه» has the past, after "want", telling someone, and other people.
+3. **By hand:** hold a verb on a phone. Or use the two buttons under the message: the first turns the last verb into its opposite, and «شکل‌های دیگه» has the past, after "want", telling someone, and other people.
 
 The app never reorders what the person pressed.
 

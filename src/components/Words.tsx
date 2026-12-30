@@ -112,7 +112,7 @@ export function Pages({ words, category, page, onPage }: PagesProps) {
     const shown = slot && showButton(slot.button, settings.polite)
     if (!shown) return <span key={i} />
     return (
-      <button key={slot.button.id} type="button" className="word own" lang="fa" onClick={() => onPersonal(slot.button)}>
+      <button key={slot.button.id} type="button" className="word own" data-id={slot.button.kind === 'word' ? slot.button.item : undefined} lang="fa" onClick={() => onPersonal(slot.button)}>
         <Face shown={shown} settings={settings} />
       </button>
     )

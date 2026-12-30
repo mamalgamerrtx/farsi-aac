@@ -3,6 +3,7 @@ import { findItem } from '../data/board'
 import { tokenLabel, type Token } from './grammar'
 import { emptyMessage, type MessageState } from './message'
 import type { Language } from './texts'
+import type { HoldSpeed } from './useHold'
 
 export interface Settings {
   /** For the menus only. The words on the cards stay in Farsi. */
@@ -21,6 +22,8 @@ export interface Settings {
   dark: boolean
   /** Go to the next step by itself when a word is pressed. */
   nextStep: boolean
+  /** How soon the other forms of a word open when a finger rests on it, or never. */
+  hold: HoldSpeed | 'off'
   /** Keep what was said and written. See history.ts. */
   history: boolean
   /** Bigger buttons mean fewer on a page. */
@@ -40,6 +43,7 @@ export const defaultSettings: Settings = {
   manyColors: true,
   dark: false,
   nextStep: true,
+  hold: 'normal',
   history: true,
   size: 'normal',
   letters: 'standard',

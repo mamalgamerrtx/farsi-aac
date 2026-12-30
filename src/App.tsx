@@ -4,6 +4,7 @@ import { ButtonDialog } from './components/ButtonDialog'
 import { GuideBar } from './components/GuideBar'
 import { GuideEnd } from './components/GuideEnd'
 import { Header } from './components/Header'
+import { HoldMenu, type Held } from './components/HoldMenu'
 import { HistoryPanel } from './components/HistoryPanel'
 import { Icon } from './components/Icon'
 import { Keyboard } from './components/Keyboard'
@@ -33,8 +34,10 @@ import {
 } from './lib/speech'
 import { loadMessage, loadSettings, saveMessage, saveSettings, usableTokens, type Settings } from './lib/storage'
 import { moveWithArrows } from './lib/arrows'
+import { hasOtherForms } from './lib/otherForms'
 import { LanguageContext, showLanguage, texts, type Texts } from './lib/texts'
 import { showTheme } from './lib/theme'
+import { holdTimes, useHold } from './lib/useHold'
 import { useIsPhone } from './lib/useIsPhone'
 
 function noticeFor(problem: Problem, t: Texts): string {
@@ -69,6 +72,8 @@ export function App() {
   const [fromMenu, setFromMenu] = useState(false)
   /** The list of «فوری» is open, over the board or over a panel. */
   const [urgent, setUrgent] = useState(false)
+  /** The word that a finger rested on, while the menu of its forms is open. */
+  const [held, setHeld] = useState<Held>()
   const [opened, setOpened] = useState<OpenWindow>()
   const [notice, setNotice] = useState<string>()
   /** True while «بگو» is reading the message, which turns it into a stop button. */
@@ -189,10 +194,11 @@ export function App() {
     // A sentence of the person's own is often everything they want to say, so it stays here.
   }
 
-  function changeVerb(token: VerbToken) {
-    dispatch({ type: 'change-verb', token })
+  function changeWord(at: number, token: Token) {
+    dispatch({ type: 'change', at, token })
     void sayWords([token])
   }
+  const changeVerb = (token: VerbToken) => changeWord(lastVerbIndex(tokens), token)
 
   function type(text: string) {
     const before = typedText(tokens) ?? ''
@@ -218,6 +224,31 @@ export function App() {
     dispatch({ type: 'clear' })
     setPlace(topOf('who'))
     if (panel === 'forms') setPanel(undefined)
+  }
+
+  // ---------- Holding a word ----------
+
+  /** What a finger opens when it rests here: the forms of a word, on its card or in the message. */
+  useHold(holdTimes[settings.hold === 'off' ? 'normal' : settings.hold], (touched) => {
+    const spot = touched.closest<HTMLElement>('.word[data-id], .box[data-at]')
+    const inMessage = spot?.dataset.at !== undefined
+    // The guide has a step for it, about the verb in the message. Until then, and after it, only presses count.
+    const allowed = guide ? guideStep?.holds && inMessage : settings.hold !== 'off'
+    if (!spot || !allowed || held || urgent || page) return undefined
+    const at = inMessage ? Number(spot.dataset.at) : undefined
+    const item = findItem(spot.dataset.id ?? '')
+    const isTrial = !!spot.closest('.try')
+    const token = at !== undefined ? tokens[at] : item && newToken(item, isTrial ? [] : tokens, polite)
+    if (!token || !hasOtherForms(token, polite)) return undefined
+    return () => setHeld({ token, at, spot, isTrial })
+  })
+
+  function chooseForm(token: Token) {
+    setHeld(undefined)
+    if (held?.isTrial) return void sayWords([token])
+    if (held?.at !== undefined) return changeWord(held.at, token)
+    add([token])
+    moveOn()
   }
 
   // ---------- Panels and windows ----------
@@ -329,8 +360,11 @@ export function App() {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return
     // A window closes itself with Escape, and has text boxes of its own.
     if (page || document.querySelector('dialog[open]')) return
-    if (guideStep && !guideStep.keys?.includes(event.key) && !((panel || urgent) && event.key === 'Escape')) return
-    if (event.key === 'Escape') {
+    if (guideStep && !guideStep.keys?.includes(event.key) && !((panel || urgent || held) && event.key === 'Escape')) return
+    if (held && ['Escape', 'Backspace', 'Delete'].includes(event.key)) {
+      // The menu is about a word of this message, so nothing changes under it.
+      if (!event.repeat) setHeld(undefined)
+    } else if (event.key === 'Escape') {
       // Held down, it would close the settings and then clear the message too.
       if (event.repeat) return
       if (urgent) {
@@ -360,15 +394,17 @@ export function App() {
     return () => document.removeEventListener('keydown', onKey)
   }, [])
 
-  // On a wide screen there is room beside the board. A press there closes the list of «فوری» too.
+  // On a wide screen there is room beside the board. A press there closes what is open over it too.
   useEffect(() => {
-    if (!urgent) return
+    if (!urgent && !held) return
     const close = (event: MouseEvent) => {
-      if (event.target instanceof Element && !event.target.closest('.app')) setUrgent(false)
+      if (!(event.target instanceof Element) || event.target.closest('.app')) return
+      setUrgent(false)
+      setHeld(undefined)
     }
     document.addEventListener('click', close)
     return () => document.removeEventListener('click', close)
-  }, [urgent])
+  }, [urgent, held])
 
   /** On every page, and always speaks. */
   const fixed = (id: string, color: 'no' | 'yes' | 'enough' | 'help') => {
@@ -408,12 +444,16 @@ export function App() {
         data-colors={settings.manyColors ? 'many' : 'one'}
         data-guide={guide && ''}
         data-urgent={urgent ? '' : undefined}
+        data-held={held && ''}
         onClickCapture={(event) => {
           const target = event.target as Element
           // A press outside the list of «فوری» closes it. On the board it does no more than that.
           const outside = urgent && !target.closest('.urgent-spot')
           if (outside) setUrgent(false)
-          if (waits(target) || (outside && target.closest('main'))) {
+          // The same for the forms of a held word. Only the bottom row still does its own work: it may be needed right now.
+          const besideForms = held && !target.closest('.hold-menu')
+          if (besideForms) setHeld(undefined)
+          if (waits(target) || (outside && target.closest('main')) || (besideForms && !target.closest('.bottom'))) {
             event.preventDefault()
             event.stopPropagation()
           }
@@ -516,7 +556,7 @@ export function App() {
         )}
         {panel === 'settings' && (
           <Panel title={t.more} onBack={openMenu}>
-            <SettingsPanel settings={settings} isPhone={isPhone} voiceName={voiceName} onChange={setSettings} />
+            <SettingsPanel settings={settings} isPhone={isPhone} voiceName={voiceName} onChange={setSettings} onTry={(item) => void sayWords([newToken(item, [], polite)])} />
           </Panel>
         )}
         <nav className="bottom" aria-label={t.fixedButtons}>
@@ -541,7 +581,8 @@ export function App() {
           </button>
           {guideStep?.toBottom && !urgent && <span className="bottom-arrow"><Icon name="down" /></span>}
         </nav>
-        <Wheel verb={verb} polite={polite} off={urgent || panel === 'keyboard' || (!!guideStep && !guideStep.keys?.includes(' '))} onChange={changeVerb} />
+        {held && <HoldMenu held={held} polite={polite} onChoose={chooseForm} onClose={() => setHeld(undefined)} />}
+        <Wheel verb={verb} polite={polite} off={urgent || !!held || panel === 'keyboard' || (!!guideStep && !guideStep.keys?.includes(' '))} onChange={changeVerb} />
         {opened?.window === 'name' && <NameDialog letters={settings.letters} onClose={() => setOpened(undefined)} />}
         {opened?.window === 'add' && <AddDialog tokens={tokens} onNew={newButton} onClose={() => setOpened(undefined)} />}
         {opened?.window === 'button' && (

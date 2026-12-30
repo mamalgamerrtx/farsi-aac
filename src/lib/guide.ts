@@ -31,6 +31,8 @@ export interface GuideStep {
   arrow?: 'down' | 'up'
   /** An arrow that points at the bottom row, because a ring there is easy to miss. */
   toBottom?: boolean
+  /** A finger that rests on a word in the message opens its forms. In other steps it opens nothing. */
+  holds?: boolean
   /** The keys that do the same on a computer. They are drawn beside the text. */
   caps?: string[]
   /** What those keys are called in keyboard events. In other steps they do nothing. */
@@ -78,6 +80,7 @@ export function guideSteps(hasKeys: boolean): GuideStep[] {
       place: at('do'),
       target: '.changes',
       done: (now, start) => now.tokens.length === 3 && verbOf(now) !== verbOf(start),
+      holds: !hasKeys,
       ...(hasKeys && { caps: ['Space'], keys: [' '] }),
     },
     {
@@ -107,7 +110,7 @@ export const writes = '.message'
  * What can be pressed in every step: the guide itself, the dark mode, and everything that a
  * person may need to say right now.
  */
-export const alwaysOpen = `.guide, .panel, .moon, .urgent-list, ${speaksAlways}`
+export const alwaysOpen = `.guide, .panel, .moon, .urgent-list, .hold-menu, ${speaksAlways}`
 
 /** A computer with a mouse or trackpad has keys. A phone or a tablet doesn't, also when it is wide. */
 export const hasKeys = () => window.matchMedia?.('(hover: hover) and (pointer: fine)').matches ?? false

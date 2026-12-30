@@ -1,5 +1,5 @@
 // The message being built, and the cleared messages that can come back.
-import { lastVerbIndex, messageText, textToken, tokenLabel, typed, type Token, type VerbToken } from './grammar'
+import { messageText, textToken, tokenLabel, typed, type Token } from './grammar'
 
 export interface MessageState {
   tokens: Token[]
@@ -16,7 +16,8 @@ export type MessageAction =
   | { type: 'add'; tokens: Token[]; kept?: boolean }
   /** Changes the text being typed, or starts one. */
   | { type: 'type'; text: string }
-  | { type: 'change-verb'; token: VerbToken }
+  /** Puts another form of a word in its place. */
+  | { type: 'change'; at: number; token: Token }
   | { type: 'delete-last' }
   | { type: 'clear' }
   | { type: 'restore' }
@@ -57,10 +58,8 @@ export function messageReducer(state: MessageState, action: MessageAction): Mess
       }
       return { cleared, tokens: [...before, textToken(typed, action.text)] }
     }
-    case 'change-verb': {
-      const at = lastVerbIndex(tokens)
-      return { cleared, tokens: tokens.map((token, i) => (i === at ? action.token : token)) }
-    }
+    case 'change':
+      return { cleared, tokens: tokens.map((token, i) => (i === action.at ? action.token : token)) }
     case 'delete-last':
       return { ...deleting, tokens: withoutLast(tokens) }
     case 'clear':

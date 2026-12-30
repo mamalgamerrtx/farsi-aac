@@ -38,8 +38,8 @@ export function MessageBox({ tokens, ownKeyboard, locked, input, onWrite, onType
 
   // A button is one box. Typed text is a box for each word, unless it is being written.
   const shown = writing && text ? tokens.slice(0, -1) : tokens
-  const boxes = messageParts(shown, tokenLabel).flatMap((label, i) =>
-    shown[i]!.kind === 'text' && shown[i]!.id === typed ? label.split(/\s+/) : [label])
+  const boxes = messageParts(shown, tokenLabel).flatMap((label, at) =>
+    (shown[at]!.kind === 'text' && shown[at]!.id === typed ? label.split(/\s+/) : [label]).map((word) => ({ word, at })))
   // Behind the letters, or after a space where the next word starts.
   const caretInside = ownKeyboard && /\S$/.test(text)
   const caret = <span className="caret" />
@@ -54,9 +54,9 @@ export function MessageBox({ tokens, ownKeyboard, locked, input, onWrite, onType
         onWrite()
       }}
     >
-      {boxes.map((label, i) => (
-        <span key={i} className="box" aria-hidden="true">
-          {label}
+      {boxes.map(({ word, at }, i) => (
+        <span key={i} className="box" data-at={at} aria-hidden="true">
+          {word}
           {caretInside && i === boxes.length - 1 && caret}
         </span>
       ))}

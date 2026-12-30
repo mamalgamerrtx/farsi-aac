@@ -2,6 +2,25 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.19.0: Hold a word for its other forms
+
+On a phone or a tablet, a finger that rests on a word opens its other forms right there.
+
+**What's new**
+- Hold a verb on its card, and a small menu shows what else it can be: «نمی‌رم», «رفتم», «برم», «برو». «برای کی» in the menu has the other people, like «می‌ریم». The one that is pressed goes into the message.
+- Hold a verb in the message to change it there. That works for every verb of the message, not only the last one.
+- Sentences with a version for «شما» offer it, like «دوستت دارم» and «دوستتون دارم».
+- Letting go never chooses anything. «بستن» or a press beside the menu closes it with nothing changed.
+- «بیشتر» › «حرف زدن» has the speed: how long to hold before the menu opens, from fast to very slow, or not at all. A card there lets you try it.
+- The guide says it on phones, in the step about changing the verb.
+
+**Good to know**
+- A press that is shorter than 0.4 seconds is a normal press, as before. If the menu opens by accident, choose «آروم» or «خیلی آروم». «شکل‌های دیگه» is still there for everyone who can't hold.
+- Words with no other forms yet, like «مامان», do nothing special when they are held.
+- Tried with touches in a test browser, not in Safari yet.
+
+Went live on December 29, 2026.
+
 ## 0.18.0: More people, and a way back
 
 «آدم‌های دیگه» goes straight to the other people, and every category has a clear way back.
@@ -9,6 +28,8 @@ Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to
 **What's new**
 - «آدم‌های دیگه» starts with «خودم», «مامان» and «بابا». The six people of the first page, from «من» to «اونا», don't come again there. Under «چی؟ / کجا؟», «آدم‌ها» still has everyone.
 - While a category is open, the button of its step, «کی؟», «چی؟ / کجا؟» or «چیکار؟», says «برگشت» and leads back to where that step starts. The other steps keep their names.
+
+Went live on December 29, 2026.
 
 ## 0.17.0: The channel's pages in the settings
 
