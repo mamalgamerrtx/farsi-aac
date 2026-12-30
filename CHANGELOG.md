@@ -2,6 +2,27 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.22.0: A voice for names and your own cards
+
+Names and cards that the app's voice can't say can now get a voice without recording one.
+
+**What's new**
+- «با صدای مانا بساز» is beside the recorder, in «اسم من» and in your own cards. Mana is a free computer voice that makes the sound on the device itself. Nothing that is typed is sent anywhere.
+- The first time, it asks before it downloads Mana, about 40 MB. If the internet is lost, it goes on where it was. After that it works without internet too.
+- The sound plays as soon as it is made, and «ذخیره» keeps it with the card. Playing the card doesn't need Mana again.
+- If a word is read wrong, «درست نخوند؟» lets you mark its vowels and make it again. The card's own text doesn't change.
+- When the text of a card is changed, a sound that Mana made for the old text is dropped, so a card never says something else than it shows.
+- «دانلود برای آفلاین» can also download Mana, or delete her. The sounds she made stay.
+- The backup keeps the sounds that Mana made, but not Mana herself.
+
+**Good to know**
+- She only shows up where the board's own voice has no clip.
+- In «من … هستم», the name is in Mana's voice and the rest in the board's.
+- She reads short vowels from a guess, so listen before you save. She leaves out letters that aren't Farsi, and numbers above 999.
+- Not tested in Safari or on a real phone yet.
+
+Went live on December 29, 2026.
+
 ## 0.21.0: An update button
 
 One press gets the newest version.

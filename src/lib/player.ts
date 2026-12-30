@@ -177,6 +177,15 @@ export async function playClips(steps: Step[], delay = 0): Promise<void> {
   output.disconnect()
 }
 
+/** Plays a sound that isn't saved yet. `prepare` in the tap before it lets it start later than the tap. */
+export async function playSound(sound: Blob): Promise<void> {
+  const audio = wakeUp()
+  if (!audio) throw new Error('This browser has no sound system.')
+  const id = `${ownPrefix}unsaved`
+  loaded.set(id, sound.arrayBuffer().then((data) => audio.decodeAudioData(data)))
+  await playClips([{ clip: id, pause: 0 }])
+}
+
 /** Two soft notes, to get someone's attention even with no Farsi voice. */
 export function chime() {
   const audio = wakeUp()

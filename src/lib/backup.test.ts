@@ -49,7 +49,7 @@ function emptyDevice() {
 function fill() {
   media.saved.set('photo-1', photo()).set('sound-1', sound()).set('sound-me', sound(0.2))
   for (const button of [dog, water, sentence]) saveButton(button)
-  saveName({ text: 'مکس', sound: 'sound-me' })
+  saveName({ text: 'مکس', sound: 'sound-me', made: 'مکس' })
   remember([{ kind: 'text', id: 'typed', text: 'سلام' }], true, 1_700_000_000_000)
 }
 const everything = () => JSON.stringify([{ ...localStorage }, [...media.saved.keys()].sort()])

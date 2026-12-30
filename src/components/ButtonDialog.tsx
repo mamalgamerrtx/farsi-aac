@@ -8,7 +8,7 @@ import { Dialog } from './Dialog'
 import { FarsiInput } from './FarsiInput'
 import type { Letters } from './Keys'
 import { PicturePicker, type PictureDraft } from './PicturePicker'
-import { Recorder, type Sound } from './Recorder'
+import { Recorder, stillFits, type Sound } from './Recorder'
 
 interface Props {
   button: PersonalButton
@@ -97,6 +97,7 @@ function OwnButtonForm({ button, letters, onClose }: { button: OwnButton; letter
   const [category, setCategory] = useState(categoryOfPage(button.page)?.id ?? mine)
   const [picture, setPicture] = useState<PictureDraft>(button.picture)
   const [sound, setSound] = useState<Sound>(button.sound)
+  const [made, setMade] = useState(button.made)
   const [saving, setSaving] = useState(false)
   const [recording, setRecording] = useState(false)
   const [problem, setProblem] = useState<string>()
@@ -117,6 +118,7 @@ function OwnButtonForm({ button, letters, onClose }: { button: OwnButton; letter
       return setProblem(t.categoryFull)
     }
     setSaving(true)
+    const fitting = stillFits(sound, made, say.trim() || label)
     const added: string[] = []
     const keep = async (blob: Blob) => {
       const key = await saveMedia(blob)
@@ -129,7 +131,8 @@ function OwnButtonForm({ button, letters, onClose }: { button: OwnButton; letter
         label: label.trim(),
         say: say.trim() && say.trim() !== label.trim() ? say.trim() : undefined,
         picture: picture instanceof Blob ? { photo: await keep(picture) } : picture,
-        sound: sound instanceof Blob ? await keep(sound) : sound,
+        sound: fitting instanceof Blob ? await keep(fitting) : fitting,
+        made: fitting && made,
       }
       if (!saveButton(next)) throw new Error('Not saved')
       onClose()
@@ -169,7 +172,16 @@ function OwnButtonForm({ button, letters, onClose }: { button: OwnButton; letter
             maxLength={300}
             onChange={setSay}
           />
-          <Recorder text={say.trim() || label} sound={sound} onChange={setSound} onBusy={setRecording} />
+          <Recorder
+            text={say.trim() || label}
+            sound={sound}
+            made={made}
+            onChange={(next, madeFor) => {
+              setSound(next)
+              setMade(madeFor)
+            }}
+            onBusy={setRecording}
+          />
         </>
       )}
       {problem && <p className="problem" role="alert">{problem}</p>}

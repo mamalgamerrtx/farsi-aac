@@ -4,7 +4,7 @@ import { setSession } from './player'
 
 /** Long enough for a few sentences. */
 export const longestRecording = 20
-const rate = 24000
+export const rate = 24000
 
 export interface Recording {
   /** Ends it and gives back a finished sound file. Throws if nothing was heard. */

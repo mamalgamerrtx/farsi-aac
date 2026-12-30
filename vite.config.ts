@@ -19,7 +19,8 @@ export default defineConfig({
       // src/lib/appFiles.ts does this.
       injectRegister: null,
       // Everything but the voices. Those are saved by src/lib/voices.ts, and most of them only when asked for.
-      injectManifest: { globPatterns: ['**/*.{html,js,css,svg,png,woff2,webmanifest}'] },
+      // Mana's small files are here too, so that she works offline once lib/mana.ts has her big ones.
+      injectManifest: { globPatterns: ['**/*.{html,js,mjs,css,svg,png,woff2,webmanifest}'] },
       manifest: {
         id: './',
         name: 'Gooya',

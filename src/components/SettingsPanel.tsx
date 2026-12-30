@@ -139,6 +139,11 @@ function About({ voiceName }: { voiceName: string | undefined }) {
         are flipped to read right to left. The blue and orange diagrams were drawn for this app. Font: Vazirmatn, SIL
         Open Font License.
       </p>
+      <p className="credits" lang="en" dir="ltr">
+        The Mana voice: <a href="https://github.com/mallahyari/tiny-ava">Powered by tiny-ava (Mehdi Allahyari / OncillaAI)</a>,{' '}
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, stored in half precision. It is a computer
+        voice, from recordings of Nasl-e-Mana magazine in the <a href="https://github.com/MahtaFetrat/ManaTTS-Persian-Speech-Dataset">Mana-TTS</a> dataset, CC0.
+      </p>
     </>
   )
 }

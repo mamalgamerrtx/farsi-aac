@@ -224,7 +224,7 @@ export async function readBackup(file: Blob, onProgress: Progress = () => {}): P
   const nameText = text(name.text, 200)
   return {
     made: isTime(saved.made) ? saved.made : 0,
-    name: nameText ? whole<Name>()({ text: nameText, sound: sound(name.sound) }) : undefined,
+    name: nameText ? whole<Name>()({ text: nameText, sound: sound(name.sound), made: sound(name.sound) && text(name.made, 200) }) : undefined,
     buttons: buttons.filter((button) => button !== undefined),
     unknown: buttons.filter((button) => button === undefined).length,
     settings: cleanSettings(object(saved.settings)),
@@ -315,7 +315,7 @@ function cleanButton(value: unknown, sound: KeyOf, photo: KeyOf): PersonalButton
   if (button.kind !== 'own' || !label) return undefined
   const { of, photo: photoKey } = object(button.picture)
   const picture: OwnPicture | undefined = isId(of) ? { of } : photo(photoKey) ? { photo: photo(photoKey)! } : undefined
-  return whole<OwnButton>()({ ...base, kind: 'own', label, say: text(button.say, longestText), type: text(button.type, 50), picture, sound: sound(button.sound) })
+  return whole<OwnButton>()({ ...base, kind: 'own', label, say: text(button.say, longestText), type: text(button.type, 50), picture, sound: sound(button.sound), made: sound(button.sound) && text(button.made, longestText) })
 }
 
 function cleanSaid(value: unknown): Said | undefined {

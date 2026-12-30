@@ -291,7 +291,7 @@ const fa = {
   yourNameDetail: 'برای دکمه‌ی «من … هستم» توی جمله‌ها.',
   names: 'اسم‌ها',
   pickName: 'از فهرست اسم‌ها انتخاب کن',
-  notInNames: 'این اسم توی فهرست نیست. همین‌طور هم می‌تونی نگهش داری و صدای خودتو ضبط کنی.',
+  notInNames: 'این اسم توی فهرست نیست. همین‌طور هم می‌تونی نگهش داری، و صدای خودتو ضبط کنی یا با مانا بسازیش.',
 
   // Pictures
   chosenPicture: 'عکسی که انتخاب کردی',
@@ -307,7 +307,7 @@ const fa = {
   withoutRecording: {
     recorded: 'صدای برنامه اینو می‌گه. اگه بخوای، می‌تونی صدای خودتو ضبط کنی.',
     device: 'صدای فارسی این دستگاه اینو می‌گه. اگه بخوای، می‌تونی صدای خودتو ضبط کنی.',
-    none: 'این دستگاه نمی‌تونه اینو بگه. اگه ضبطش نکنی، فقط نوشته می‌شه.',
+    none: 'این هنوز صدا نداره. صدای خودتو ضبط کن یا با مانا بسازش، وگرنه فقط نوشته می‌شه.',
   },
   cannotRecord: 'این صفحه نمی‌تونه صدا ضبط کنه.',
   noMicrophone: 'میکروفون باز نشد. توی تنظیمات مرورگر به این صفحه اجازه‌ی میکروفون بده.',
@@ -320,6 +320,31 @@ const fa = {
   record: 'صدای خودتو ضبط کن',
   recordAgain: 'دوباره ضبط کن',
   deleteSound: 'صدا رو پاک کن',
+
+  // Mana, the voice that makes sounds on the device
+  makeWithMana: 'با صدای مانا بساز',
+  manaAgain: 'دوباره با مانا بساز',
+  manaIs: 'مانا یه صدای کامپیوتریه برای اسم‌ها و کارت‌های خودت. فقط یه بار دانلود می‌شه، بهتره با وای‌فای. بعدش روی همین دستگاه کار می‌کنه و نوشته‌ات جایی فرستاده نمی‌شه.',
+  manaDownload: (size: string) => `دانلود، حدود ${size} مگابایت`,
+  manaDownloading: 'دانلود مانا',
+  manaGot: (got: string, all: string) => `${got} از ${all} مگابایت`,
+  notNow: 'الان نه',
+  manaProblems: {
+    offline: 'اینترنت قطع شد. دوباره بزن تا بقیه‌اش بیاد.',
+    full: 'حافظه‌ی دستگاه پره. یه کم جا باز کن و دوباره بزن.',
+    failed: 'دانلود نشد. دوباره بزن.',
+  },
+  manaMaking: 'دارم صدا رو می‌سازم…',
+  manaMade: 'صدا ساخته شد. اگه درست خوند، «ذخیره» رو بزن.',
+  manaFailed: 'این صدا ساخته نشد. دوباره بزن، یا صدای خودتو ضبط کن.',
+  manaNoWords: 'اینجا کلمه‌ی فارسی‌ای نیست که مانا بگه.',
+  readWrong: 'درست نخوند؟',
+  howToRead: 'چطور خونده بشه؟',
+  howToReadDetail: 'توی جعبه بزن بعد از حرفی که اشتباه خوند، حرکتش رو بزن و دوباره بسازش. نوشته‌ی خودت عوض نمی‌شه.',
+  vowels: { a: 'اَ', e: 'اِ', o: 'اُ' },
+  manaTitle: 'صدای مانا',
+  manaHere: 'مانا روی این دستگاهه و بدون اینترنت هم کار می‌کنه.',
+  deleteMana: 'مانا رو پاک کن. صداهایی که ساخته می‌مونن',
 
   // The app's own keyboard
   farsiKeyboard: 'کیبورد فارسی',
@@ -608,7 +633,7 @@ const en: Texts = {
   yourNameDetail: 'For the “I am …” button in Phrases.',
   names: 'Names',
   pickName: 'Choose from a list of names',
-  notInNames: 'This name isn’t in the list. You can still keep it and record your own voice.',
+  notInNames: 'This name isn’t in the list. You can still keep it, and record your own voice or make it with Mana.',
 
   chosenPicture: 'The picture you chose',
   fromDevice: 'Photo from this device',
@@ -622,7 +647,7 @@ const en: Texts = {
   withoutRecording: {
     recorded: 'The app’s voice says this. You can record your own voice if you like.',
     device: 'This device’s Farsi voice says this. You can record your own voice if you like.',
-    none: 'This device can’t say this. Without a recording it is only shown as text.',
+    none: 'This has no voice yet. Record your own or make it with Mana. Without either, it is only shown as text.',
   },
   cannotRecord: 'This page can’t record sound.',
   noMicrophone: 'The microphone didn’t open. Allow it for this page in the browser’s settings.',
@@ -635,6 +660,30 @@ const en: Texts = {
   record: 'Record your voice',
   recordAgain: 'Record again',
   deleteSound: 'Delete the sound',
+
+  makeWithMana: 'Make it with the Mana voice',
+  manaAgain: 'Make it again with Mana',
+  manaIs: 'Mana is a computer voice for names and your own cards. It downloads only once, best on Wi-Fi. After that it works on this device, and what you type isn’t sent anywhere.',
+  manaDownload: (size) => `Download, about ${size} MB`,
+  manaDownloading: 'Downloading Mana',
+  manaGot: (got, all) => `${got} of ${all} MB`,
+  notNow: 'Not now',
+  manaProblems: {
+    offline: 'The internet connection was lost. Try again to get the rest.',
+    full: 'This device is full. Make some room and try again.',
+    failed: 'It didn’t download. Try again.',
+  },
+  manaMaking: 'Making the sound…',
+  manaMade: 'The sound is ready. If it was read right, press “Save”.',
+  manaFailed: 'The sound wasn’t made. Try again, or record your own voice.',
+  manaNoWords: 'There’s no Farsi word here for Mana to say.',
+  readWrong: 'Read wrong?',
+  howToRead: 'How should it be read?',
+  howToReadDetail: 'Tap in the box after the letter that was read wrong, press its vowel, and make it again. Your own text doesn’t change.',
+  vowels: { a: 'اَ  a', e: 'اِ  e', o: 'اُ  o' },
+  manaTitle: 'The Mana voice',
+  manaHere: 'Mana is on this device and works without internet too.',
+  deleteMana: 'Delete Mana. The sounds she made stay',
 
   farsiKeyboard: 'Farsi keyboard',
   keys: 'Farsi keys',

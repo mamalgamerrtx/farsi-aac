@@ -109,11 +109,23 @@ Everything here is saved in the person's own browser and sent nowhere. It is all
 
 - **Own cards:** a text, and if you like a photo or one of the board's drawings, a longer sentence to say, and a recording. If there is a message, it can become a card as it is. New cards go to «کارت‌های من», or to a category of your choice, after its own words.
 - **Name:** «من … هستم» says it. «از فهرست اسم‌ها انتخاب کن» has 241 common first names, and typing shows up to three that fit, also when they are written a little differently or in English letters. A name from the list is said in the board's own voice once its clip is made. Any other name can be typed and recorded, as before.
+- **Mana:** «با صدای مانا بساز», beside the recorder, makes the sound of a name or a card on the device. It is only there when the board's own voice has no clip for the text. The first press asks before it downloads her, about 40 MB. If she reads a word wrong, «درست نخوند؟» takes vowel marks for the reading only.
 - **Recording:** while it records, an arrow points at «تموم شد», the one button that ends it. «ذخیره» waits until then, so a recording is never lost.
 - **Keyboard:** Farsi letters with word suggestions. Settings has an alphabetical layout with wider keys, and shows what each one looks like.
 - **«بیشتر»:** pictures on or off, one color or a color for each category, bigger buttons, moving on by itself, saying each word, «شما», and English under the words.
 
 Bigger buttons mean fewer on a page. A sample under the choice shows the size, and the steps, the categories, the bottom row and the settings grow too. For one size, a button is always in the same place.
+
+### How Mana works
+
+She is two small models from [tiny-ava](https://github.com/mallahyari/tiny-ava): one reads Farsi text as sounds, and one speaks them. ONNX Runtime Web runs both in the browser. All of it is in `public/mana/`, with the credits and licenses in its `LICENSE.md`. The credit line under «درباره» has to stay.
+
+- `src/mana/reading.ts` turns text into sounds. `fixes.ts` is the list of words she is known to misread. Add one there when you hear a mistake.
+- `src/mana/worker.ts` runs the models beside the app, so the board never freezes.
+- `src/lib/mana.ts` downloads her into a database of her own, `farsi-aac-mana`, and lets go of her memory after a minute without use.
+- A finished sound is saved like a recording. The card also remembers the text it was made for (`made`), and a changed text drops it.
+
+Her recordings are released as CC0, but their page also says "research and development". Ask the authors of Mana-TTS before the app is launched.
 
 ## Make the voice
 
@@ -196,6 +208,7 @@ All three say that their numbers are from Iran's civil registry. The registry's 
 | `src/components/UpdateRow.tsx` | The update button |
 | `src/lib/voices.ts` | Which voices are saved on the device, and the download |
 | `src/lib/voiceStore.ts` | The saved voices themselves |
+| `src/lib/mana.ts`, `src/mana/`, `public/mana/` | Mana, the voice that makes the sound of names and own cards |
 | `src/lib/packs.ts`, `scripts/voice-packs.ts` | The packs that make the download quick |
 | `public/icons/` | The app's icon, with «گویا» drawn as shapes, so it needs no font. The PNG files are made from `icon.svg`, and `icon-tab.svg` is for browser tabs, where the whole word is too small to read |
 | `src/lib/storage.ts` | Saves the message and settings on the device |

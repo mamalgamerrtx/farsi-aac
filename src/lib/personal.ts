@@ -29,6 +29,8 @@ export interface OwnButton extends Placed {
   picture?: OwnPicture
   /** Key of the recording. */
   sound?: string
+  /** The text that Mana made the sound for. Missing when the person recorded it. */
+  made?: string
 }
 /** A second button for a word that is already on the board. The first one stays where it is. */
 export interface WordButton extends Placed {
@@ -50,6 +52,8 @@ export type OwnPicture =
 export interface Name {
   text: string
   sound?: string
+  /** As on a card. */
+  made?: string
 }
 
 export interface Personal {

@@ -4,6 +4,7 @@ import { canRecord, longestRecording, startRecording, type Recording } from '../
 import { stopSpeaking, voiceFor } from '../lib/speech'
 import { useTexts } from '../lib/texts'
 import { Icon } from './Icon'
+import { ManaMaker } from './ManaMaker'
 
 /** A new recording, or the key of a saved one. */
 export type Sound = Blob | string | undefined
@@ -12,13 +13,22 @@ interface Props {
   /** What it should say, to tell the person if it already has a voice. */
   text: string
   sound: Sound
-  onChange: (sound: Sound) => void
+  /** The text that Mana made the sound for. Undefined for a person's own recording. */
+  made: string | undefined
+  onChange: (sound: Sound, made?: string) => void
   /** True from the press on «ضبط» until the sound is there. Saving would lose it before that. */
   onBusy: (busy: boolean) => void
 }
 
-export function Recorder({ text, sound, onChange, onBusy }: Props) {
+/** Mana's sound says one text only. Once the text is changed, it would say something else than the card. */
+export const stillFits = (sound: Sound, made: string | undefined, text: string): Sound =>
+  made === undefined || made === text.trim() ? sound : undefined
+
+export function Recorder({ text, sound: kept, made, onChange, onBusy }: Props) {
   const t = useTexts()
+  const said = text.trim()
+  const sound = stillFits(kept, made, said)
+  const [making, setMaking] = useState(false)
   const [state, setState] = useState<'ready' | 'starting' | 'recording' | 'finishing'>('ready')
   const [problem, setProblem] = useState<string>()
   const recording = useRef<Recording>(undefined)
@@ -37,10 +47,10 @@ export function Recorder({ text, sound, onChange, onBusy }: Props) {
 
   const reportBusy = useEffectEvent(onBusy)
   useEffect(() => {
-    if (state === 'ready') return
+    if (state === 'ready' && !making) return
     reportBusy(true)
     return () => reportBusy(false)
-  }, [state])
+  }, [state, making])
 
   async function start() {
     setProblem(undefined)
@@ -95,7 +105,6 @@ export function Recorder({ text, sound, onChange, onBusy }: Props) {
     }
   }
 
-  const said = text.trim()
   return (
     <fieldset className="field">
       <legend>{t.sound}</legend>
@@ -114,8 +123,8 @@ export function Recorder({ text, sound, onChange, onBusy }: Props) {
             </button>
           )}
           {canRecord() && (
-            <button type="button" className="choice" disabled={state !== 'ready'} onClick={() => void start()}>
-              {sound ? t.recordAgain : t.record}
+            <button type="button" className="choice" disabled={state !== 'ready' || making} onClick={() => void start()}>
+              {sound && made === undefined ? t.recordAgain : t.record}
             </button>
           )}
           {sound && (
@@ -125,9 +134,25 @@ export function Recorder({ text, sound, onChange, onBusy }: Props) {
           )}
         </div>
       )}
-      {sound instanceof Blob && state === 'ready' && !problem && <p className="recorded" role="status">{t.recorded}</p>}
+      {/* She is for what the app's own voice can't say. */}
+      {said && state !== 'recording' && (made !== undefined || voiceFor(said) !== 'recorded') && (
+        <ManaMaker
+          text={said}
+          made={!!sound && made !== undefined}
+          disabled={state !== 'ready'}
+          onMade={(blob) => {
+            player.current?.pause()
+            setProblem(undefined)
+            onChange(blob, said)
+          }}
+          onBusy={setMaking}
+        />
+      )}
+      {sound instanceof Blob && state === 'ready' && !making && !problem && (
+        <p className="recorded" role="status">{made === undefined ? t.recorded : t.manaMade}</p>
+      )}
       <p className="detail" role="status">
-        {problem ?? (!sound && said && state === 'ready' ? (canRecord() ? t.withoutRecording[voiceFor(said)] : t.cannotRecord) : undefined)}
+        {problem ?? (!sound && said && state === 'ready' && !making ? (canRecord() ? t.withoutRecording[voiceFor(said)] : t.cannotRecord) : undefined)}
       </p>
     </fieldset>
   )

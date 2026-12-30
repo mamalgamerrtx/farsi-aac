@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { useAppFiles } from '../lib/appFiles'
+import { deleteMana, useMana } from '../lib/mana'
 import { useTexts } from '../lib/texts'
 import { deleteVoices, downloadVoices, megabytesLeft, stopDownload, useVoices } from '../lib/voices'
 import { Icon } from './Icon'
+import { ManaDownload } from './ManaDownload'
 
 /** Opened from the Home Screen, so nobody has to be told how to put it there. */
 const onHomeScreen = () =>
@@ -67,6 +69,9 @@ export function OfflinePanel() {
         </div>
       )}
 
+      <h3>{t.manaTitle}</h3>
+      <ManaPart />
+
       {!onHomeScreen() && (
         <>
           <h3>{t.onIPhone}</h3>
@@ -76,5 +81,19 @@ export function OfflinePanel() {
         </>
       )}
     </div>
+  )
+}
+
+/** The voice for names and cards. Most people only meet her while they make a card. */
+function ManaPart() {
+  const t = useTexts()
+  const { here } = useMana()
+  if (here === undefined) return null
+  if (!here) return <ManaDownload />
+  return (
+    <>
+      <p className="state" data-ready><Icon name="check" /><span>{t.manaHere}</span></p>
+      <button type="button" className="choice delete" onClick={() => void deleteMana()}>{t.deleteMana}</button>
+    </>
   )
 }

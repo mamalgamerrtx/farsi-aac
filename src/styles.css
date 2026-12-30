@@ -2129,6 +2129,43 @@ a.channel {
   border-radius: var(--round);
 }
 
+/* Mana's part of the sound: under the recorder's buttons, as a group of its own. */
+.mana {
+  margin-top: 8px;
+}
+
+.mana > p {
+  margin-bottom: 8px;
+  line-height: 1.6;
+}
+
+.get-mana {
+  gap: 8px;
+}
+
+.mana .reading {
+  margin-top: 12px;
+}
+
+.mana .reading input {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin: 6px 0 8px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 22px;
+  color: inherit;
+  background: var(--white);
+  border: 1.5px solid var(--soft);
+  border-radius: 10px;
+}
+
+.mana .reading .choice {
+  min-width: 64px;
+  font-size: 22px;
+}
+
 /* The sign for stop on every recorder. */
 .recording i {
   width: 20px;
