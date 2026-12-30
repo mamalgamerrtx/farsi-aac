@@ -8,6 +8,7 @@ import { nameIn, useLanguage, useTexts } from '../lib/texts'
 import { useWheelPages } from '../lib/useWheelPages'
 import { FitText } from './FitText'
 import { Icon } from './Icon'
+import { NameButton } from './Panels'
 import { PictureView } from './PictureView'
 
 // One rule holds on the board: a white button speaks, a colored button opens something. The bottom row has colors of its own.
@@ -20,6 +21,7 @@ export interface Words {
   onWord: (item: Item) => void
   onPersonal: (button: PersonalButton) => void
   onNew: () => void
+  onName: () => void
   /** The guide shows which way to scroll. */
   arrow?: 'down' | 'up'
 }
@@ -128,7 +130,7 @@ export function Pages({ words, category, page, onPage }: PagesProps) {
           {pages.map((slots, i) => <Grid key={i} {...shape}>{slots.map(show)}</Grid>)}
         </div>
       ) : (
-        <Invitation onNew={words.onNew} />
+        <Invitation onNew={words.onNew} onName={words.onName} />
       )}
       {words.arrow && (words.arrow === 'down') === (shownPage === 1) && (
         <span key={words.arrow} className={`scroll-arrow ${words.arrow}`}><Icon name={words.arrow} /></span>
@@ -144,12 +146,13 @@ export function Pages({ words, category, page, onPage }: PagesProps) {
   )
 }
 
-function Invitation({ onNew }: { onNew: () => void }) {
+function Invitation({ onNew, onName }: { onNew: () => void; onName: () => void }) {
   const t = useTexts()
   return (
     <div className="invitation" dir={t.dir}>
       <p>{t.collect}</p>
       <button type="button" className="opens" onClick={onNew}>{t.makeCard}</button>
+      <NameButton onName={onName} />
     </div>
   )
 }

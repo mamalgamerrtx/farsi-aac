@@ -55,13 +55,21 @@ export function VerbForms({ verb, polite, onChange }: { verb: VerbToken; polite:
   )
 }
 
-/** Every card that the person made, to change or delete. */
-export function MyCards({ polite, onNew, onChange }: { polite: boolean; onNew: () => void; onChange: (button: PersonalButton) => void }) {
+/** Under «کارت تازه بساز», wherever that is. Once there is a name, it shows it. */
+export function NameButton({ onName }: { onName: () => void }) {
+  const t = useTexts()
+  const { name } = usePersonal()
+  return <button type="button" className="opens" onClick={onName}>{name ? t.myName(name.text) : t.writeName}</button>
+}
+
+/** The person's name, and every card that they made, to change or delete. */
+export function MyCards({ polite, onNew, onName, onChange }: { polite: boolean; onNew: () => void; onName: () => void; onChange: (button: PersonalButton) => void }) {
   const t = useTexts()
   const { buttons } = usePersonal()
   return (
     <div className="list" dir={t.dir}>
       <button type="button" className="opens" onClick={onNew}>{t.makeCard}</button>
+      <NameButton onName={onName} />
       {buttons.length > 0 && <p>{t.pressToChange}</p>}
       {buttons.map((button) => {
         const shown = showButton(button, polite)

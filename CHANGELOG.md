@@ -2,6 +2,20 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.23.0: A shorter settings list, and icons on the board
+
+What belongs together in «تنظیمات» is together now, and two buttons on the board are easier to recognize.
+
+**What's new**
+- «اسم من رو بنویس» moved into «کارت‌های من», under «کارت تازه بساز». On the board, it is also in the category «کارت‌های من» while that is empty.
+- «دانلود برای آفلاین» is now called «دانلود آفلاین», and it is right above «به‌روزرسانی».
+- On the board, «تاریخچه» has its icon and «برگردوندن پیام» has a return arrow and is yellow, so a message that was cleared by mistake is quick to get back.
+
+**Good to know**
+- A name that is already saved stays as it is.
+
+Went live on December 29, 2026.
+
 ## 0.22.0: A voice for names and your own cards
 
 Names and cards that the app's voice can't say can now get a voice without recording one.

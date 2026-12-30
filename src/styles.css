@@ -14,6 +14,9 @@
   --no: #f0a09c;
   --yes: #a3d6ab;
   --enough: #f5dc74;
+  /* More amber than «بسه», so the two aren't taken for each other. */
+  --alert: #ffc21f;
+  --alert-pressed: #e6a700;
   --help: #9cc6f2;
   --pressed: #d9e6ea;
   --danger: #a3123a;
@@ -46,6 +49,8 @@
   --no: #7c3036;
   --yes: #285a3b;
   --enough: #695708;
+  --alert: #f0b429;
+  --alert-pressed: #c98f0a;
   --help: #2c5180;
   --pressed: #435057;
   --danger: #e09aa8;
@@ -586,6 +591,31 @@ header {
   text-wrap: balance;
   background: var(--plain);
   border-radius: 10px;
+}
+
+.tools .with-icon {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.tools .icon {
+  width: 22px;
+}
+
+/* The same dark ink in the light and the dark mode, because its yellow is bright in both. */
+.tools .bring-back {
+  color: #22303a;
+  background: var(--alert);
+}
+
+.tools .bring-back:active {
+  background: var(--alert-pressed);
+}
+
+/* Back is to the left in English. */
+[dir='ltr'] > .icon.restore {
+  transform: scaleX(-1);
 }
 
 /* The fixed buttons */

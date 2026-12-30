@@ -2,6 +2,7 @@ import type { RefObject } from 'react'
 import { verbForms } from '../data/board'
 import { applySlot, verbText, type Token, type VerbToken } from '../lib/grammar'
 import { useTexts } from '../lib/texts'
+import { Icon } from './Icon'
 import { MessageBox } from './MessageBox'
 import { Moon } from './Moon'
 
@@ -68,11 +69,11 @@ export function Header(props: Props) {
           <button type="button" className="changes" lang="fa" aria-label={verbText(opposite)} onClick={() => props.onChangeVerb(opposite)}>{changingPart(opposite)}</button>
         )}
         {verb && !choosingForm && <button type="button" className="changes" onClick={props.onForms}>{t.otherForms}</button>}
-        {empty && atHome && props.hasHistory && <button type="button" onClick={props.onHistory}>{t.history}</button>}
+        {empty && atHome && props.hasHistory && <button type="button" className="with-icon" dir={t.dir} onClick={props.onHistory}><Icon name="history" /><span>{t.history}</span></button>}
         <i />
         {!empty && <button type="button" className="delete-last" onClick={props.onDelete}>{t.deleteLast}</button>}
         {!empty && <button type="button" className="clear" onClick={props.onClear}>{t.clear}</button>}
-        {empty && atHome && props.canRestore && <button type="button" onClick={props.onRestore}>{t.restore}</button>}
+        {empty && atHome && props.canRestore && <button type="button" className="with-icon bring-back" dir={t.dir} onClick={props.onRestore}><Icon name="restore" /><span>{t.restore}</span></button>}
       </div>
     </header>
   )

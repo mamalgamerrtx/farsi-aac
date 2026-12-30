@@ -78,7 +78,7 @@ The two buttons beside the title of «تنظیمات» change the language of ev
 
 - **The app itself:** its code, font, words and pictures, about 5 MB, are saved on the first visit. From then on it opens from the device, online too.
 - **Voices for help:** «نه», «آره», «بسه», «کمک» and everything behind «فوری» are always saved. Nobody has to press anything.
-- **The other voices:** «تنظیمات» › «دانلود برای آفلاین» downloads them, about 15 MB. Only that button starts it. It can be stopped, it goes on where it was, and after an update it gets only the clips that are new or remade.
+- **The other voices:** «تنظیمات» › «دانلود آفلاین» downloads them, about 15 MB. Only that button starts it. It can be stopped, it goes on where it was, and after an update it gets only the clips that are new or remade.
 - **A word that isn't saved** is said by the device's own Farsi voice. Without one, the app says that there is no internet. As always, it never says only a part of a sentence.
 - **A new version** arrives in the background and opens at the next start, never in the middle of a sentence. So the first visit after an update still shows the old one.
 - **«به‌روزرسانی»**, the last row of «تنظیمات», doesn't wait for that. One press looks for a newer version, downloads it and opens it, and the row says how far it is and which version this is. It lets a sentence finish first, and if something else was opened in the meantime, it only says that the new version is ready.
@@ -108,7 +108,7 @@ To try it, run `npm run build` and `npm run preview`, open the page, and stop th
 Everything here is saved in the person's own browser and sent nowhere. It is all under «تنظیمات».
 
 - **Own cards:** a text, and if you like a photo or one of the board's drawings, a longer sentence to say, and a recording. If there is a message, it can become a card as it is. New cards go to «کارت‌های من», or to a category of your choice, after its own words.
-- **Name:** «من … هستم» says it. «از فهرست اسم‌ها انتخاب کن» has 241 common first names, and typing shows up to three that fit, also when they are written a little differently or in English letters. A name from the list is said in the board's own voice once its clip is made. Any other name can be typed and recorded, as before.
+- **Name:** «تنظیمات» › «کارت‌های من» has it, under «کارت تازه بساز», and so does the category «کارت‌های من» on the board while it is empty. «من … هستم» says it. «از فهرست اسم‌ها انتخاب کن» has 241 common first names, and typing shows up to three that fit, also when they are written a little differently or in English letters. A name from the list is said in the board's own voice once its clip is made. Any other name can be typed and recorded, as before.
 - **Mana:** «با صدای مانا بساز», beside the recorder, makes the sound of a name or a card on the device. It is only there when the board's own voice has no clip for the text. The first press asks before it downloads her, about 40 MB. If she reads a word wrong, «درست نخوند؟» takes vowel marks for the reading only.
 - **Recording:** while it records, an arrow points at «تموم شد», the one button that ends it. «ذخیره» waits until then, so a recording is never lost.
 - **Keyboard:** Farsi letters with word suggestions. Settings has an alphabetical layout with wider keys, and shows what each one looks like.

@@ -421,7 +421,7 @@ it('keeps one word as a second button that works like the first', async () => {
 
 it("puts the person's name in «من … هستم»", async () => {
   render(<App />)
-  await click('تنظیمات', 'اسم من رو بنویس')
+  await click('تنظیمات', 'کارت‌های من', 'اسم من رو بنویس')
   await userEvent.type(screen.getByLabelText('اسمت چیه؟'), 'مکس')
   await click('ذخیره', 'خونه')
   await press('جمله‌ها')
@@ -435,10 +435,29 @@ it("puts the person's name in «من … هستم»", async () => {
   expect(message()).toBe('من مکس نیستم')
 })
 
+it('has the name under «کارت تازه بساز», in the settings and in the empty category', async () => {
+  render(<App />)
+  const texts = () => board().getAllByRole('button').map((each) => each.textContent)
+  const under = () => texts()[texts().indexOf('کارت تازه بساز') + 1]
+  await press('چی؟ / کجا؟', 'دسته کارت‌های من')
+  expect(under()).toBe('اسم من رو بنویس')
+  await click('اسم من رو بنویس', 'لغو')
+  // Closing the name leads back to where it was opened.
+  expect(under()).toBe('اسم من رو بنویس')
+  await click('تنظیمات')
+  expect(texts()).not.toContain('اسم من رو بنویس')
+  await click('کارت‌های من')
+  expect(under()).toBe('اسم من رو بنویس')
+  await click('اسم من رو بنویس')
+  await userEvent.type(screen.getByLabelText('اسمت چیه؟'), 'مکس')
+  await click('ذخیره')
+  expect(under()).toBe('اسم من: مکس')
+})
+
 it('offers names to pick, says them in their sentence, and keeps any other name too', async () => {
   const speak = fakeVoice('fa-IR')
   render(<App />)
-  await click('تنظیمات', 'اسم من رو بنویس')
+  await click('تنظیمات', 'کارت‌های من', 'اسم من رو بنویس')
   const list = () => within(screen.getByRole('group', { name: 'اسم‌ها' })).getAllByRole('button').map((each) => each.textContent)
   // Nothing to look through until it is asked for.
   expect(screen.queryByRole('group', { name: 'اسم‌ها' })).toBeNull()
@@ -599,13 +618,15 @@ it('switches between the settings and home with one button, and keeps the histor
   render(<App />)
   await press('من')
   await click('همه رو پاک کن')
-  expect(button('تاریخچه')).toBeDefined()
+  // Each has its icon beside its word.
+  expect(button('تاریخچه').querySelector('.icon.history')).toBeTruthy()
+  expect(button('برگردوندن پیام').querySelector('.icon.restore')).toBeTruthy()
   await click('تنظیمات')
   const header = within(screen.getByRole('banner'))
   expect(header.queryByRole('button', { name: 'تاریخچه' })).toBeNull()
   expect(header.queryByRole('button', { name: 'برگردوندن پیام' })).toBeNull()
   const rows = board().getAllByRole('button')
-  expect(rows.map((row) => row.textContent)).toEqual(['کیبورد', 'تاریخچه', 'کارت‌های من', 'اسم من رو بنویس', 'دانلود برای آفلاین', 'پشتیبان', 'راهنما رو دوباره ببین', 'بیشتر', `به‌روزرسانی${versionLine}`])
+  expect(rows.map((row) => row.textContent)).toEqual(['کیبورد', 'تاریخچه', 'کارت‌های من', 'پشتیبان', 'راهنما رو دوباره ببین', 'بیشتر', 'دانلود آفلاین', `به‌روزرسانی${versionLine}`])
   expect(rows.every((row) => row.querySelector('svg'))).toBe(true)
   // The two languages are beside the title.
   expect(screen.getByRole('heading', { name: 'تنظیمات' }).parentElement!.contains(screen.getByRole('radio', { name: 'English' }))).toBe(true)
@@ -710,10 +731,9 @@ it('changes every menu to English, but no word, and remembers it', async () => {
     await click(part)
     expect(farsiInMenus()).toEqual([])
   }
-  await click('Back', 'Add my name')
+  await click('Back', 'My cards', 'Add my name')
   expect(farsiInMenus()).toEqual([])
-  await click('Cancel')
-  await click('My cards', 'Make a new card')
+  await click('Cancel', 'Make a new card')
   for (const part of ['Picture', 'Sound', 'Text']) {
     await click(part)
     expect(farsiInMenus()).toEqual([])
@@ -820,7 +840,7 @@ it('closes what is open with Escape, then clears the message, which can come bac
 it('leaves the keys to the other text boxes', async () => {
   render(<App />)
   await press('من')
-  await click('تنظیمات', 'اسم من رو بنویس')
+  await click('تنظیمات', 'کارت‌های من', 'اسم من رو بنویس')
   await userEvent.type(screen.getByLabelText('اسمت چیه؟'), 'مکس{Backspace}')
   expect(screen.getByLabelText<HTMLInputElement>('اسمت چیه؟').value).toBe('مک')
   fireEvent.keyDown(screen.getByLabelText('اسمت چیه؟'), { key: 'Escape' })
@@ -901,12 +921,12 @@ it('leaves out people when the verb is the same for everyone, and stays closed w
 
 it('explains offline use in both languages, and has its button in the settings', async () => {
   render(<App />)
-  await click('تنظیمات', 'دانلود برای آفلاین')
+  await click('تنظیمات', 'دانلود آفلاین')
   expect(board().getByRole('heading', { name: 'روی آیفون' })).toBeTruthy()
   expect(board().getAllByRole('listitem')).toHaveLength(4)
   await click('برگشت')
   await userEvent.click(screen.getByRole('radio', { name: 'English' }))
-  await click('Download for offline use')
+  await click('Offline download')
   expect(board().getByRole('heading', { name: 'On an iPhone' })).toBeTruthy()
   await click('Home')
   expect(screen.getByRole('navigation', { name: 'Steps' })).toBeTruthy()

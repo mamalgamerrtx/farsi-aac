@@ -256,6 +256,7 @@ export function App() {
 
   const closePanel = () => setPanel(undefined)
   const openMenu = () => setPanel('menu')
+  const writeName = () => setOpened({ window: 'name' })
   const setLanguage = (language: Settings['language']) => setSettings({ ...settings, language })
   const toggleDark = () => setSettings({ ...settings, dark: !settings.dark })
   const newButton = () => setOpened({ window: 'button', button: blankButton(), isNew: true })
@@ -270,7 +271,6 @@ export function App() {
   }
 
   function choose(choice: MenuChoice) {
-    if (choice === 'name') return setOpened({ window: 'name' })
     if (choice === 'guide') return startGuide()
     setFromMenu(true)
     setPanel(choice)
@@ -505,7 +505,7 @@ export function App() {
         {!panel && (
           <Steps
             key={backs}
-            words={{ settings, isPhone, personal, onWord: pressWord, onPersonal: pressPersonal, onNew: startNewButton, arrow: guideStep?.arrow }}
+            words={{ settings, isPhone, personal, onWord: pressWord, onPersonal: pressPersonal, onNew: startNewButton, onName: writeName, arrow: guideStep?.arrow }}
             place={place}
             onPlace={setPlace}
           />
@@ -547,7 +547,7 @@ export function App() {
         )}
         {panel === 'cards' && (
           <Panel title={t.myCards} onBack={openMenu}>
-            <MyCards polite={polite} onNew={startNewButton} onChange={(button) => setOpened({ window: 'button', button, isNew: false })} />
+            <MyCards polite={polite} onNew={startNewButton} onName={writeName} onChange={(button) => setOpened({ window: 'button', button, isNew: false })} />
           </Panel>
         )}
         {panel === 'offline' && (

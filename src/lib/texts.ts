@@ -69,7 +69,7 @@ const fa = {
   missingVoice: (word: string) => `«${word}» هنوز صدا نداره. پیام رو نشون بده.`,
   failedVoice: 'صدا پخش نشد. پیام رو نشون بده.',
   offlineVoice: 'اینترنت وصل نیست و این صدا روی دستگاهت نیست. پیام رو نشون بده.',
-  nameHint: 'اسمت رو می‌تونی توی «تنظیمات» بنویسی.',
+  nameHint: 'اسمت رو از «تنظیمات»، توی «کارت‌های من» بنویس.',
 
   // The board
   steps: 'قدم‌ها',
@@ -102,7 +102,7 @@ const fa = {
   myCards: 'کارت‌های من',
   myName: (name: string) => `اسم من: ${name}`,
   writeName: 'اسم من رو بنویس',
-  offline: 'دانلود برای آفلاین',
+  offline: 'دانلود آفلاین',
   more: 'بیشتر',
 
   // «بیشتر»
@@ -422,7 +422,7 @@ const en: Texts = {
   missingVoice: (word) => `“${apart(word)}” has no voice yet. Show the message.`,
   failedVoice: 'The sound didn’t play. Show the message.',
   offlineVoice: 'There’s no internet, and this voice isn’t on your device. Show the message.',
-  nameHint: 'You can add your name in Settings.',
+  nameHint: 'You can add your name in Settings, under My cards.',
 
   steps: 'Steps',
   pages: 'Pages',
@@ -451,7 +451,7 @@ const en: Texts = {
   myCards: 'My cards',
   myName: (name) => `My name: ${apart(name)}`,
   writeName: 'Add my name',
-  offline: 'Download for offline use',
+  offline: 'Offline download',
   more: 'More',
 
   parts: 'Parts of the settings',

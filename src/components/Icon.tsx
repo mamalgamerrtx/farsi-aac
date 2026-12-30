@@ -8,7 +8,6 @@ const drawings = {
   /** A question mark in a circle. */
   question: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18ZM9.500 9.700a2.500 2.500 0 1 1 3.700 2.200c-.8.5-1.200.9-1.200 1.900M12 16.800h.01',
   home: 'M4 11.500L12 4.500l8 7M6 10v9.500h4.500v-5h3v5H18V10',
-  name: 'M12 4a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7ZM5 20c.5-3.5 3.200-5.5 7-5.5s6.5 2 7 5.5',
   settings: 'M4 8h7M17 8h3M14 5.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5ZM4 16h2M12 16h8M9 13.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5Z',
   /** A screen with a play sign. */
   video: 'M5.5 5.5h13A2.5 2.5 0 0 1 21 8v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16V8A2.5 2.5 0 0 1 5.5 5.5ZM10 9v6l5-3Z',
@@ -28,6 +27,8 @@ const drawings = {
   up: 'M12 20V5M5.5 11.5L12 5l6.5 6.5',
   /** Farsi starts on the right, so that is the way back. */
   back: 'M9 5l7 7l-7 7',
+  /** A curved arrow to the same side: what was cleared comes back. */
+  restore: 'M15.500 5L20 9.500L15.500 14M20 9.500H10a5 5 0 0 0 0 10h4',
   moon: 'M20 14.2A8.3 8.3 0 0 1 9.8 4a8.3 8.3 0 1 0 10.2 10.2Z',
 }
 export type IconName = keyof typeof drawings
