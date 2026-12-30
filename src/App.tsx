@@ -50,6 +50,7 @@ function noticeFor(problem: Problem, t: Texts): string {
 
 /** What takes the place of the steps for a moment. */
 type OpenPanel = 'history' | 'forms' | 'menu' | 'keyboard' | 'cards' | 'offline' | 'backup' | 'settings' | 'about'
+const settingsPages: (OpenPanel | undefined)[] = ['menu', 'cards', 'offline', 'backup', 'settings', 'about']
 /** The window that is open over everything. */
 type OpenWindow = { window: 'name' } | { window: 'add' } | { window: 'button'; button: PersonalButton; isNew: boolean }
 
@@ -416,7 +417,9 @@ export function App() {
     return () => document.removeEventListener('click', close)
   }, [urgent, held])
 
-  /** On every page, and always speaks. */
+  const inSettings = settingsPages.includes(panel)
+
+  /** On the board and everything that opens from it, and always speaks. */
   const fixed = (id: string, color: 'no' | 'yes' | 'enough' | 'help') => {
     const item = findItem(id)!
     return <button type="button" className={`fixed ${color}`} lang="fa" onClick={() => addWord(item, true)}>{showItem(item, polite).label}</button>
@@ -577,20 +580,23 @@ export function App() {
           </Panel>
         )}
         <nav className="bottom" aria-label={t.fixedButtons}>
-          {fixed('home-no', 'no')}
-          {fixed('home-yes', 'yes')}
-          {fixed('home-enough', 'enough')}
-          {fixed('home-help', 'help')}
-          <Urgent
-            open={urgent}
-            settings={settings}
-            onOpen={setUrgent}
-            onWord={(item) => addWord(item, true)}
-            onAttention={() => {
-              chime()
-              void sayAside([textToken(typed, attention.text)], speakAttention())
-            }}
-          />
+          {/* In the settings there is only «خونه». The others keep their room, so it stays where it was. */}
+          <div className="quick" inert={inSettings}>
+            {fixed('home-no', 'no')}
+            {fixed('home-yes', 'yes')}
+            {fixed('home-enough', 'enough')}
+            {fixed('home-help', 'help')}
+            <Urgent
+              open={urgent}
+              settings={settings}
+              onOpen={setUrgent}
+              onWord={(item) => addWord(item, true)}
+              onAttention={() => {
+                chime()
+                void sayAside([textToken(typed, attention.text)], speakAttention())
+              }}
+            />
+          </div>
           {/* Both names take up room, so the other buttons stay where they are when it changes. */}
           <button type="button" className="fixed more" aria-label={panel ? t.home : t.settings} onClick={homeOrSettings}>
             <span data-shown={!panel}>{t.settings}</span>

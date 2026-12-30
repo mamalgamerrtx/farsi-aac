@@ -205,7 +205,7 @@ it('brings a cleared message back, even after a reload', async () => {
   expect(message()).toBe('من می‌رم')
 })
 
-it('can say no, yes, stop and help from every step and panel, and urgent things always speak', async () => {
+it('can say no, yes, stop and help from every step, and urgent things always speak', async () => {
   const speak = fakeVoice('fa-IR')
   localStorage.setItem('farsi-aac:settings', JSON.stringify({ sayEachWord: false }))
   render(<App />)
@@ -221,14 +221,32 @@ it('can say no, yes, stop and help from every step and panel, and urgent things 
     await press(name)
     await sayFixed()
   }
-  await click('تنظیمات')
-  await sayFixed()
+  await press('کی؟')
   await click('فوری')
   await sayFixed()
   await click('فوری', 'درد دارم')
   expect(speak.mock.lastCall![0].text).toBe('درد دارم')
   await click('توجه لطفاً')
   await vi.waitFor(() => expect(speak.mock.lastCall![0].text).toBe('توجه لطفاً'))
+})
+
+it('has only «خونه» at the bottom of the settings and every page in them', async () => {
+  render(<App />)
+  const bottom = screen.getByRole('navigation', { name: 'دکمه‌های ثابت' })
+  const there = () => [...bottom.querySelectorAll('button')].filter((each) => !each.closest('[inert]')).map((each) => each.getAttribute('aria-label') ?? each.textContent)
+  const all = ['نه', 'آره', 'بسه', 'کمک', 'فوری']
+  expect(there()).toEqual([...all, 'تنظیمات'])
+  await click('تنظیمات')
+  expect(there()).toEqual(['خونه'])
+  for (const page of ['کارت‌های من', 'دانلود آفلاین', 'پشتیبان', 'تنظیمات بیشتر', 'درباره']) {
+    await click(page)
+    expect(there()).toEqual(['خونه'])
+    await click('برگشت')
+  }
+  await click('خونه')
+  expect(there()).toEqual([...all, 'تنظیمات'])
+  await click('کمک', 'همه رو پاک کن', 'تاریخچه')
+  expect(there()).toEqual([...all, 'خونه'])
 })
 
 it('comes back to the same page when a panel closes', async () => {

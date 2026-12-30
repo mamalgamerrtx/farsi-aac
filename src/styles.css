@@ -661,6 +661,11 @@ header {
   gap: 6px;
 }
 
+/* Together only so that they can go together, in the settings. */
+.quick {
+  display: contents;
+}
+
 /* As wide as its word needs, and the rest is shared. */
 .fixed {
   flex: 1 1 auto;
@@ -743,6 +748,11 @@ header {
 
 .fixed.more [data-shown='false'],
 .band [data-shown='false'] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.quick[inert] .fixed {
   visibility: hidden;
   opacity: 0;
 }

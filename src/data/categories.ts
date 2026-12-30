@@ -82,7 +82,7 @@ export const whatCategories = ['food', 'people', 'place', 'things', 'feel', 'ask
 /** «با», «و» and «این» need another word after them, so they don't move on to the verb. */
 export const staysAfter = 'words'
 
-/** The bottom row. These speak at once, from every page. */
+/** The bottom row. These speak at once, from everywhere but the settings. */
 export const alwaysThere = pick('home-no', 'home-yes', 'home-enough', 'home-help')
 
 /** Behind «فوری». «بسه» and «کمک» are always in the bottom row, so they aren't here again. */

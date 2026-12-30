@@ -2,6 +2,13 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.25.0: Only «خونه» in the settings
+
+The settings are for setting things up, so the buttons for talking are out of the way there.
+
+**What changed**
+- On «تنظیمات» and every page inside it, the bottom row has only «خونه», in its usual place. «نه», «آره», «بسه», «کمک» and «فوری» are back as soon as the board is.
+
 ## 0.24.0: A keyboard button in the message box
 
 A shorter «تنظیمات», and the keyboard one press away.
