@@ -16,6 +16,10 @@ A shorter «تنظیمات», and the keyboard one press away.
 - «کیبورد» and «تاریخچه» are no longer in the list of «تنظیمات». «تاریخچه» is on the board, when the message is empty.
 - On the board, «تاریخچه» and «برگردوندن پیام» have swapped places.
 
+**Fixed**
+- After another app, a locked screen or a phone call, the first press could stay silent. It now starts a new sound system in that same press.
+- When a recording could not start, the microphone stayed on. It is turned off again.
+
 ## 0.23.0: A shorter settings list, and icons on the board
 
 What belongs together in «تنظیمات» is together now, and two buttons on the board are easier to recognize.

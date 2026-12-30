@@ -26,15 +26,42 @@ export function setSession(type: 'playback' | 'play-and-record') {
   if (session) session.type = type
 }
 
+/** The page was out of sight since the last tap: another app, a locked screen or a phone call. */
+let wasAway = false
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') wasAway = true
+  })
+}
+
+/**
+ * After that, or after a call that rang over the page, an iPhone may never wake the old sound
+ * system, or say that it runs while nothing is heard. Then the first tap would stay silent.
+ */
+function isLost(audio: AudioContext) {
+  if (audio.state === 'closed' || (audio.state as string) === 'interrupted') return true
+  // A sentence that went on out of sight isn't cut off.
+  return wasAway && (audio.state !== 'running' || playing.length === 0)
+}
+
+function letGo(audio: AudioContext) {
+  context = undefined
+  loaded.clear()
+  if (audio.state !== 'closed') void audio.close().catch(() => undefined)
+}
+
 /** Must run inside a tap: phones allow sound to start only from one. */
 function wakeUp(): AudioContext | undefined {
   if (typeof AudioContext === 'undefined') return undefined
-  if (!context || context.state === 'closed') {
+  // A new one starts in this same tap, so this tap is heard too.
+  if (context && isLost(context)) letGo(context)
+  wasAway = false
+  if (!context) {
     // Without this, an iPhone on silent plays nothing. A person's voice should always work.
     setSession('playback')
     context = new AudioContext()
   }
-  // A phone call or a locked screen pauses it, so ask again on every tap.
+  // It may still be starting, or be paused, so ask again on every tap.
   if (context.state !== 'running') void context.resume().catch(() => undefined)
   return context
 }
@@ -145,11 +172,7 @@ export async function playClips(steps: Step[], delay = 0): Promise<void> {
       await timeLimit(audio.resume(), 1.5)
     } catch (error) {
       // Phones can lose the sound system for good. A new one starts at the next tap.
-      if (context === audio) {
-        context = undefined
-        loaded.clear()
-        void audio.close().catch(() => undefined)
-      }
+      if (context === audio) letGo(audio)
       throw error
     }
     if (mine !== turn) return
@@ -175,6 +198,7 @@ export async function playClips(steps: Step[], delay = 0): Promise<void> {
     else done()
   })
   output.disconnect()
+  if (mine === turn) playing = []
 }
 
 /** Plays a sound that isn't saved yet. `prepare` in the tap before it lets it start later than the tap. */

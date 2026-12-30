@@ -25,13 +25,22 @@ export async function startRecording(): Promise<Recording> {
     setSession('playback')
     throw error
   }
-  const recorder = new MediaRecorder(stream)
   const parts: Blob[] = []
-  recorder.ondataavailable = (event) => parts.push(event.data)
-  const ended = new Promise<void>((done) => {
-    recorder.onstop = () => done()
-  })
-  recorder.start()
+  let recorder: MediaRecorder
+  let ended: Promise<void>
+  try {
+    recorder = new MediaRecorder(stream)
+    recorder.ondataavailable = (event) => parts.push(event.data)
+    ended = new Promise<void>((done) => {
+      recorder.onstop = () => done()
+    })
+    recorder.start()
+  } catch (error) {
+    // Or the microphone would stay on, and an iPhone would go on playing everything as in a phone call.
+    for (const track of stream.getTracks()) track.stop()
+    setSession('playback')
+    throw error
+  }
 
   const close = async () => {
     if (recorder.state !== 'inactive') recorder.stop()

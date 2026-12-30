@@ -11,11 +11,13 @@ class FakeAudio {
   static state = 'running'
   static all: { url: string; at: number; length: number; stopped: boolean; end: () => void }[] = []
   static made = 0
+  static last: FakeAudio | undefined
   state = FakeAudio.state
   currentTime = 0
   destination = {}
   constructor() {
     FakeAudio.made++
+    FakeAudio.last = this
   }
   resume = () => (this.state === 'running' ? Promise.resolve() : new Promise<void>(() => {}))
   close = async () => {
@@ -167,4 +169,42 @@ it('waits until nothing is being said, also when a new sentence takes over', asy
   FakeAudio.all.at(-1)!.end()
   await waiting
   expect(quiet).toBe(true)
+})
+
+/** The person goes to another app and comes back. */
+function goAway() {
+  for (const state of ['hidden', 'visible'] as const) {
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(state)
+    document.dispatchEvent(new Event('visibilitychange'))
+  }
+}
+
+it('is heard at the first tap after another app, though the phone lost the old sound system', async () => {
+  const done = speech.speakMessage(tokens('home-no'))
+  await soon()
+  FakeAudio.all.at(-1)!.end()
+  await done
+  goAway()
+  void speech.speakMessage(tokens('home-i'))
+  await soon()
+  expect(FakeAudio.made).toBe(2)
+  expect(played().at(-1)).toBe('/voice/home-i.mp3?1')
+})
+
+it('is heard at the first tap after a call that interrupted it', async () => {
+  void speech.speakMessage(tokens('home-no'))
+  await soon()
+  FakeAudio.last!.state = 'interrupted'
+  void speech.speakMessage(tokens('home-i'))
+  await soon()
+  expect(played().at(-1)).toBe('/voice/home-i.mp3?1')
+})
+
+it('does not cut off a sentence that went on while the page was out of sight', async () => {
+  void speech.speakMessage(tokens('home-no'))
+  await soon()
+  goAway()
+  tokens('home-i').forEach(speech.prepareToken)
+  await soon()
+  expect(FakeAudio.made).toBe(1)
 })
