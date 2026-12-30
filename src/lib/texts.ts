@@ -51,6 +51,8 @@ const fa = {
   letsGo: 'عالیه! بزن بریم',
   moreHelp: 'منابع بیشتر توی یوتیوب',
   channel: 'دنیای اوتیسم',
+  social: { youtube: 'یوتیوب', instagram: 'اینستاگرام', tiktok: 'تیک‌تاک', telegram: 'تلگرام' },
+  opensOutside: (name: string) => `${name}، بیرون از برنامه باز می‌شه`,
 
   // The message
   message: 'پیام',
@@ -308,6 +310,8 @@ const en: Texts = {
   letsGo: 'Great! Let’s go',
   moreHelp: 'More resources on YouTube',
   channel: 'World of Autism',
+  social: { youtube: 'YouTube', instagram: 'Instagram', tiktok: 'TikTok', telegram: 'Telegram' },
+  opensOutside: (name) => `${name}, opens outside the app`,
 
   message: 'Message',
   write: 'Write a message',

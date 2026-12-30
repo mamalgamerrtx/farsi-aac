@@ -152,6 +152,7 @@ All three say that their numbers are from Iran's civil registry. The registry's 
 | `src/lib/grammar.ts` | Picks the verb form, and what the verb forms do |
 | `src/lib/message.ts` | Add, change, delete, clear and bring back |
 | `src/lib/history.ts` | What was said and written, and when |
+| `src/lib/social.ts` | The channel's pages on YouTube, Instagram, TikTok and Telegram, for the icons at the top of «تنظیمات». Each opens in a new tab |
 | `src/lib/guide.ts` | The steps of the guide, and when the first page shows |
 | `src/lib/arrows.ts` | Moves between buttons with the arrow keys |
 | `src/lib/useWheelPages.ts` | Makes one turn of a wheel one page |

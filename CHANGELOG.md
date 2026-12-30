@@ -2,6 +2,20 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.17.0: The channel's pages in the settings
+
+The other pages of «دنیای اوتیسم» are one press away, beside the language buttons.
+
+**What's new**
+- Four outlined icons at the top of «تنظیمات»: YouTube, Instagram, TikTok and Telegram. They were drawn for this app, in its own colors.
+- Each opens in a new tab, so the board and its message stay as they were.
+
+**Good to know**
+- On the narrowest phones the icons go on a line of their own, so each is still wide enough to press.
+- Not tested in Safari or on a real phone yet.
+
+Went live on December 29, 2026.
+
 ## 0.16.0: Names to pick from
 
 Common Persian first names are ready to pick in «اسم من», so nobody has to record their own.

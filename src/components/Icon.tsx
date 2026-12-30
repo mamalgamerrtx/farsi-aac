@@ -1,4 +1,4 @@
-/** Drawn for this app, in one style: thin round lines. An icon always has its word beside it. */
+/** Drawn for this app, in one style: thin round lines. An icon has its word beside it, or in its name where there is no room. */
 const drawings = {
   language: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18ZM3.2 12h17.6M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18',
   keyboard: 'M4.5 6h15A1.5 1.5 0 0 1 21 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 16.5v-9A1.5 1.5 0 0 1 4.5 6ZM7 10h.01M10.3 10h.01M13.7 10h.01M17 10h.01M8.5 14h7',
@@ -15,6 +15,11 @@ const drawings = {
   /** An arrow into a tray. */
   download: 'M12 4v11M7 10.500L12 15.500l5-5M4.500 16v2.500A1.500 1.500 0 0 0 6 20h12a1.500 1.500 0 0 0 1.500-1.500V16',
   check: 'M5 12.500L10 17.500L19 7',
+  camera: 'M8.500 6.500L10 4.500h4l1.500 2h2A2.500 2.500 0 0 1 20 9v8a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 17V9A2.500 2.500 0 0 1 6.500 6.500ZM12 9.300a3.500 3.500 0 1 0 0 7a3.500 3.500 0 0 0 0-7ZM17 9.500h.01',
+  /** A note of music. */
+  note: 'M9 13.500a3 3 0 1 0 0 6a3 3 0 0 0 0-6ZM12 16.500V4.500c.5 3 2.500 4.700 5.500 5',
+  /** A folded paper plane. */
+  plane: 'M20.500 4.500L3.500 11.300l5.700 2.400L11.500 19.500l2.800-3.700l3.700 2.500ZM9.200 13.700L20.500 4.500',
   down: 'M12 4v15M5.5 12.5L12 19l6.5-6.5',
   up: 'M12 20V5M5.5 11.5L12 5l6.5 6.5',
   moon: 'M20 14.2A8.3 8.3 0 0 1 9.8 4a8.3 8.3 0 1 0 10.2 10.2Z',

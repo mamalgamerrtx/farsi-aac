@@ -14,6 +14,7 @@ import { NameDialog } from './components/NameDialog'
 import { OfflinePanel } from './components/OfflinePanel'
 import { MyCards, Panel, VerbForms } from './components/Panels'
 import { SettingsPanel } from './components/SettingsPanel'
+import { Social } from './components/Social'
 import { Steps, topOf, type Place } from './components/Steps'
 import { Urgent } from './components/Urgent'
 import { Welcome } from './components/Welcome'
@@ -486,7 +487,7 @@ export function App() {
           </Panel>
         )}
         {panel === 'menu' && (
-          <Panel title={t.settings} beside={<Languages onLanguage={setLanguage} />}>
+          <Panel title={t.settings} beside={<Languages onLanguage={setLanguage} />} tools={<Social />}>
             <Menu onChoose={choose} />
           </Panel>
         )}

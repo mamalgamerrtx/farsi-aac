@@ -601,6 +601,22 @@ it('says who makes the app, with the channel, above everything else in «درب�
   expect(board().getByRole('link', { name: /دنیای اوتیسم/ }).getAttribute('href')).toBe('https://www.youtube.com/@donyayeotism')
 })
 
+it('links the pages of the channel beside the languages, each in a new tab', async () => {
+  render(<App />)
+  await click('تنظیمات')
+  const links = () => within(screen.getByRole('group', { name: /دنیای اوتیسم|World of Autism/ })).getAllByRole('link')
+  expect(links().map((link) => link.getAttribute('href'))).toEqual([
+    'https://www.youtube.com/@donyayeotism',
+    'https://www.instagram.com/donyayeotism/',
+    'https://www.tiktok.com/@donyayeotism',
+    'https://t.me/donyayeotism',
+  ])
+  for (const link of links()) expect([link.getAttribute('target'), link.getAttribute('rel')]).toEqual(['_blank', 'noopener noreferrer'])
+  expect(links()[1]!.getAttribute('aria-label')).toBe('اینستاگرام، بیرون از برنامه باز می‌شه')
+  await userEvent.click(screen.getByRole('radio', { name: 'English' }))
+  expect(links()[1]!.getAttribute('aria-label')).toBe('Instagram, opens outside the app')
+})
+
 /** Farsi that is still in an English menu. What is marked as Farsi belongs there: words, names and the way back. */
 const farsiInMenus = () => {
   const left: string[] = []

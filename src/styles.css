@@ -1021,7 +1021,7 @@ header {
 .panel {
   --picture: 64px;
   display: grid;
-  grid-template-rows: 44px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   gap: var(--gap);
   min-height: 0;
 }
@@ -1030,6 +1030,7 @@ header {
   display: flex;
   gap: var(--gap);
   align-items: center;
+  min-height: 44px;
 }
 
 .panel h2 {
@@ -1141,6 +1142,41 @@ header {
 .languages label:has(input:checked) {
   color: var(--on-deep);
   background: var(--deep);
+}
+
+/* Only outlines, without a box, so they don't look like the buttons beside them. */
+.social {
+  display: flex;
+  flex: 1 0 144px;
+  max-width: 176px;
+  margin-inline-start: auto;
+}
+
+/* On the narrowest phones they go under the title, where each stays wide enough to press. */
+.panel-top:has(.social) {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.panel-top:has(.social) h2 {
+  flex: none;
+}
+
+.panel-top i:has(+ .social) {
+  display: none;
+}
+
+.social a {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  height: 44px;
+  color: var(--deep);
+  border-radius: 10px;
+}
+
+.social a:hover {
+  background: var(--pressed);
 }
 
 /* The history */
@@ -1978,6 +2014,14 @@ a.channel {
 
   :root[lang='en'] .category {
     font-size: min(calc(19px * var(--grow)), 22px);
+  }
+}
+
+@media (max-width: 429px) {
+  .panel-top .languages label {
+    min-width: 58px;
+    padding: 0 6px;
+    font-size: 16px;
   }
 }
 
