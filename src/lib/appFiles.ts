@@ -25,16 +25,34 @@ export const useAppFiles = () => useSyncExternalStore(subscribe, () => files)
 const worker = () => (typeof navigator === 'undefined' ? undefined : navigator.serviceWorker)
 const wait = (milliseconds: number) => new Promise<void>((done) => setTimeout(done, milliseconds))
 
-/** Lets the waiting version take over, and opens it. */
-async function open(waiting: ServiceWorker, atMost: number) {
-  let late = false
-  const reloading = new Promise<void>(() => {
-    worker()!.addEventListener('controllerchange', () => late || location.reload(), { once: true })
-  })
-  waiting.postMessage('take over')
-  await Promise.race([reloading, wait(atMost)])
-  late = true
+/** When the screen in index.html appears, in milliseconds after the start. Its style has the same number. */
+const screenAppears = 600
+
+/** After the reload the screen is there from the first moment, so it doesn't go away and come back. */
+function carryOver() {
+  try {
+    sessionStorage.setItem('farsi-aac:updating', 'true')
+  } catch {
+    // Then it waits a moment again.
+  }
 }
+
+/** Lets the waiting version take over, and opens it. Comes back only if that takes too long. */
+const open = (waiting: ServiceWorker, atMost: number) =>
+  new Promise<void>((tooLong) => {
+    const timer = setTimeout(() => {
+      worker()!.removeEventListener('controllerchange', reload)
+      tooLong()
+    }, atMost)
+    function reload() {
+      // From here on nothing may be drawn, or the old board would show for a moment and go away under a finger.
+      clearTimeout(timer)
+      if (performance.now() >= screenAppears) carryOver()
+      location.reload()
+    }
+    worker()!.addEventListener('controllerchange', reload, { once: true })
+    waiting.postMessage('take over')
+  })
 
 export async function openNewVersion() {
   const waiting = (await worker()?.getRegistration())?.waiting
@@ -45,7 +63,11 @@ export async function openNewVersion() {
 export async function newestFirst() {
   try {
     const waiting = (await Promise.race([worker()?.getRegistration(), wait(500)]))?.waiting
-    if (waiting && worker()!.controller) await open(waiting, 2000)
+    if (waiting && worker()!.controller) {
+      // The screen in index.html says that it is an update, if this takes long enough to see it.
+      document.documentElement.setAttribute('data-updating', '')
+      await open(waiting, 2000)
+    }
   } catch {
     // Then it stays as it is.
   }

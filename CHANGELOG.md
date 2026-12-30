@@ -2,6 +2,22 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.13.0: A calm screen while a new version opens
+
+Opening a new version no longer shows an empty page.
+
+**What's new**
+- When the app takes longer than usual to open, a still screen shows its icon and «در حال به‌روزرسانی…», or «در حال باز شدن…» when there is no new version.
+- It is in the language of the menus, and dark in the dark mode. A normal start never shows it, so nobody waits for it.
+
+**Fixed**
+- On a slow device, the old version could show for a moment before the new one opened. Now nothing shows until the new one is there.
+
+**Good to know**
+- Not tested in Safari or on a real phone yet.
+
+Went live on December 29, 2026.
+
 ## 0.12.0: Works without internet
 
 The board opens without internet, and all of its voices can be downloaded for offline use.

@@ -14,12 +14,82 @@
         if (settings.dark) document.documentElement.setAttribute('data-dark', '')
         if (settings.language === 'en') document.documentElement.lang = 'en'
       } catch {}
+      // This page was reloaded for a new version while the screen below was showing. See src/lib/appFiles.ts.
+      try {
+        if (sessionStorage.getItem('farsi-aac:updating')) document.documentElement.setAttribute('data-updating', 'still')
+        sessionStorage.removeItem('farsi-aac:updating')
+      } catch {}
     </script>
+    <style>
+      /* The screen before the board. It is here because nothing else has loaded yet, and it
+         waits a moment first, so that a normal start never shows it. */
+      .opening {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        align-items: center;
+        justify-content: center;
+        font: 500 20px 'Vazirmatn Variable', system-ui, sans-serif;
+        color: #22303a;
+        background: #f2f3f0;
+        animation: opening 0.3s 0.6s both;
+      }
+      .opening svg {
+        width: 96px;
+        height: 96px;
+      }
+      .opening p {
+        margin: 0;
+      }
+      :root[data-dark] .opening {
+        color: #d5dad7;
+        background: #171c1f;
+      }
+      :root[data-dark] .opening svg {
+        opacity: 0.8;
+      }
+      :root[data-updating='still'] .opening {
+        animation: none;
+      }
+      :root:not([data-updating]) .opening .updating,
+      :root[data-updating] .opening .loading-app,
+      :root[lang='en'] .opening [lang='fa'],
+      :root:not([lang='en']) .opening [lang='en'] {
+        display: none;
+      }
+      @keyframes opening {
+        from {
+          opacity: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .opening {
+          animation-duration: 1ms;
+        }
+      }
+    </style>
     <title>Farsi AAC board</title>
     <meta name="description" content="A calm right-to-left Farsi communication board that builds a sentence step by step: who, what, doing what." />
   </head>
   <body>
-    <div id="root"></div>
+    <!-- The first drawing of the app takes the place of what is inside. -->
+    <div id="root">
+      <div class="opening" role="status">
+        <svg viewBox="0 0 512 512" aria-hidden="true">
+          <rect width="512" height="512" rx="112" fill="#235a6b" />
+          <path fill="#fff" d="M136 112h240a48 48 0 0 1 48 48v152a48 48 0 0 1-48 48H252l-78 62a10 10 0 0 1-16-8v-54h-22a48 48 0 0 1-48-48V160a48 48 0 0 1 48-48Z" />
+          <rect x="308" y="192" width="80" height="88" rx="20" fill="#9cc6f2" />
+          <rect x="216" y="192" width="80" height="88" rx="20" fill="#f5dc74" />
+          <rect x="124" y="192" width="80" height="88" rx="20" fill="#a3d6ab" />
+        </svg>
+        <p lang="fa" class="loading-app">در حال باز شدن…</p>
+        <p lang="en" dir="ltr" class="loading-app">Opening…</p>
+        <p lang="fa" class="updating">در حال به‌روزرسانی…</p>
+        <p lang="en" dir="ltr" class="updating">Updating…</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
