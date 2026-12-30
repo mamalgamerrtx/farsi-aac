@@ -860,15 +860,47 @@ header {
   flex: 1 1 auto;
   padding: 0 4px;
   white-space: nowrap;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   font-size: calc(18px * var(--grow));
   font-weight: 500;
   line-height: 1.3;
   background: var(--cat);
   border-radius: 10px;
+}
+
+/* The name and the way back share one place. The one that waits keeps its room. */
+.band [data-shown] {
+  grid-area: 1 / 1;
+}
+
+.band [data-shown='false'] {
+  visibility: hidden;
+}
+
+.way-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85em;
+}
+
+/* Only its middle is drawn on, so it needs little room. */
+.way-back .icon {
+  width: 1.2em;
+  margin-inline: -0.35em -0.2em;
+  stroke-width: 3;
+}
+
+[dir='ltr'] > * > .way-back .icon {
+  transform: scaleX(-1);
+}
+
+/* The smallest phones have no room for the arrow beside the largest letters. */
+@media (max-width: 350px) {
+  .way-back .icon {
+    display: none;
+  }
 }
 
 .band [aria-current] {

@@ -22,6 +22,8 @@ const drawings = {
   plane: 'M20.500 4.500L3.500 11.300l5.700 2.400L11.500 19.500l2.800-3.700l3.700 2.500ZM9.200 13.700L20.500 4.500',
   down: 'M12 4v15M5.5 12.5L12 19l6.5-6.5',
   up: 'M12 20V5M5.5 11.5L12 5l6.5 6.5',
+  /** Farsi starts on the right, so that is the way back. */
+  back: 'M9 5l7 7l-7 7',
   moon: 'M20 14.2A8.3 8.3 0 0 1 9.8 4a8.3 8.3 0 1 0 10.2 10.2Z',
 }
 export type IconName = keyof typeof drawings

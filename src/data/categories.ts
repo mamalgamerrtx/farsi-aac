@@ -72,6 +72,11 @@ export const firstWords: Record<'who' | 'do', Item[]> = {
   who: pick('home-i', 'home-you-informal', 'home-he-she', 'home-we', 'home-you-polite', 'home-they'),
   do: pick('home-verb-want', 'home-verb-like', 'home-verb-can', 'home-verb-go', 'home-verb-have', 'home-verb-be'),
 }
+/** «آدم‌های دیگه», behind the six of «کی؟»: everyone but those six. From «چی؟» the category has them all. */
+export const otherPeople: Category = {
+  ...findCategory('people'),
+  parts: findCategory('people').parts.map((part) => part.filter((item) => !firstWords.who.includes(item))),
+}
 export const whatCategories = ['food', 'people', 'place', 'things', 'feel', 'ask', 'words', mine].map(findCategory)
 
 /** «با», «و» and «این» need another word after them, so they don't move on to the verb. */

@@ -77,6 +77,9 @@ const fa = {
   page: (page: string) => `صفحه ${page}`,
   category: (name: string) => `دسته ${name}`,
   morePeople: 'آدم‌های دیگه',
+  /** On the button of a step, while one of its categories is open. */
+  goBack: 'برگشت',
+  backTo: (step: string) => `برگشت به «${step}»`,
   moreActions: 'کارهای دیگه',
   fixedButtons: 'دکمه‌های ثابت',
   urgent: 'فوری',
@@ -334,6 +337,8 @@ const en: Texts = {
   page: (page) => `Page ${page}`,
   category: (name) => `Category: ${name}`,
   morePeople: 'More people',
+  goBack: 'Back',
+  backTo: (step) => `Back to “${step}”`,
   moreActions: 'More actions',
   fixedButtons: 'Always here',
   urgent: 'Urgent',

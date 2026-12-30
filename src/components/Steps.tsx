@@ -1,5 +1,6 @@
-import { findCategory, firstWords, steps, whatCategories, type Step } from '../data/categories'
+import { findCategory, firstWords, otherPeople, steps, whatCategories, type Step } from '../data/categories'
 import { nameIn, useLanguage, useTexts } from '../lib/texts'
+import { Icon } from './Icon'
 import { CategoryButton, Grid, hue, Pages, Word, type Words } from './Words'
 
 /** Where the person is: a step, and the category that is open in it. */
@@ -27,7 +28,9 @@ export function Steps({ words, place, onPlace }: Props) {
 
   let body
   if (category) {
-    body = <Pages key={category} words={words} category={findCategory(category)} page={place.page} onPage={(page) => onPlace({ ...place, page })} />
+    // From «کی؟», the six that it starts with don't come again.
+    const shown = step === 'who' ? otherPeople : findCategory(category)
+    body = <Pages key={category} words={words} category={shown} page={place.page} onPage={(page) => onPlace({ ...place, page })} />
   } else if (step === 'what') {
     body = (
       <div className="categories" data-arrows>
@@ -54,12 +57,27 @@ export function Steps({ words, place, onPlace }: Props) {
   return (
     <main className="steps tinted" style={hue(shownHue)}>
       <nav className="band" aria-label={t.steps} data-arrows>
-        {steps.map((each) => (
-          <button key={each.id} type="button" dir={t.dir} aria-label={nameIn(language, each)} style={hue(each.hue)} aria-current={each.id === step ? 'step' : undefined} onClick={() => onPlace(topOf(each.id))}>
-            {nameIn(language, each)}
-            {settings.showEnglish && language !== 'en' && <small lang="en" dir="ltr">{each.english}</small>}
-          </button>
-        ))}
+        {steps.map((each) => {
+          const name = nameIn(language, each)
+          const isNow = each.id === step
+          // With a category open, the step's own button leads back to where the step starts.
+          const back = isNow && !!place.category
+          return (
+            <button key={each.id} type="button" dir={t.dir} aria-label={back ? t.backTo(name) : name} style={hue(each.hue)} aria-current={isNow ? 'step' : undefined} onClick={() => onPlace(topOf(each.id))}>
+              <span data-shown={!back}>
+                {name}
+                {settings.showEnglish && language !== 'en' && <small lang="en" dir="ltr">{each.english}</small>}
+              </span>
+              {/* Its room is always there, so no button changes its size. The phrases open at once and have no way back. */}
+              {each.id !== 'phrases' && (
+                <span data-shown={back}>
+                  <span className="way-back"><Icon name="back" />{t.goBack}</span>
+                  {settings.showEnglish && language !== 'en' && <small lang="en" dir="ltr">Back</small>}
+                </span>
+              )}
+            </button>
+          )
+        })}
       </nav>
       {body}
     </main>

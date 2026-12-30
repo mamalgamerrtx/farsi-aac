@@ -2,6 +2,14 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.18.0: More people, and a way back
+
+«آدم‌های دیگه» goes straight to the other people, and every category has a clear way back.
+
+**What's new**
+- «آدم‌های دیگه» starts with «خودم», «مامان» and «بابا». The six people of the first page, from «من» to «اونا», don't come again there. Under «چی؟ / کجا؟», «آدم‌ها» still has everyone.
+- While a category is open, the button of its step, «کی؟», «چی؟ / کجا؟» or «چیکار؟», says «برگشت» and leads back to where that step starts. The other steps keep their names.
+
 ## 0.17.0: The channel's pages in the settings
 
 The other pages of «دنیای اوتیسم» are one press away, beside the language buttons.

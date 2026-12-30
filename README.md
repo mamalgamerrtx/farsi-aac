@@ -20,6 +20,7 @@ To try it on a phone on the same Wi-Fi, run `npm run dev -- --host` and open the
 ## The board
 
 - **Steps:** «کی؟», «چی؟ / کجا؟», «چیکار؟» and «جمله‌ها». A word moves on to the next step. Any step can be pressed at any time or skipped, «یکی یکی پاک کن» goes back to the step of the deleted word, and settings can turn the moving off.
+- **The way back:** while a category is open, the button of its step says «برگشت» and leads back to where the step starts. «آدم‌های دیگه» leaves out the six people that «کی؟» starts with. The same category under «چی؟ / کجا؟» has them all, because «با من» is made there.
 - **White speaks, color opens.** Every white button says something. Every colored button opens a category or a page. The bottom row is the exception: «نه» is red, «آره» is green, «بسه» is yellow, «کمک» is blue, and all four speak.
 - **Nothing that can't be used is shown.** Its place stays empty, so nothing else moves.
 - **Pages:** a category shows a few words at a time. Scrolling with a mouse, a trackpad or a finger goes down one whole page at a time, so a word is in the same place every time. A number leads straight to each page, for people who can't scroll.

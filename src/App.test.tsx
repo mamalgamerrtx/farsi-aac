@@ -17,7 +17,7 @@ beforeEach(() => {
 const button = (name: string | RegExp) => screen.getByRole('button', { name })
 const board = () => within(screen.getByRole('main'))
 const message = () => screen.getByRole('group', { name: 'پیام' }).querySelector('[aria-live]')!.textContent
-const step = () => within(screen.getByRole('navigation', { name: 'قدم‌ها' })).getAllByRole('button').find((each) => each.getAttribute('aria-current'))!.textContent
+const step = () => within(screen.getByRole('navigation', { name: 'قدم‌ها' })).getAllByRole('button').find((each) => each.getAttribute('aria-current'))!.querySelector('span')!.textContent
 const press = async (...names: string[]) => {
   for (const name of names) await userEvent.click(board().getByRole('button', { name }))
 }
@@ -104,8 +104,49 @@ it('stays with the small words, which need another word after them', async () =>
   render(<App />)
   await press('من', 'دسته کلمه‌ها', 'با')
   expect(step()).toBe('چی؟ / کجا؟')
-  await press('چی؟ / کجا؟', 'دسته آدم‌ها', 'مامان', 'می‌رم')
+  await press('برگشت به «چی؟ / کجا؟»', 'دسته آدم‌ها', 'مامان', 'می‌رم')
   expect(message()).toBe('من با مامان می‌رم')
+})
+
+it('starts the other people after the six of «کی؟», which come back with «برگشت»', async () => {
+  for (const size of ['normal', 'large', 'largest']) {
+    localStorage.setItem('farsi-aac:settings', JSON.stringify({ size }))
+    const { container, unmount } = render(<App />)
+    await press('آدم‌های دیگه')
+    const names = [...container.querySelectorAll('.scroller button')].map((each) => each.textContent)
+    expect(names.slice(0, 3)).toEqual(['خودم', 'مامان', 'بابا'])
+    for (const first of ['من', 'تو', 'اون', 'ما', 'شما', 'اونا']) expect(names).not.toContain(first)
+    await press('صفحه ۲', 'برگشت به «کی؟»')
+    expect([...container.querySelectorAll('.first .word')].map((each) => each.textContent)).toEqual(['من', 'تو', 'اون', 'ما', 'شما', 'اونا'])
+    expect(message()).toBe('')
+    unmount()
+  }
+})
+
+it('keeps everyone together under «چی؟ / کجا؟», where the six have no other place', async () => {
+  const { container } = render(<App />)
+  await press('چی؟ / کجا؟', 'دسته آدم‌ها')
+  expect([...container.querySelectorAll('.scroller button')].slice(0, 8).map((each) => each.textContent)).toEqual(['من', 'تو', 'اون', 'ما', 'شما', 'اونا', 'خودم', 'مامان'])
+})
+
+it('turns the button of a step into «برگشت» while one of its categories is open', async () => {
+  render(<App />)
+  const names = () => within(screen.getByRole('navigation', { name: 'قدم‌ها' })).getAllByRole('button').map((each) => each.getAttribute('aria-label'))
+  const steps = ['کی؟', 'چی؟ / کجا؟', 'چیکار؟', 'جمله‌ها']
+  expect(names()).toEqual(steps)
+  await press('چی؟ / کجا؟', 'دسته خوراکی‌ها')
+  // The other steps keep their names, and lead to where they always do.
+  expect(names()).toEqual(['کی؟', 'برگشت به «چی؟ / کجا؟»', 'چیکار؟', 'جمله‌ها'])
+  await press('برگشت به «چی؟ / کجا؟»')
+  expect(names()).toEqual(steps)
+  expect(board().getByRole('button', { name: 'دسته خوراکی‌ها' })).toBeDefined()
+  await press('چیکار؟', 'کارهای دیگه')
+  expect(names()[2]).toBe('برگشت به «چیکار؟»')
+  await press('کی؟')
+  expect(names()).toEqual(steps)
+  // The phrases open at once, so there is nothing to go back to.
+  await press('جمله‌ها')
+  expect(names()).toEqual(steps)
 })
 
 it('reaches every word and phrase, at every button size', async () => {
@@ -114,7 +155,7 @@ it('reaches every word and phrase, at every button size', async () => {
     localStorage.setItem('farsi-aac:settings', JSON.stringify({ size }))
     const { container, unmount } = render(<App />)
     const seen = new Set<string>()
-    const tap = async (name: string) => userEvent.click(board().getByRole('button', { name }))
+    const tap = async (name: string | RegExp) => userEvent.click(board().getByRole('button', { name }))
     const look = () => container.querySelectorAll('.word').forEach((word) => seen.add(word.getAttribute('aria-label') ?? ''))
     const lookThrough = async () => {
       look()
@@ -131,7 +172,7 @@ it('reaches every word and phrase, at every button size', async () => {
     await tap('جمله‌ها')
     await lookThrough()
     for (const name of ['خوراکی‌ها', 'آدم‌ها', 'جا و زمان', 'چیزها', 'حس و بدن', 'سؤال‌ها', 'کلمه‌ها', 'کارت‌های من']) {
-      await tap('چی؟ / کجا؟')
+      await tap(/چی؟ . کجا؟/)
       await tap(`دسته ${name}`)
       await lookThrough()
     }
@@ -353,7 +394,7 @@ it('still shows the buttons that were made on the phase 4 board', async () => {
   const lastPage = async () => userEvent.click(within(screen.getByRole('navigation', { name: 'صفحه‌ها' })).getAllByRole('button').at(-1)!)
   await press('چی؟ / کجا؟', 'دسته حس و بدن')
   await lastPage()
-  await press('زخم', 'چی؟ / کجا؟', 'دسته کارت‌های من')
+  await press('زخم', 'برگشت به «چی؟ / کجا؟»', 'دسته کارت‌های من')
   await lastPage()
   await press('قطار')
   expect(message()).toBe('زخم قطار')
