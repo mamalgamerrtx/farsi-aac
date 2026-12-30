@@ -121,13 +121,25 @@ interface Speech {
   steps: SpokenPart[]
 }
 
+let speaking: Promise<unknown> = Promise.resolve()
+
+/** Resolves when nothing is being said, also when more was said in the meantime. */
+export async function whenQuiet() {
+  for (let now; now !== speaking; ) {
+    now = speaking
+    await now
+  }
+}
+
 /** Call it from a tap. Resolves when it is over, with a problem if nothing was heard. */
 function speak(speech: Speech, delay = 0): Promise<Problem | undefined> {
   stopSpeaking()
   const interrupted = new Promise<undefined>((done) => {
     interrupt = () => done(undefined)
   })
-  return Promise.race([play(speech, delay), interrupted])
+  const spoken = Promise.race([play(speech, delay), interrupted])
+  speaking = spoken
+  return spoken
 }
 
 async function play({ text, steps }: Speech, delay: number): Promise<Problem | undefined> {

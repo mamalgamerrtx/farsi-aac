@@ -164,7 +164,6 @@ const fa = {
   deleteVoicesSure: 'پاک بشن؟ صداهای ردیف پایین و «فوری» می‌مونن. بقیه رو هر وقت بخوای می‌تونی دوباره دانلود کنی.',
   yesDeleteVoices: 'آره، پاکشون کن',
   keepVoices: 'نه، بمونن',
-  openNewVersion: 'نسخه‌ی تازه آماده‌ست. بازش کن',
   onIPhone: 'روی آیفون',
   whyHomeScreen: 'برنامه رو بذار روی صفحه‌ی اصلی گوشی. وگرنه اگه یه هفته بازش نکنی، سافاری ممکنه همه چیزش رو پاک کنه.',
   homeScreenSteps: [
@@ -174,7 +173,20 @@ const fa = {
     'از این به بعد برنامه رو از روی صفحه‌ی اصلی باز کن، و صداها رو هم اونجا دانلود کن.',
   ],
   startsEmpty: 'برنامه‌ی روی صفحه‌ی اصلی از اول شروع می‌کنه. کارت‌ها و تاریخچه‌ای که توی سافاری داری اونجا نیستن. اول اینجا از «پشتیبان» یه فایل بساز، بعد اونجا برش گردون.',
+
+  // The update button
+  update: 'به‌روزرسانی',
   version: (version: string) => `نسخه‌ی ${version}`,
+  updates: {
+    checking: 'دارم دنبال نسخه‌ی تازه می‌گردم…',
+    downloading: 'نسخه‌ی تازه داره دانلود می‌شه…',
+    ready: 'نسخه‌ی تازه آماده‌ست. بزن تا باز بشه',
+    opening: 'نسخه‌ی تازه داره باز می‌شه…',
+    newest: 'تازه‌ترین نسخه رو داری',
+    'no-internet': 'اینترنت وصل نشد. دوباره بزن',
+    failed: 'به‌روز نشد. دوباره بزن',
+    'always-newest': 'این مرورگر همیشه تازه‌ترین نسخه رو باز می‌کنه',
+  },
 
   // The backup
   backup: 'پشتیبان',
@@ -473,7 +485,6 @@ const en: Texts = {
   deleteVoicesSure: 'Delete them? The voices of the bottom row and “Urgent” stay. You can download the others again at any time.',
   yesDeleteVoices: 'Yes, delete them',
   keepVoices: 'No, keep them',
-  openNewVersion: 'A new version is ready. Open it',
   onIPhone: 'On an iPhone',
   whyHomeScreen: 'Put the app on your Home Screen. Otherwise Safari may delete everything in it after a week without use.',
   homeScreenSteps: [
@@ -483,7 +494,19 @@ const en: Texts = {
     'From now on, open the app from the Home Screen, and download the voices there too.',
   ],
   startsEmpty: 'The app on the Home Screen starts fresh. Cards and history that you have in Safari aren’t there. Make a file with “Backup” here first, then bring it back there.',
+
+  update: 'Update',
   version: (version) => `Version ${version}`,
+  updates: {
+    checking: 'Looking for a new version…',
+    downloading: 'Downloading the new version…',
+    ready: 'A new version is ready. Press to open it',
+    opening: 'Opening the new version…',
+    newest: 'You have the newest version',
+    'no-internet': 'No internet connection. Try again',
+    failed: 'The update didn’t work. Try again',
+    'always-newest': 'This browser always opens the newest version',
+  },
 
   backup: 'Backup',
   backupWhat: 'Your cards, pictures, recordings, name and settings are saved in one file. If the app gets deleted or you change devices, that file brings them back.',

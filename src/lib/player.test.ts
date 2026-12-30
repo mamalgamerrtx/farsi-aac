@@ -155,3 +155,16 @@ it('says that it is the internet when a clip is not on the device', async () => 
   expect(await speech.speakMessage(tokens('home-no'))).toEqual({ kind: 'offline' })
   expect(played()).toEqual([])
 })
+
+it('waits until nothing is being said, also when a new sentence takes over', async () => {
+  void speech.speakMessage(tokens('home-no'))
+  await soon()
+  let quiet = false
+  const waiting = speech.whenQuiet().then(() => (quiet = true))
+  void speech.speakMessage(tokens('home-i'))
+  await soon()
+  expect(quiet).toBe(false)
+  FakeAudio.all.at(-1)!.end()
+  await waiting
+  expect(quiet).toBe(true)
+})

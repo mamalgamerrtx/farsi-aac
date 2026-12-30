@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { openNewVersion, useAppFiles } from '../lib/appFiles'
+import { useAppFiles } from '../lib/appFiles'
 import { useTexts } from '../lib/texts'
 import { deleteVoices, downloadVoices, megabytesLeft, stopDownload, useVoices } from '../lib/voices'
 import { Icon } from './Icon'
@@ -12,7 +12,7 @@ const onHomeScreen = () =>
 /** What works without internet, and the button that adds the rest of the voices. */
 export function OfflinePanel() {
   const t = useTexts()
-  const { offline, newVersion } = useAppFiles()
+  const { offline } = useAppFiles()
   const voices = useVoices()
   const [sure, setSure] = useState(false)
   const { saved, all, loading, problem, wanted } = voices
@@ -21,8 +21,6 @@ export function OfflinePanel() {
   const ready = offline === 'ready' && voices.help
   return (
     <div className="list offline" dir={t.dir}>
-      {newVersion && <button type="button" className="opens" onClick={() => void openNewVersion()}>{t.openNewVersion}</button>}
-
       <p className="state" data-ready={ready}>
         {ready && <Icon name="check" />}
         <span>{offline === 'no' ? t.cannotOpenOffline : ready ? t.worksOffline : t.gettingReady}</span>
@@ -77,7 +75,6 @@ export function OfflinePanel() {
           <p>{t.startsEmpty}</p>
         </>
       )}
-      <p className="credits">{t.version(__APP_VERSION__)}</p>
     </div>
   )
 }

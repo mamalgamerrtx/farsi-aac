@@ -2,6 +2,22 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.21.0: An update button
+
+One press gets the newest version.
+
+**What's new**
+- «به‌روزرسانی» is the last row of «تنظیمات». It looks for a new version, downloads it and opens it, and says how far it is.
+- It shows the version of the app. When a new one is already waiting, it turns green.
+- It lets a sentence finish before it opens the new version. The message, the cards and everything else stay as they are.
+- It replaces the version number and the button for a new version in «دانلود برای آفلاین».
+
+**Good to know**
+- New versions still come by themselves too. Without the button, a new one opens at the next start.
+- Not tested in Safari or on a real phone yet.
+
+Went live on December 29, 2026.
+
 ## 0.20.0: A backup in one file
 
 Cards, photos and recordings can be saved in a file, and brought back on the same phone or a new one.

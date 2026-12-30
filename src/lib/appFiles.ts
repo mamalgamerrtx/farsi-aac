@@ -6,11 +6,11 @@ import { useSyncExternalStore } from 'react'
 interface AppFiles {
   /** no: this browser can't do it. saving: the first time, or after the browser cleared its data. */
   offline: 'no' | 'saving' | 'ready'
-  /** A newer version is on the device and waits for the next start. */
-  newVersion: boolean
+  /** Where the update button is. ready: a newer version is on the device and waits for the next start. */
+  update?: 'checking' | 'downloading' | 'ready' | 'opening' | 'newest' | 'no-internet' | 'failed' | 'always-newest'
 }
 
-let files: AppFiles = { offline: 'saving', newVersion: false }
+let files: AppFiles = { offline: 'saving' }
 const listeners = new Set<() => void>()
 function set(change: Partial<AppFiles>) {
   files = { ...files, ...change }
@@ -54,9 +54,57 @@ const open = (waiting: ServiceWorker, atMost: number) =>
     waiting.postMessage('take over')
   })
 
+/** What it finds is for this moment only. A version that is waiting still is, the next time someone looks. */
+export function forgetAnswer() {
+  if (files.update === 'newest' || files.update === 'no-internet' || files.update === 'failed') set({ update: undefined })
+}
+
+/** Resolves when the version is on the device, and throws when it doesn't get there. */
+const downloaded = (next: ServiceWorker) =>
+  new Promise<void>((done, fail) => {
+    const look = () => {
+      if (next.state === 'installed') done()
+      else if (next.state === 'redundant') fail(new Error('The download broke off.'))
+    }
+    next.addEventListener('statechange', look)
+    look()
+  })
+
+/** Asks the server for a newer version and gets it. True when there is one to open. */
+export async function findNewVersion(): Promise<boolean> {
+  if (files.update === 'checking' || files.update === 'downloading' || files.update === 'opening') return false
+  const registration = await worker()?.getRegistration().catch(() => undefined)
+  // Without a service worker, or before it has saved anything, the page comes from the server.
+  if (!registration?.active) {
+    set({ update: 'always-newest' })
+    return false
+  }
+  set({ update: 'checking' })
+  // It may fail, and there can still be one from before.
+  const reached = await Promise.race([registration.update().then(() => true, () => false), wait(20_000).then(() => false)])
+  if (registration.installing) {
+    set({ update: 'downloading' })
+    // An older one that waits is as good as this one if the download breaks off.
+    const arrived = await downloaded(registration.installing).then(() => true, () => false)
+    if (!arrived && !registration.waiting) {
+      set({ update: 'failed' })
+      return false
+    }
+  }
+  if (registration.waiting) {
+    set({ update: 'ready' })
+    return true
+  }
+  set({ update: reached ? 'newest' : 'no-internet' })
+  return false
+}
+
 export async function openNewVersion() {
-  const waiting = (await worker()?.getRegistration())?.waiting
+  set({ update: 'opening' })
+  const waiting = (await worker()?.getRegistration().catch(() => undefined))?.waiting
   if (waiting) await open(waiting, 10_000)
+  // Still here, so it didn't open.
+  set({ update: 'failed' })
 }
 
 /** Before anything is drawn. If it takes too long, the version from last time opens. */
@@ -84,7 +132,8 @@ export async function keepAppFiles(onNewVersion: () => void) {
     const arrived = () => {
       // Without a controller this is the first version, not a newer one.
       if (!registration.waiting || !worker()!.controller) return
-      set({ newVersion: true })
+      // The button may be on its way with it already.
+      if (files.update !== 'opening') set({ update: 'ready' })
       onNewVersion()
     }
     const follow = (installing: ServiceWorker | null) => installing?.addEventListener('statechange', arrived)

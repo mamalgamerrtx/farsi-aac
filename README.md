@@ -80,7 +80,8 @@ The two buttons beside the title of «تنظیمات» change the language of ev
 - **Voices for help:** «نه», «آره», «بسه», «کمک» and everything behind «فوری» are always saved. Nobody has to press anything.
 - **The other voices:** «تنظیمات» › «دانلود برای آفلاین» downloads them, about 15 MB. Only that button starts it. It can be stopped, it goes on where it was, and after an update it gets only the clips that are new or remade.
 - **A word that isn't saved** is said by the device's own Farsi voice. Without one, the app says that there is no internet. As always, it never says only a part of a sentence.
-- **A new version** arrives in the background and opens at the next start, never in the middle of a sentence. So the first visit after an update still shows the old one. The offline page shows the version, and a button when a newer one is waiting.
+- **A new version** arrives in the background and opens at the next start, never in the middle of a sentence. So the first visit after an update still shows the old one.
+- **«به‌روزرسانی»**, the last row of «تنظیمات», doesn't wait for that. One press looks for a newer version, downloads it and opens it, and the row says how far it is and which version this is. It lets a sentence finish first, and if something else was opened in the meantime, it only says that the new version is ready.
 - **A slow start** shows a still screen with the icon and «در حال به‌روزرسانی…» or «در حال باز شدن…», after 0.6 seconds. It is in `index.html`, because nothing else has loaded by then.
 - **On an iPhone**, Safari may delete a page's data after seven days of use without visiting it. An app on the Home Screen has its own count of days, so it shouldn't happen there. But it also starts fresh: cards and history from Safari don't move to it.
 
@@ -192,6 +193,7 @@ All three say that their numbers are from Iran's civil registry. The registry's 
 | `voice/` | The voice maker. It never goes into the app |
 | `src/sw.ts` | The service worker: saves the app's files, so it opens without internet |
 | `src/lib/appFiles.ts` | Starts the service worker, and decides when a new version opens |
+| `src/components/UpdateRow.tsx` | The update button |
 | `src/lib/voices.ts` | Which voices are saved on the device, and the download |
 | `src/lib/voiceStore.ts` | The saved voices themselves |
 | `src/lib/packs.ts`, `scripts/voice-packs.ts` | The packs that make the download quick |

@@ -22,6 +22,8 @@ const drawings = {
   note: 'M9 13.500a3 3 0 1 0 0 6a3 3 0 0 0 0-6ZM12 16.500V4.500c.5 3 2.500 4.700 5.500 5',
   /** A folded paper plane. */
   plane: 'M20.500 4.500L3.500 11.300l5.700 2.400L11.500 19.500l2.800-3.700l3.700 2.500ZM9.200 13.700L20.500 4.500',
+  /** An arrow that goes around. */
+  update: 'M19.500 12a7.500 7.500 0 1 1-2.200-5.300L19.500 9M19.500 4.500V9H15',
   down: 'M12 4v15M5.5 12.5L12 19l6.5-6.5',
   up: 'M12 20V5M5.5 11.5L12 5l6.5 6.5',
   /** Farsi starts on the right, so that is the way back. */

@@ -1264,6 +1264,35 @@ header {
   text-overflow: ellipsis;
 }
 
+.update-row {
+  flex: none;
+  max-height: none;
+  min-height: 56px;
+  padding-block: 6px;
+  background: none;
+  border: 1.5px solid var(--plain);
+}
+
+.update-row > span {
+  overflow: visible;
+}
+
+.update-row small {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--soft);
+}
+
+.update-row[data-ready='true'] {
+  background: var(--yes);
+  border-color: var(--yes);
+}
+
+.update-row[data-ready='true'] small {
+  color: inherit;
+}
+
 .languages {
   display: flex;
   flex: none;
