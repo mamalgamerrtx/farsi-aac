@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
+import { about } from '../src/data/about.ts'
+import { fillAbout } from './about-page.ts'
 
 const site = 'https://farsi-aac.vercel.app/'
 const pages = ['index.html', 'about.html'].map((file) => ({
@@ -18,6 +20,17 @@ test('each page says what it is in Farsi, and its own address', () => {
     expect(page.querySelector('link[rel=canonical]')?.getAttribute('href')).toBe(address)
     expect(meta(page, 'og:url')).toBe(address)
   }
+})
+
+test('about.html gets the whole text of the app, in both languages', () => {
+  const page = new DOMParser().parseFromString(fillAbout(readFileSync('about.html', 'utf8')), 'text/html')
+  const shown = page.body.textContent!.replace(/\s+/g, ' ')
+  for (const { title, lead, parts } of Object.values(about)) {
+    for (const text of [title, lead, ...parts.flatMap((part) => [part.title, part.text, part.then ?? '', ...(part.steps ?? []).flat(), ...(part.points ?? [])])]) {
+      expect(shown).toContain(text.replace(/[\u2068\u2069]/g, ''))
+    }
+  }
+  for (const file of ['index.html', 'about.html']) expect(fillAbout(readFileSync(file, 'utf8'))).not.toContain('<!-- about:')
 })
 
 test('the picture under a shared link is there, and as big as the pages say', () => {

@@ -1853,9 +1853,45 @@ header:not(:has(.tools > button:not([data-leaving]))) ~ .at-box {
   cursor: default;
 }
 
-.list .about-me {
+.list .about-title {
   font-size: 22px;
   color: var(--ink);
+}
+
+.about-gooya :is(ol, ul) {
+  margin: 0;
+  padding-block: 4px;
+  padding-inline: 28px 6px;
+}
+
+.about-gooya ol:lang(fa) {
+  list-style: persian;
+}
+
+.about-gooya section {
+  padding-top: 8px;
+}
+
+.about-gooya li {
+  padding: 3px 0;
+}
+
+/* Like a message in its box. */
+.about-gooya .sample-sentence {
+  display: flex;
+  gap: 6px;
+  width: fit-content;
+  margin: 8px 6px;
+  padding: 8px;
+  background: var(--white);
+  border-radius: var(--round);
+}
+
+.about-gooya .sample-sentence span {
+  padding: 4px 12px;
+  font-weight: 500;
+  background: var(--plain);
+  border-radius: 8px;
 }
 
 a.channel {
@@ -1874,14 +1910,6 @@ a.channel {
 .channel .icon {
   margin-inline-end: 8px;
   vertical-align: -7px;
-}
-
-/* As easy to press as a button. */
-.what-it-is {
-  display: inline-block;
-  padding: 10px 0;
-  font-weight: 500;
-  color: var(--link);
 }
 
 /* Each address stays whole, reads from left to right, and can be selected to copy it. */

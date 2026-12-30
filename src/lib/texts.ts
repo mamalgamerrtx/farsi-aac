@@ -132,20 +132,20 @@ const fa = {
   sizes: { normal: 'معمولی', large: 'بزرگ', largest: 'خیلی بزرگ' },
   letters: 'حرف‌های کیبورد',
   layouts: { standard: 'معمولی', alphabet: 'الفبایی' },
-  // Who makes the app. It stands above the rest of «درباره».
+  // Who makes the app. It stands at the top of «درباره».
   aboutMe: 'سلام، من مهیارم.',
   whatIMake: 'این برنامه رو برای فارسی‌زبان‌هایی می‌سازم که حرف نمی‌زنن یا حرف زدن براشون سخته، تا راحت‌تر بتونن حرفشون رو برسونن.',
   myChannel: 'یه کانال یوتیوب هم دارم به اسم «دنیای اوتیسم». اونجا با انیمیشن‌های ساده و به فارسی درباره‌ی اوتیسم و ADHD توی بزرگسالی و تشخیص دیرهنگام حرف می‌زنم.',
   /** Around the email address and the Telegram name. */
   contact: ['برای ارتباط با ادمین به ایمیل', 'ایمیل بزنید یا به تلگرام', 'پیام بدهید.'],
+  // What comes under this is in data/about.ts.
   aboutApp: 'درباره‌ی «گویا»',
-  whatItIs: '«گویا» چیه و چطور کار می‌کنه؟',
+  voiceAndCredits: 'صدا و منبع‌ها',
   voiceDone: 'صدای برنامه کامله.',
   voiceNone: 'صدای خود برنامه هنوز ساخته نشده.',
   voicePart: (ready: string, all: string) => `${ready} از ${all} صدای برنامه آماده‌ست.`,
   deviceVoice: 'هر چی صدای آماده نداره، صدای فارسی این دستگاه می‌گه:',
   noDeviceVoice: 'این دستگاه صدای فارسی نداره. چیزی که صدای آماده یا ضبط‌شده نداره، فقط نوشته می‌شه.',
-  onlyHere: 'کارت‌ها، عکس‌ها، صداها و تاریخچه‌ی تو فقط توی همین مرورگر می‌مونن. از «پشتیبان» توی تنظیمات می‌تونی توی یه فایل نگهشون داری.',
 
   // Without internet
   worksOffline: 'برنامه، عکس‌ها و صدای «نه»، «آره»، «بسه»، «کمک» و «فوری» بدون اینترنت هم کار می‌کنن.',
@@ -490,13 +490,12 @@ const en: Texts = {
   myChannel: 'I also have a YouTube channel called World of Autism. With simple animations, in Farsi, I talk about autism and ADHD in adults and about late diagnosis.',
   contact: ['To contact the admin, send an email to', 'or a message on Telegram to', '.'],
   aboutApp: 'About Gooya',
-  whatItIs: 'What is Gooya, and how does it work?',
+  voiceAndCredits: 'Voice and credits',
   voiceDone: 'The app’s voice is complete.',
   voiceNone: 'The app’s own voice isn’t made yet.',
   voicePart: (ready, all) => `${ready} of ${all} sounds of the app’s voice are ready.`,
   deviceVoice: 'What has no recorded sound is said by this device’s Farsi voice:',
   noDeviceVoice: 'This device has no Farsi voice. What has no recorded sound is only shown as text.',
-  onlyHere: 'Your cards, pictures, sounds and history stay in this browser only. “Backup” in Settings keeps them in a file.',
 
   worksOffline: `The app, its pictures and the voices for ${apart('نه')} (no), ${apart('آره')} (yes), ${apart('بسه')} (enough), ${apart('کمک')} (help) and “Urgent” work without internet too.`,
   gettingReady: 'Getting the app ready to work without internet. Keep it open for a moment.',

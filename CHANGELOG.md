@@ -2,6 +2,15 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.27.0: «درباره» says what «گویا» is
+
+**What's new**
+- «درباره» in the settings says what AAC is, who «گویا» is for, how it works and what it has. It is the same text as the page `about.html`, so the link to that page is gone.
+- The English part of that page has the whole text now, not only a summary, and so does «About» with English menus.
+
+**What changed**
+- «درباره» starts with who makes the app, the channel and how to contact the admin, as before. What «گویا» is comes next, and the voice and the credits are at the end.
+
 ## 0.26.0: Easier to find and to share
 
 The board looks and works as before. What's new is for people who don't have it yet.

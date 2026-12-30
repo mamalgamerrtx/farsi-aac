@@ -95,10 +95,10 @@ To try it, run `npm run build` and `npm run preview`, open the page, and stop th
 ## Being found and shared
 
 - **`index.html`** has the title and description for search engines, and what Telegram, WhatsApp and others show under a shared link. `public/preview.png` is the picture there, 1200 by 630.
-- **`about.html`** is a page of its own that says what «گویا» is. The board has too little text for a search engine. It has no script but the one for the dark mode. «درباره» links to it, in the same window, so its button is the way back to the board.
+- **`about.html`** is a page of its own that says what «گویا» is. The board has too little text for a search engine. It has no script but the one for the dark mode. Its text is in `src/data/about.ts`, and «درباره» shows the same one. `scripts/about-page.ts` puts it in the page at build time, so change it only there.
 - **`public/sitemap.xml`** and **`public/robots.txt`** lead search engines to both pages.
 
-All of them have the whole address of the site in them, because chat apps and search engines need it. If the site moves, change it in `index.html`, `about.html`, those two files and `scripts/site.test.ts`. If the board can do something new, or a speech therapist has reviewed it, say so in `about.html` too.
+All of them have the whole address of the site in them, because chat apps and search engines need it. If the site moves, change it in `index.html`, `about.html`, those two files and `scripts/site.test.ts`. If the board can do something new, or a speech therapist has reviewed it, say so in `src/data/about.ts` too.
 
 ## Backup
 
@@ -194,7 +194,7 @@ All three say that their numbers are from Iran's civil registry. The registry's 
 | Path | What it does |
 | --- | --- |
 | `src/components/SettingsPanel.tsx` | «تنظیمات بیشتر» |
-| `src/components/AboutPanel.tsx` | «درباره»: who makes the app, and the credits that the licenses ask for. Its text is `aboutMe` and the two after it in `src/lib/texts.ts` |
+| `src/components/AboutPanel.tsx` | «درباره»: who makes the app, what it is, and the credits that the licenses ask for. The first is `aboutMe` and the two after it in `src/lib/texts.ts`, the second `src/data/about.ts` |
 | `src/data/words.json` | Every word, phrase, position and verb form |
 | `src/data/names.json` | The first names to pick from. Each line is one name, so a name is easy to correct, add or take out. `also` holds other spellings. Keep the `id` when you correct one |
 | `src/data/categories.ts` | The steps, the categories and their colors, and what each one shows |

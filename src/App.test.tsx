@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { about } from './data/about'
 import { App } from './App'
 import { items } from './data/board'
 import { contact } from './lib/social'
@@ -717,17 +718,17 @@ it('shows what a size and a keyboard look like, only to look at', async () => {
   expect(speak).not.toHaveBeenCalled()
 })
 
-it('says who makes the app, with the channel, above everything else in «درباره»', async () => {
+it('says who makes the app, then what it is, and then the credits in «درباره»', async () => {
   render(<App />)
   await click('تنظیمات', 'درباره')
-  expect(board().getAllByRole('heading').map((each) => each.textContent)).toEqual(['درباره', 'سلام، من مهیارم.', 'درباره‌ی «گویا»'])
+  expect(board().getAllByRole('heading').map((each) => each.textContent)).toEqual([
+    'درباره', 'سلام، من مهیارم.', 'درباره‌ی «گویا»', ...about.fa.parts.map(({ title }) => title), 'صدا و منبع‌ها',
+  ])
   expect(board().getByRole('link', { name: /دنیای اوتیسم/ }).getAttribute('href')).toBe('https://www.youtube.com/@donyayeotism')
   const [mail, telegram] = [contact.email, contact.telegram].map((name) => board().getByRole('link', { name }))
   expect(mail!.getAttribute('href')).toBe(`mailto:${contact.email}`)
   expect(telegram!.getAttribute('href')).toBe(`https://t.me/${contact.telegram.replace('@', '')}`)
   expect(mail!.parentElement!.textContent).toBe(`برای ارتباط با ادمین به ایمیل ${contact.email} ایمیل بزنید یا به تلگرام ${contact.telegram} پیام بدهید.`)
-  const page = board().getByRole('link', { name: /چیه و چطور کار می‌کنه/ })
-  expect([page.getAttribute('href'), page.getAttribute('target')]).toEqual(['./about.html', null])
   // The licenses ask for these.
   for (const name of ['Mulberry Symbols', 'OpenMoji', 'CC BY-SA 4.0', /tiny-ava/, 'CC BY 4.0', 'Mana-TTS']) expect(board().getByRole('link', { name })).toBeDefined()
 })

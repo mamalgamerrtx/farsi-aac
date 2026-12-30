@@ -2,6 +2,7 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 import { version } from './package.json'
+import { aboutPage } from './scripts/about-page.ts'
 import { voiceBytes, voicePacks } from './scripts/voice-packs.ts'
 
 export default defineConfig({
@@ -13,6 +14,7 @@ export default defineConfig({
   plugins: [
     react(),
     voicePacks(),
+    aboutPage(),
     // Makes the list of files that src/sw.ts saves, and the file that tells a phone the app's name and icon.
     VitePWA({
       strategies: 'injectManifest',
