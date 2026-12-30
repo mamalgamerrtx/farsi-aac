@@ -21,8 +21,10 @@ export function GuideBar({ guide: { steps, at }, onBack, onNext, onSkip }: Props
   return (
     <section className="guide" dir={t.dir} aria-label={t.guide} data-arrows>
       <p role="status">
-        {t.guideSteps[text]}
-        {caps && <span className="caps" aria-hidden="true">{caps.map((cap) => <kbd key={cap} dir="ltr">{cap}</kbd>)}</span>}
+        <span key={at} className="now">
+          {t.guideSteps[text]}
+          {caps && <span className="caps" aria-hidden="true">{caps.map((cap) => <kbd key={cap} dir="ltr">{cap}</kbd>)}</span>}
+        </span>
       </p>
       <div>
         <button type="button" className="skip" onClick={onSkip}>{t.skip}</button>

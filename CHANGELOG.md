@@ -10,6 +10,7 @@ A shorter «تنظیمات», and the keyboard one press away.
 - The app's Farsi keyboard has a button in the corner of the message box, always. It opens the keyboard, and closes it again, back to where the person was.
 - «درباره» has its own row in «تنظیمات», right above «به‌روزرسانی», with who makes the app, how to contact the admin, and the credits. It is no longer in «بیشتر».
 - «تنظیمات» has a line between the message and its title: «اگه صدا نمی‌شنوی، ببین گوشیت روی بی‌صدا نباشه.» On a computer or a tablet it speaks of the device instead of the phone.
+- Everything that appears, changes or goes on the screen fades, softly and briefly: steps, categories, pages, settings, windows, the forms of a held word, the tutorial and the dark mode. A press never waits for it, and it is off when the device asks for less motion.
 
 **What changed**
 - «کیبورد» and «تاریخچه» are no longer in the list of «تنظیمات». «تاریخچه» is on the board, when the message is empty.

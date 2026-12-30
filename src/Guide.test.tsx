@@ -38,7 +38,7 @@ const click = async (...names: (string | RegExp)[]) => {
   for (const name of names) await userEvent.click(button(name))
 }
 const bar = () => screen.queryByRole('region', { name: 'راهنما' })
-const instruction = () => within(bar()!).getByRole('status').firstChild!.textContent
+const instruction = () => within(bar()!).getByRole('status').firstChild!.firstChild!.textContent
 const ringed = () => [...document.querySelectorAll('[data-now="this"]')].map((each) => each.getAttribute('aria-label') ?? each.textContent)
 const boxes = () => [...document.querySelectorAll('.message .box')].map((each) => each.textContent)
 const saved = (key: string) => JSON.parse(localStorage.getItem(`farsi-aac:${key}`) ?? 'null')

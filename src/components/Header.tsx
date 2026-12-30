@@ -1,5 +1,6 @@
 import type { RefObject } from 'react'
 import { verbForms } from '../data/board'
+import { fadesOut } from '../lib/fade'
 import { applySlot, verbText, type Token, type VerbToken } from '../lib/grammar'
 import { useTexts } from '../lib/texts'
 import { Icon } from './Icon'
@@ -62,24 +63,24 @@ export function Header(props: Props) {
           {/* Beside the box and not in it, or a press here would open the device's keyboard too. */}
           <button type="button" className="own-keys" aria-label={t.keyboard} aria-expanded={props.ownKeyboard} onClick={props.onKeyboard}><Icon name="keyboard" /></button>
         </div>
-        <p className="notice" role="status" dir={t.dir}>{notice}</p>
+        <p className="notice" role="status" dir={t.dir}>{notice && <span key={notice}>{notice}</span>}</p>
       </div>
       {canSpeak && (
-        <button type="button" className="speak" onClick={reading ? props.onStop : props.onSpeak}>
-          {reading ? t.stop : t.speak}
+        <button ref={fadesOut} type="button" className="speak" onClick={reading ? props.onStop : props.onSpeak}>
+          <span key={String(reading)}>{reading ? t.stop : t.speak}</span>
         </button>
       )}
       <Moon dark={props.dark} onDark={props.onDark} />
       <div className="tools">
         {opposite && !choosingForm && (
-          <button type="button" className="changes" lang="fa" aria-label={verbText(opposite)} onClick={() => props.onChangeVerb(opposite)}>{changingPart(opposite)}</button>
+          <button ref={fadesOut} type="button" className="changes" lang="fa" aria-label={verbText(opposite)} onClick={() => props.onChangeVerb(opposite)}>{changingPart(opposite)}</button>
         )}
-        {verb && !choosingForm && <button type="button" className="changes" onClick={props.onForms}>{t.otherForms}</button>}
-        {empty && atHome && props.canRestore && <button type="button" className="with-icon bring-back" dir={t.dir} onClick={props.onRestore}><Icon name="restore" /><span>{t.restore}</span></button>}
+        {verb && !choosingForm && <button ref={fadesOut} type="button" className="changes" onClick={props.onForms}>{t.otherForms}</button>}
+        {empty && atHome && props.canRestore && <button ref={fadesOut} type="button" className="with-icon bring-back" dir={t.dir} onClick={props.onRestore}><Icon name="restore" /><span>{t.restore}</span></button>}
         <i />
-        {!empty && <button type="button" className="delete-last" onClick={props.onDelete}>{t.deleteLast}</button>}
-        {!empty && <button type="button" className="clear" onClick={props.onClear}>{t.clear}</button>}
-        {empty && atHome && props.hasHistory && <button type="button" className="with-icon" dir={t.dir} onClick={props.onHistory}><Icon name="history" /><span>{t.history}</span></button>}
+        {!empty && <button ref={fadesOut} type="button" className="delete-last" onClick={props.onDelete}>{t.deleteLast}</button>}
+        {!empty && <button ref={fadesOut} type="button" className="clear" onClick={props.onClear}>{t.clear}</button>}
+        {empty && atHome && props.hasHistory && <button ref={fadesOut} type="button" className="with-icon" dir={t.dir} onClick={props.onHistory}><Icon name="history" /><span>{t.history}</span></button>}
       </div>
     </header>
   )

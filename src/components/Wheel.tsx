@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { directions, nearest } from '../lib/arrows'
+import { fadesOut } from '../lib/fade'
 import { verbText, type VerbToken } from '../lib/grammar'
 import { useTexts } from '../lib/texts'
 import { verbChoices } from '../lib/verbChoices'
@@ -191,6 +192,7 @@ export function Wheel({ verb, polite, off, onChange }: Props) {
   const inOrder = [...choices].sort((a, b) => Number(a.id === chosen) - Number(b.id === chosen))
   return (
     <div
+      ref={fadesOut}
       className="wheel"
       onPointerMove={(event) => onMove(event.clientX, event.clientY)}
       onClick={() => close(pointed?.next)}

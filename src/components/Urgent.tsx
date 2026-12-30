@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { pictureFor, type Item } from '../data/board'
 import { urgent } from '../data/categories'
 import { attention } from '../lib/clips'
+import { fadeOut } from '../lib/fade'
 import { showItem } from '../lib/personal'
 import type { Settings } from '../lib/storage'
 import { useTexts } from '../lib/texts'
@@ -29,6 +30,14 @@ export function Urgent({ open, settings, onOpen, onWord, onAttention }: Props) {
   const list = useRef<HTMLDivElement>(null)
   /** Opened with a key, so the keys go on in the list. */
   const byKey = useRef(false)
+  /** Always the same function, or the list would seem to go each time that something else changes. */
+  const [listRef] = useState(() => (element: HTMLDivElement | null) => {
+    list.current = element
+    return () => {
+      list.current = null
+      if (element) fadeOut(element)
+    }
+  })
   useEffect(() => {
     if (open && byKey.current) list.current?.querySelector('button')?.focus()
   }, [open])
@@ -47,7 +56,7 @@ export function Urgent({ open, settings, onOpen, onWord, onAttention }: Props) {
         {t.urgent}
       </button>
       {open && (
-        <div ref={list} id={id} className="urgent-list" role="group" aria-label={t.urgent} data-arrows>
+        <div ref={listRef} id={id} className="urgent-list" role="group" aria-label={t.urgent} data-arrows>
           {urgent.map((item) => {
             const { label, picture, english } = showItem(item, settings.polite)
             return (

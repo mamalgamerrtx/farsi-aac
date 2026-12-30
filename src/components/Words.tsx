@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { pictureFor, type Item } from '../data/board'
 import type { Category } from '../data/categories'
+import { fadeIn } from '../lib/fade'
 import { pagesOf, shapeOf, type Shape, type Slot } from '../lib/pages'
 import { showButton, showItem, type Personal, type PersonalButton, type Shown } from '../lib/personal'
 import type { Settings } from '../lib/storage'
@@ -137,7 +138,10 @@ export function Pages({ words, category, page, onPage }: PagesProps) {
       )}
       <nav className="numbers" aria-label={t.pages} data-arrows>
         {pages.length > 1 && pages.map((_, i) => (
-          <button key={i} type="button" aria-label={t.page(t.number(i + 1))} aria-current={shownPage === i + 1 ? 'page' : undefined} onClick={() => goTo(i + 1)}>
+          <button key={i} type="button" aria-label={t.page(t.number(i + 1))} aria-current={shownPage === i + 1 ? 'page' : undefined} onClick={() => {
+            goTo(i + 1)
+            if (shownPage !== i + 1) fadeIn(scroller.current)
+          }}>
             <span>{t.number(i + 1)}</span>
           </button>
         ))}

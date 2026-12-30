@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useFadeOut } from '../lib/fade'
 import { useTexts } from '../lib/texts'
 
 interface Props {
@@ -16,6 +17,7 @@ export function Dialog({ title, onClose, children }: Props) {
     const element = dialog.current
     if (element && !element.open) element.showModal()
   }, [])
+  useFadeOut(dialog)
   return (
     <dialog ref={dialog} className="dialog" dir={dir} aria-labelledby={titleId} onClose={onClose}>
       <h2 id={titleId}>{title}</h2>

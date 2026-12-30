@@ -26,6 +26,8 @@
   --backdrop: #dfe5e4;
   --gap: 8px;
   --round: 14px;
+  /* How long everything that changes on the screen takes to fade. In seconds, and only here. See «Fading» below. */
+  --fade: 0.18s;
   /* Label sizes: the largest, the smallest on two lines, and for long phrases. */
   --largest: 20px;
   --wrap: 15px;
@@ -247,6 +249,13 @@ a.way {
   font-size: 18px;
   font-weight: 500;
   line-height: 26px;
+}
+
+.guide .now {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
 }
 
 .guide .caps {
@@ -694,8 +703,77 @@ header {
   align-items: center;
 }
 
-.fixed.more [data-shown='false'] {
+/* Fading. Nothing moves, and nothing waits for it: a press works on what is already there. */
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The same under another name, so that a change of language fades too. */
+@keyframes fade-in-english {
+  from {
+    opacity: 0;
+  }
+}
+
+:is(
+  .app, .first, .categories, .pages, .panel, .guide, .guide .now,
+  .tools button, .speak, .speak span, .notice span, .message .box,
+  .urgent-list, .hold-menu, .wheel, .dialog,
+  .settings .list, .list > *, .dialog > *, .field > *, .key-row
+),
+.dialog::backdrop {
+  animation: fade-in var(--fade, 0s) ease-out;
+}
+
+:root[lang='en'] :is(.first, .categories, .pages, .panel, .guide, .tools button, .speak span) {
+  animation-name: fade-in-english;
+}
+
+/* Two names in one place, and what waits in the guide. */
+.fixed.more [data-shown],
+.band [data-shown],
+.word,
+.opens,
+.fixed {
+  transition: opacity var(--fade) ease-out, visibility var(--fade);
+}
+
+.fixed.more [data-shown='false'],
+.band [data-shown='false'] {
   visibility: hidden;
+  opacity: 0;
+}
+
+.hold-choices {
+  transition: opacity var(--fade) ease-out;
+}
+
+.hold-choices[style*='hidden'] {
+  opacity: 0;
+}
+
+:root[data-turning],
+:root[data-turning] *:not(:active) {
+  transition: background-color var(--fade) ease-out, border-color var(--fade) ease-out;
+}
+
+/* The copy of what is gone, with what was behind a window. See src/lib/fade.ts. */
+[data-leaving='window'] {
+  box-shadow: 0 0 0 100vmax var(--backdrop);
+}
+
+[data-leaving],
+[data-leaving] * {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fade: 0s;
+  }
 }
 
 .fixed.more .icon {
@@ -1045,9 +1123,7 @@ header {
   grid-area: 1 / 1;
 }
 
-.band [data-shown='false'] {
-  visibility: hidden;
-}
+
 
 .way-back {
   display: flex;
@@ -1243,7 +1319,7 @@ header {
 
 /* With an empty message there is a free row over the title. The line stands in it, so nothing moves down. */
 @media (min-height: 481px) {
-  header:has(.tools > i:only-child) ~ .panel > .panel-note {
+  header:not(:has(.tools > button:not([data-leaving]))) ~ .panel > .panel-note {
     position: absolute;
     bottom: calc(100% + 2px);
     inset-inline: 0;

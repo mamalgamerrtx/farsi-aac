@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { useFadeOut } from '../lib/fade'
 import { tokenLabel, type Token } from '../lib/grammar'
 import { otherAddress } from '../lib/otherForms'
 import { useTexts } from '../lib/texts'
@@ -83,6 +84,8 @@ export function HoldMenu({ held: { token, at, spot }, polite, onChoose, onClose 
       if (own.contains(document.activeElement)) spot.focus({ preventScroll: true })
     }
   }, [spot])
+
+  useFadeOut(menu)
 
   const choice = ({ name, on, next, text }: VerbChoice<string>, title: string) => (
     <button

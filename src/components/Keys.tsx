@@ -35,7 +35,7 @@ export function Keys({ letters, onKey, onErase }: Props) {
   return (
     <div className="keys" role="group" aria-label={t.keys}>
       {rows.map((row, i) => (
-        <div key={i} className="key-row" dir={!showSigns && alphabetical ? 'rtl' : 'ltr'}>
+        <div key={`${showSigns}${i}`} className="key-row" dir={!showSigns && alphabetical ? 'rtl' : 'ltr'}>
           {row.map((character) =>
             character === erase ? (
               eraseKey

@@ -43,7 +43,7 @@ export function Steps({ words, place, onPlace }: Props) {
     const first = step === 'do' ? firstWords.do : firstWords.who
     const more = findCategory(step === 'do' ? 'do' : 'people')
     body = (
-      <div className="first" data-arrows>
+      <div key={step} className="first" data-arrows>
         <Grid columns={isPhone ? 2 : 3} rows={isPhone ? 3 : 2}>
           {first.map((item) => <Word key={item.id} item={item} settings={settings} onPress={() => onWord(item)} />)}
         </Grid>
