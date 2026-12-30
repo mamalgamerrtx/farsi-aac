@@ -7,7 +7,7 @@ import { findItem, verbForms } from '../data/board'
 import {
   messageText, tokenLabel, tokenSpoken, type Token, type VerbToken, type WordToken,
 } from './grammar'
-import { clipCount, hasClip, playClips, prepare, stopClips, type Step } from './player'
+import { clipCount, hasClip, NotHere, playClips, prepare, stopClips, type Step } from './player'
 import { splitText } from './typing'
 
 export type Problem =
@@ -15,6 +15,8 @@ export type Problem =
   | { kind: 'no-voice' }
   /** This word has no clip, and the device can't say it. */
   | { kind: 'missing'; word: string }
+  /** No internet, and the clip isn't saved on the device. */
+  | { kind: 'offline' }
   | { kind: 'failed' }
 
 // ---------- Which clips ----------
@@ -136,9 +138,9 @@ async function play({ text, steps }: Speech, delay: number): Promise<Problem | u
     try {
       await playClips(steps, delay)
       return undefined
-    } catch {
+    } catch (error) {
       if (mine !== turn) return undefined
-      if (!voice) return { kind: 'failed' }
+      if (!voice) return { kind: error instanceof NotHere ? 'offline' : 'failed' }
     }
   } else if (!voice) {
     return clipCount() === 0 ? { kind: 'no-voice' } : { kind: 'missing', word: steps[missing]?.word ?? text }

@@ -1411,6 +1411,79 @@ a.channel {
   vertical-align: -7px;
 }
 
+/* Offline use */
+
+.state {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.state .icon {
+  flex: none;
+  padding: 3px;
+  color: var(--ink);
+  background: var(--yes);
+  border-radius: 50%;
+}
+
+.list .get-voices {
+  background: var(--cat);
+}
+
+.get-voices b {
+  font-weight: 600;
+}
+
+.get-voices .icon {
+  margin-inline-end: 8px;
+  vertical-align: -6px;
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 6px;
+}
+
+.loading progress {
+  width: 100%;
+  height: 12px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--plain);
+  border: 0;
+  border-radius: 6px;
+}
+
+.loading ::-webkit-progress-bar {
+  background: var(--plain);
+}
+
+.loading ::-webkit-progress-value {
+  background: var(--deep);
+  border-radius: 6px;
+}
+
+.loading ::-moz-progress-bar {
+  background: var(--deep);
+}
+
+.offline ol {
+  margin: 0;
+  padding: 0 6px;
+  padding-inline-start: 30px;
+}
+
+:root[lang='fa'] .offline ol {
+  list-style: persian;
+}
+
+.offline li {
+  padding: 3px 0;
+}
+
 .credits {
   font-size: 13px;
   line-height: 1.5;

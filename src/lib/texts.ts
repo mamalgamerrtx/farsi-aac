@@ -66,6 +66,7 @@ const fa = {
   noVoice: 'این دستگاه صدای فارسی نداره. پیام رو نشون بده.',
   missingVoice: (word: string) => `«${word}» هنوز صدا نداره. پیام رو نشون بده.`,
   failedVoice: 'صدا پخش نشد. پیام رو نشون بده.',
+  offlineVoice: 'اینترنت وصل نیست و این صدا روی دستگاهت نیست. پیام رو نشون بده.',
   nameHint: 'اسمت رو می‌تونی توی «تنظیمات» بنویسی.',
 
   // The board
@@ -96,6 +97,7 @@ const fa = {
   myCards: 'کارت‌های من',
   myName: (name: string) => `اسم من: ${name}`,
   writeName: 'اسم من رو بنویس',
+  offline: 'دانلود برای آفلاین',
   more: 'بیشتر',
 
   // «بیشتر»
@@ -130,6 +132,40 @@ const fa = {
   deviceVoice: 'هر چی صدای آماده نداره، صدای فارسی این دستگاه می‌گه:',
   noDeviceVoice: 'این دستگاه صدای فارسی نداره. چیزی که صدای آماده یا ضبط‌شده نداره، فقط نوشته می‌شه.',
   onlyHere: 'کارت‌ها، عکس‌ها، صداها و تاریخچه‌ی تو فقط توی همین مرورگر می‌مونن و هنوز نسخه‌ی پشتیبان ندارن.',
+
+  // Without internet
+  worksOffline: 'برنامه، عکس‌ها و صدای «نه»، «آره»، «بسه»، «کمک» و «فوری» بدون اینترنت هم کار می‌کنن.',
+  gettingReady: 'دارم برنامه رو برای وقتی که اینترنت نیست آماده می‌کنم. یه کم باز نگهش دار.',
+  cannotOpenOffline: 'توی این مرورگر، برنامه بدون اینترنت باز نمی‌شه.',
+  otherVoices: 'بقیه‌ی صداها',
+  voicesNotSaved: 'بقیه‌ی صداها اینترنت می‌خوان. اگه دانلودشون کنی، همه‌ی کلمه‌ها بدون اینترنت هم حرف می‌زنن.',
+  voicesSaved: (saved: string, all: string) => `${saved} از ${all} صدا روی این دستگاهه.`,
+  allVoicesHere: 'همه‌ی صداهای برنامه روی این دستگاهن. صداهای تازه خودشون اضافه می‌شن.',
+  downloadVoices: 'صداها رو دانلود کن',
+  downloadRest: 'بقیه‌اش رو دانلود کن',
+  megabytes: (size: string) => `حدود ${size} مگابایت`,
+  downloading: 'دانلود صداها',
+  stopDownload: 'فعلاً بسه',
+  voiceProblems: {
+    offline: 'اینترنت قطع شد. هر چی تا الان اومده می‌مونه.',
+    full: 'حافظه‌ی دستگاه پره. یه کم جا باز کن و دوباره بزن.',
+    failed: 'بعضی از صداها دانلود نشدن. دوباره بزن.',
+  },
+  deleteVoices: 'صداهای دانلودشده رو پاک کن',
+  deleteVoicesSure: 'پاک بشن؟ صداهای ردیف پایین و «فوری» می‌مونن. بقیه رو هر وقت بخوای می‌تونی دوباره دانلود کنی.',
+  yesDeleteVoices: 'آره، پاکشون کن',
+  keepVoices: 'نه، بمونن',
+  openNewVersion: 'نسخه‌ی تازه آماده‌ست. بازش کن',
+  onIPhone: 'روی آیفون',
+  whyHomeScreen: 'برنامه رو بذار روی صفحه‌ی اصلی گوشی. وگرنه اگه یه هفته بازش نکنی، سافاری ممکنه همه چیزش رو پاک کنه.',
+  homeScreenSteps: [
+    'این صفحه رو توی سافاری باز کن.',
+    'دکمه‌ی Share رو بزن. اگه نمی‌بینیش، اول سه‌نقطه‌ی پایین صفحه رو بزن.',
+    'Add to Home Screen رو بزن، و بعد Add.',
+    'از این به بعد برنامه رو از روی صفحه‌ی اصلی باز کن، و صداها رو هم اونجا دانلود کن.',
+  ],
+  startsEmpty: 'برنامه‌ی روی صفحه‌ی اصلی از اول شروع می‌کنه. کارت‌ها و تاریخچه‌ای که توی سافاری داری اونجا نیستن، ولی توی سافاری می‌مونن.',
+  version: (version: string) => `نسخه‌ی ${version}`,
 
   // The history
   today: 'امروز',
@@ -283,6 +319,7 @@ const en: Texts = {
   noVoice: 'This device has no Farsi voice. Show the message.',
   missingVoice: (word) => `“${apart(word)}” has no voice yet. Show the message.`,
   failedVoice: 'The sound didn’t play. Show the message.',
+  offlineVoice: 'There’s no internet, and this voice isn’t on your device. Show the message.',
   nameHint: 'You can add your name in Settings.',
 
   steps: 'Steps',
@@ -310,6 +347,7 @@ const en: Texts = {
   myCards: 'My cards',
   myName: (name) => `My name: ${apart(name)}`,
   writeName: 'Add my name',
+  offline: 'Download for offline use',
   more: 'More',
 
   parts: 'Parts of the settings',
@@ -342,6 +380,39 @@ const en: Texts = {
   deviceVoice: 'What has no recorded sound is said by this device’s Farsi voice:',
   noDeviceVoice: 'This device has no Farsi voice. What has no recorded sound is only shown as text.',
   onlyHere: 'Your cards, pictures, sounds and history stay in this browser only, and have no backup yet.',
+
+  worksOffline: `The app, its pictures and the voices for ${apart('نه')} (no), ${apart('آره')} (yes), ${apart('بسه')} (enough), ${apart('کمک')} (help) and “Urgent” work without internet too.`,
+  gettingReady: 'Getting the app ready to work without internet. Keep it open for a moment.',
+  cannotOpenOffline: 'In this browser, the app can’t open without internet.',
+  otherVoices: 'All the other voices',
+  voicesNotSaved: 'The other voices need internet. Download them, and every word speaks without internet too.',
+  voicesSaved: (saved, all) => `${saved} of ${all} voices are on this device.`,
+  allVoicesHere: 'All of the app’s voices are on this device. New ones are added by themselves.',
+  downloadVoices: 'Download the voices',
+  downloadRest: 'Download the rest',
+  megabytes: (size) => `About ${size} MB`,
+  downloading: 'Downloading voices',
+  stopDownload: 'Stop for now',
+  voiceProblems: {
+    offline: 'The internet connection was lost. What has arrived so far stays.',
+    full: 'This device is full. Make some room and try again.',
+    failed: 'Some voices didn’t download. Try again.',
+  },
+  deleteVoices: 'Delete the downloaded voices',
+  deleteVoicesSure: 'Delete them? The voices of the bottom row and “Urgent” stay. You can download the others again at any time.',
+  yesDeleteVoices: 'Yes, delete them',
+  keepVoices: 'No, keep them',
+  openNewVersion: 'A new version is ready. Open it',
+  onIPhone: 'On an iPhone',
+  whyHomeScreen: 'Put the app on your Home Screen. Otherwise Safari may delete everything in it after a week without use.',
+  homeScreenSteps: [
+    'Open this page in Safari.',
+    'Tap Share. If you don’t see it, tap the three dots at the bottom first.',
+    'Tap Add to Home Screen, then Add.',
+    'From now on, open the app from the Home Screen, and download the voices there too.',
+  ],
+  startsEmpty: 'The app on the Home Screen starts fresh. Cards and history that you have in Safari aren’t there, but they stay in Safari.',
+  version: (version) => `Version ${version}`,
 
   today: 'Today',
   yesterday: 'Yesterday',

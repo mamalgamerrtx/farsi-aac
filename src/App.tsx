@@ -11,6 +11,7 @@ import { eraseLast } from './components/Keys'
 import { Languages } from './components/Languages'
 import { Menu, type MenuChoice } from './components/Menu'
 import { NameDialog } from './components/NameDialog'
+import { OfflinePanel } from './components/OfflinePanel'
 import { MyCards, Panel, VerbForms } from './components/Panels'
 import { SettingsPanel } from './components/SettingsPanel'
 import { Steps, topOf, type Place } from './components/Steps'
@@ -37,11 +38,12 @@ import { useIsPhone } from './lib/useIsPhone'
 
 function noticeFor(problem: Problem, t: Texts): string {
   if (problem.kind === 'no-voice') return t.noVoice
+  if (problem.kind === 'offline') return t.offlineVoice
   return problem.kind === 'missing' ? t.missingVoice(problem.word) : t.failedVoice
 }
 
 /** What takes the place of the steps for a moment. */
-type OpenPanel = 'history' | 'forms' | 'menu' | 'keyboard' | 'cards' | 'settings'
+type OpenPanel = 'history' | 'forms' | 'menu' | 'keyboard' | 'cards' | 'offline' | 'settings'
 /** The window that is open over everything. */
 type OpenWindow = { window: 'name' } | { window: 'add' } | { window: 'button'; button: PersonalButton; isNew: boolean }
 
@@ -510,6 +512,11 @@ export function App() {
         {panel === 'cards' && (
           <Panel title={t.myCards} onBack={openMenu}>
             <MyCards polite={polite} onNew={startNewButton} onChange={(button) => setOpened({ window: 'button', button, isNew: false })} />
+          </Panel>
+        )}
+        {panel === 'offline' && (
+          <Panel title={t.offline} onBack={openMenu}>
+            <OfflinePanel />
           </Panel>
         )}
         {panel === 'settings' && (

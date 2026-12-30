@@ -149,3 +149,9 @@ it('makes a new sound system when the phone has lost the old one', async () => {
   expect(FakeAudio.made).toBe(2)
   expect(played()).toHaveLength(1)
 })
+
+it('says that it is the internet when a clip is not on the device', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('No internet'))))
+  expect(await speech.speakMessage(tokens('home-no'))).toEqual({ kind: 'offline' })
+  expect(played()).toEqual([])
+})

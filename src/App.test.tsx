@@ -522,7 +522,7 @@ it('switches between the settings and home with one button, and keeps the histor
   expect(header.queryByRole('button', { name: 'تاریخچه' })).toBeNull()
   expect(header.queryByRole('button', { name: 'برگردوندن پیام' })).toBeNull()
   const rows = board().getAllByRole('button')
-  expect(rows.map((row) => row.textContent)).toEqual(['کیبورد', 'تاریخچه', 'کارت‌های من', 'اسم من رو بنویس', 'راهنما رو دوباره ببین', 'بیشتر'])
+  expect(rows.map((row) => row.textContent)).toEqual(['کیبورد', 'تاریخچه', 'کارت‌های من', 'اسم من رو بنویس', 'دانلود برای آفلاین', 'راهنما رو دوباره ببین', 'بیشتر'])
   expect(rows.every((row) => row.querySelector('svg'))).toBe(true)
   // The two languages are beside the title.
   expect(screen.getByRole('heading', { name: 'تنظیمات' }).parentElement!.contains(screen.getByRole('radio', { name: 'English' }))).toBe(true)
@@ -798,4 +798,17 @@ it('leaves out people when the verb is the same for everyone, and stays closed w
   await holdSpace(() => expect(wheel()).toBeNull())
   await click('تنظیمات', 'کیبورد')
   await holdSpace(() => expect(wheel()).toBeNull())
+})
+
+it('explains offline use in both languages, and has its button in the settings', async () => {
+  render(<App />)
+  await click('تنظیمات', 'دانلود برای آفلاین')
+  expect(board().getByRole('heading', { name: 'روی آیفون' })).toBeTruthy()
+  expect(board().getAllByRole('listitem')).toHaveLength(4)
+  await click('برگشت')
+  await userEvent.click(screen.getByRole('radio', { name: 'English' }))
+  await click('Download for offline use')
+  expect(board().getByRole('heading', { name: 'On an iPhone' })).toBeTruthy()
+  await click('Home')
+  expect(screen.getByRole('navigation', { name: 'Steps' })).toBeTruthy()
 })

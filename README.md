@@ -1,6 +1,6 @@
 # Farsi AAC board
 
-A right-to-left communication board for Farsi speakers who are non-speaking or minimally speaking. React, Vite and TypeScript, with no server and no database: messages and settings stay on the person's device.
+A right-to-left communication board for Farsi speakers who are non-speaking or minimally speaking. React, Vite and TypeScript, with no server and no online database: messages and settings stay on the person's device. After the first visit it opens without internet.
 
 The board asks one question at a time, so little is on the screen at once: who, what, doing what. That order puts the verb last, as Farsi usually does: «من آب می‌خوام». It has a recorded voice, and a person can make it their own. No speech therapist has reviewed it yet.
 
@@ -61,6 +61,19 @@ The two buttons beside the title of «تنظیمات» change the language of ev
 - **What it shows:** the newest first, by day, with the time and whether the message was said as a whole («گفته شد») or only written («نوشته شد»). The white button says it again. «بذار توی پیام» puts it in the message, where it can be changed.
 - **Private speech:** it is saved in this browser only, with no password, so anyone who opens the board on this device can read it. «پاک کردن» deletes one message or all of them, and «برگردوندن پیام» forgets them too. «بیشتر» › «حرف زدن» has a switch that stops it from keeping new ones.
 - **Limits:** the newest 2,000 messages. That is a number in `src/lib/history.ts`, chosen so that the person's own buttons, which share the same 5 MB, always have room. There is no backup and no sync between devices yet.
+
+## Without internet
+
+- **The app itself:** its code, font, words and pictures, about 5 MB, are saved on the first visit. From then on it opens from the device, online too.
+- **Voices for help:** «نه», «آره», «بسه», «کمک» and everything behind «فوری» are always saved. Nobody has to press anything.
+- **The other voices:** «تنظیمات» › «دانلود برای آفلاین» downloads them, about 15 MB. Only that button starts it. It can be stopped, it goes on where it was, and after an update it gets only the clips that are new or remade.
+- **A word that isn't saved** is said by the device's own Farsi voice. Without one, the app says that there is no internet. As always, it never says only a part of a sentence.
+- **A new version** arrives in the background and opens at the next start, never in the middle of a sentence. So the first visit after an update still shows the old one. The offline page shows the version, and a button when a newer one is waiting.
+- **On an iPhone**, Safari may delete a page's data after seven days of use without visiting it. An app on the Home Screen has its own count of days, so it shouldn't happen there. But it also starts fresh: cards and history from Safari don't move to it.
+
+How it works: `src/sw.ts` is the service worker, which saves the app's files. `vite-plugin-pwa` gives it the list of files at build time. The voices are not in that list. `src/lib/voices.ts` saves them in a database of their own, `farsi-aac-voice`, so nothing done to them can touch a person's cards and recordings. A build also puts the clips in packs of 50 (`scripts/voice-packs.ts`), so a full download is 55 requests and not 2,705. The free Vercel plan counts requests.
+
+To try it, run `npm run build` and `npm run preview`, open the page, and stop the preview. `npm run dev` has no service worker, so that changes show right away. If a preview keeps showing an old version, reload once more.
 
 ## Make it personal
 
@@ -134,9 +147,15 @@ Read on December 27, 2026, in the version dated April 28, 2026. This isn't legal
 | `src/lib/clips.ts` | The name of every clip |
 | `public/voice/` | The clips |
 | `voice/` | The voice maker. It never goes into the app |
+| `src/sw.ts` | The service worker: saves the app's files, so it opens without internet |
+| `src/lib/appFiles.ts` | Starts the service worker, and decides when a new version opens |
+| `src/lib/voices.ts` | Which voices are saved on the device, and the download |
+| `src/lib/voiceStore.ts` | The saved voices themselves |
+| `src/lib/packs.ts`, `scripts/voice-packs.ts` | The packs that make the download quick |
+| `public/icons/` | The app's icon. The PNG files are made from `icon.svg` |
 | `src/lib/storage.ts` | Saves the message and settings on the device |
 | `src/lib/personal.ts` | Own buttons and the name, and which places are free |
-| `src/lib/media.ts` | Saves photos and recordings in the browser's database (IndexedDB) |
+| `src/lib/media.ts` | Saves photos and recordings in the browser's database (IndexedDB, opened by `database.ts`) |
 | `src/lib/recorder.ts` | Records a voice and turns it into a WAV that every browser can play |
 | `src/lib/typing.ts` | Finds clips for typed text, and suggests words |
 | `src/lib/pages.ts` | Cuts a category into pages, for each button size |
@@ -174,7 +193,7 @@ Typed text and own buttons work the same way. A recording comes first. Without o
 - Clips joined into a sentence sound less smooth than a ready-made phrase.
 - A noun doesn't change the verb: «مامان» then «میاد» needs «شکل‌های دیگه». «مامان می‌خوام» can mean "I want Mom", so the app doesn't guess.
 - «من و تو» doesn't become "we" by itself.
-- There is no backup yet. If the browser's data is cleared, the person's own buttons, photos, recordings and history are gone. Browsers can also clear the data of a page that isn't used for a while.
+- There is no backup yet. If the browser's data is cleared, the person's own buttons, photos, recordings and history are gone. Browsers can also clear the data of a page that isn't used for a while. An app on the Home Screen is safer.
 - The keyboard adds and deletes at the end of the text only.
 - Typing a pronoun doesn't change the next verb button. Pressing its button does.
 
@@ -185,6 +204,5 @@ Typed text and own buttons work the same way. A recording comes first. Without o
 ## Next phases
 
 - **5, backup:** everything a person made is one localStorage entry (`farsi-aac:personal`) and the `media` store in IndexedDB. A backup file needs both. The history is a third place, `farsi-aac:history`. It is private, so ask before putting it in a backup. The entry names photos and recordings by their key.
-- **5, offline and home screen:** add `vite-plugin-pwa`. A full voice is about 17 MB, so store clips as they are used, or ask first.
 
 Never put a Gemini key in this app. Anything in a web page can be read by everyone who opens it.

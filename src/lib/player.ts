@@ -1,6 +1,8 @@
 // Plays the recorded clips. It doesn't care who made them: Gemini or a person.
 import clipNumbers from '../data/voice.json'
 import { readMedia } from './media'
+import { clipKey } from './packs'
+import { isKept, readClip } from './voiceStore'
 
 const recorded = clipNumbers as Record<string, number>
 /** Marks the recordings that a person made in the app. The rest is their key in media.ts. */
@@ -49,15 +51,32 @@ const timeLimit = <T>(work: Promise<T>, seconds: number): Promise<T> =>
 const loaded = new Map<string, Promise<AudioBuffer>>()
 const clipsToKeep = 150
 
+/** There is no internet, and the clip isn't saved on this device. */
+export class NotHere extends Error {}
+
+async function clipData(id: string): Promise<ArrayBuffer> {
+  // The number goes up when a clip is remade, so the phone doesn't play an old copy.
+  const key = clipKey(id, recorded)
+  // A saved one starts at once, however slow the connection is.
+  const kept = isKept(key) && (await readClip(key).catch(() => undefined))
+  if (kept) return kept
+  const response = await fetch(`${import.meta.env.BASE_URL}voice/${id}.mp3?${recorded[id]}`).catch(() => undefined)
+  if (!response) {
+    // In the first moment after the start, the list of saved clips may not be there yet.
+    const late = await readClip(key).catch(() => undefined)
+    if (late) return late
+    throw new NotHere()
+  }
+  if (!response.ok) throw new Error(`No sound file for ${id}`)
+  return response.arrayBuffer()
+}
+
 async function fetchClip(audio: AudioContext, id: string): Promise<AudioBuffer> {
   if (id.startsWith(ownPrefix)) {
     const recording = await readMedia(id.slice(ownPrefix.length))
     return audio.decodeAudioData(await recording.arrayBuffer())
   }
-  // The number goes up when a clip is remade, so the phone doesn't play an old copy.
-  const response = await fetch(`${import.meta.env.BASE_URL}voice/${id}.mp3?${recorded[id]}`)
-  if (!response.ok) throw new Error(`No sound file for ${id}`)
-  return audio.decodeAudioData(await response.arrayBuffer())
+  return audio.decodeAudioData(await clipData(id))
 }
 
 function load(audio: AudioContext, id: string): Promise<AudioBuffer> {

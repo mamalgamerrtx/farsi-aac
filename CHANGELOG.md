@@ -2,6 +2,26 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.12.0: Works without internet
+
+The board opens without internet, and all of its voices can be downloaded for offline use.
+
+**What's new**
+- After the first visit, the app and its pictures open without internet. «نه», «آره», «بسه», «کمک» and everything behind «فوری» always speak without it too.
+- «تنظیمات» › «دانلود برای آفلاین» downloads the other voices, about 15 MB. It starts only when someone presses it.
+- The download can be stopped. If the internet is lost, it goes on where it was.
+- After a full download, new and corrected voices are added by themselves. Nothing is downloaded twice.
+- The downloaded voices can be deleted again. The ones for help stay.
+- The app can go on the Home Screen, with its own icon. The same page has the steps for an iPhone.
+- A word that can't speak without internet says so.
+
+**Good to know**
+- A new version is downloaded in the background and opens at the next start, so nothing changes in the middle of a sentence. «دانلود برای آفلاین» also has a button for it, and shows the version.
+- On an iPhone, the app on the Home Screen starts fresh. Cards and history made in Safari stay in Safari.
+- Not tested in Safari or on a real phone yet.
+
+Went live on December 29, 2026.
+
 ## 0.11.0: Clearer settings and a quick «فوری»
 
 Settings that are easier to find your way in, a recorder that says what to press, and urgent words without leaving the board.

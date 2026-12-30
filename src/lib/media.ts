@@ -1,41 +1,13 @@
 // Photos and recordings, kept in the browser's own database on this device.
 // They are too big for localStorage, where everything else is saved.
+import { database } from './database'
 
 interface Media {
   type: string
   data: ArrayBuffer
 }
 
-const databaseName = 'farsi-aac'
-const storeName = 'media'
-
-let opened: Promise<IDBDatabase> | undefined
-
-function open(): Promise<IDBDatabase> {
-  opened ??= new Promise<IDBDatabase>((done, fail) => {
-    const request = indexedDB.open(databaseName, 1)
-    request.onupgradeneeded = () => request.result.createObjectStore(storeName)
-    request.onsuccess = () => {
-      // The browser can close it at any time. The next use opens it again.
-      request.result.onclose = () => (opened = undefined)
-      done(request.result)
-    }
-    request.onerror = () => fail(request.error)
-  })
-  // Try again next time, rather than remember a failure.
-  opened.catch(() => (opened = undefined))
-  return opened
-}
-
-/** Waits for the whole transaction, so "saved" means it is really on the disk. */
-async function use<T>(mode: IDBTransactionMode, work: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  const transaction = (await open()).transaction(storeName, mode)
-  const request = work(transaction.objectStore(storeName))
-  return new Promise((done, fail) => {
-    transaction.oncomplete = () => done(request.result)
-    transaction.onerror = transaction.onabort = () => fail(transaction.error)
-  })
-}
+const use = database('farsi-aac', 'media')
 
 /** Saves a photo or a recording and returns its key. A changed one always gets a new key. */
 export async function saveMedia(blob: Blob): Promise<string> {
