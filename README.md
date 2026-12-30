@@ -97,6 +97,7 @@ To try it, run `npm run build` and `npm run preview`, open the page, and stop th
 - **`index.html`** has the title and description for search engines, and what Telegram, WhatsApp and others show under a shared link. `public/preview.png` is the picture there, 1200 by 630.
 - **`about.html`** is a page of its own that says what «گویا» is. The board has too little text for a search engine. It has no script but the one for the dark mode. Its text is in `src/data/about.ts`, and «درباره» shows the same one. `scripts/about-page.ts` puts it in the page at build time, so change it only there.
 - **`public/sitemap.xml`** and **`public/robots.txt`** lead search engines to both pages.
+- **`public/googlea7a2d4c2dad32b2d.html`** proves to Google Search Console who owns the site. Never delete, rename or change it: Google looks for it again from time to time.
 
 All of them have the whole address of the site in them, because chat apps and search engines need it. If the site moves, change it in `index.html`, `about.html`, those two files and `scripts/site.test.ts`. If the board can do something new, or a speech therapist has reviewed it, say so in `src/data/about.ts` too.
 

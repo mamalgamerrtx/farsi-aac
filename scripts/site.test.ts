@@ -50,6 +50,11 @@ test('the site map has every page, and robots.txt leads to it', () => {
   expect(readFileSync('public/robots.txt', 'utf8')).toContain(`Sitemap: ${site}sitemap.xml`)
 })
 
+test('the file that proves to Google who owns the site is still there, exactly as Google gave it', () => {
+  const file = 'googlea7a2d4c2dad32b2d.html'
+  expect(readFileSync(`public/${file}`, 'utf8').trim()).toBe(`google-site-verification: ${file}`)
+})
+
 test('what search engines read about the site is valid JSON', () => {
   const [{ page }] = pages as [(typeof pages)[0]]
   expect(JSON.parse(page.querySelector('script[type="application/ld+json"]')!.textContent!)).toMatchObject({ name: 'گویا', url: site })

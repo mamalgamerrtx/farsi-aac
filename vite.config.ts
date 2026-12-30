@@ -24,8 +24,8 @@ export default defineConfig({
       injectRegister: null,
       // Everything but the voices. Those are saved by src/lib/voices.ts, and most of them only when asked for.
       // Mana's small files are here too, so that she works offline once lib/mana.ts has her big ones.
-      // preview.png is only for the apps that show a shared link.
-      injectManifest: { globPatterns: ['**/*.{html,js,mjs,css,svg,png,woff2,webmanifest}'], globIgnores: ['preview.png'] },
+      // preview.png is only for the apps that show a shared link, and google….html only for Google.
+      injectManifest: { globPatterns: ['**/*.{html,js,mjs,css,svg,png,woff2,webmanifest}'], globIgnores: ['preview.png', 'google*.html'] },
       manifest: {
         id: './',
         name: 'Gooya',
