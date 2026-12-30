@@ -13,7 +13,8 @@ const { state, sayWithMana, downloadMana, played } = vi.hoisted(() => ({
 vi.mock('./lib/mana', async (real) => ({ ...(await real<object>()), useMana: () => state, sayWithMana, downloadMana }))
 vi.mock('./lib/player', async (real) => ({ ...(await real<object>()), playSound: played, prepare: () => undefined }))
 
-function Form({ start = 'رقیه' }) {
+/** A word that isn't on the board or in the list of names, because Mana only helps where the board has no clip. */
+function Form({ start = 'زنبورک' }) {
   const [text, setText] = useState(start)
   const [[sound, made], setSound] = useState<[Sound, string | undefined]>([undefined, undefined])
   const [busy, setBusy] = useState(false)
@@ -40,7 +41,7 @@ it('makes a sound, plays it once, and drops it when the text changes', async () 
   render(<Form />)
   await user.click(button('با صدای مانا بساز')!)
   await waitFor(() => expect(status()).toBe('sound free'))
-  expect(sayWithMana).toHaveBeenCalledWith('رقیه')
+  expect(sayWithMana).toHaveBeenCalledWith('زنبورک')
   expect(played).toHaveBeenCalledTimes(1)
   // Another name with the old sound would say the wrong name.
   await user.type(screen.getByLabelText('text'), 'ا')
