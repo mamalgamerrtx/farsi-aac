@@ -6,8 +6,7 @@ import { Panel } from './Panels'
 interface Props {
   /** New messages are being kept. */
   on: boolean
-  onBack?: () => void
-  onClose?: () => void
+  onClose: () => void
   onSay: (said: Said) => void
   /** Puts it in the message, to change it or add to it. */
   onUse: (said: Said) => void
@@ -19,7 +18,7 @@ interface Props {
 const atOnce = 50
 
 /** What was said and written, newest first. A white button says it again, like everywhere else. */
-export function HistoryPanel({ on, onBack, onClose, onSay, onUse, onForgotten }: Props) {
+export function HistoryPanel({ on, onClose, onSay, onUse, onForgotten }: Props) {
   const saved = useHistory()
   const t = useTexts()
   const language = useLanguage()
@@ -65,7 +64,6 @@ export function HistoryPanel({ on, onBack, onClose, onSay, onUse, onForgotten }:
   return (
     <Panel
       title={t.history}
-      onBack={onBack}
       onClose={onClose}
       tools={history.length > 0 && (
         <button type="button" aria-pressed={deleting} onClick={() => (deleting ? stopDeleting() : setDeleting(true))}>{t.deleting}</button>

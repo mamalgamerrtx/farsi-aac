@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { App } from './App'
 import { items } from './data/board'
+import { contact } from './lib/social'
 import { reloadHistory } from './lib/history'
 import { reloadPersonal, type PersonalButton } from './lib/personal'
 
@@ -322,7 +323,7 @@ it('types a sentence, and deletes it a letter or a word at a time', async () => 
   const speak = fakeVoice('fa-IR')
   render(<App />)
   await press('من')
-  await click('تنظیمات', 'کیبورد')
+  await click('کیبورد')
   await type('س', 'و', 'ش', 'ی', 'فاصله', 'ه', 'ا')
   await click('بگو')
   expect(speak.mock.lastCall![0].text).toBe('من سوشی ها')
@@ -339,7 +340,7 @@ it('types a sentence, and deletes it a letter or a word at a time', async () => 
 it('says a typed word when it is finished, but not letter by letter', async () => {
   const speak = fakeVoice('fa-IR')
   render(<App />)
-  await click('تنظیمات', 'کیبورد')
+  await click('کیبورد')
   await type('آ', 'ب')
   expect(speak).not.toHaveBeenCalled()
   await type('فاصله')
@@ -348,7 +349,7 @@ it('says a typed word when it is finished, but not letter by letter', async () =
 
 it('takes a suggestion, and letters from a real keyboard', async () => {
   render(<App />)
-  await click('تنظیمات', 'کیبورد')
+  await click('کیبورد')
   await userEvent.keyboard('میخ')
   await userEvent.click(within(screen.getByRole('group', { name: 'پیشنهاد کلمه' })).getByRole('button', { name: 'می‌خوام' }))
   await click('خونه')
@@ -435,6 +436,17 @@ it("puts the person's name in «من … هستم»", async () => {
   expect(message()).toBe('من مکس نیستم')
 })
 
+it('says what to check when nothing is heard, over the title of the settings only', async () => {
+  render(<App />)
+  await click('تنظیمات')
+  const note = screen.getByText('اگه صدا نمی‌شنوی، ببین صدای دستگاهت قطع نباشه.')
+  expect(note.compareDocumentPosition(screen.getByRole('heading', { name: 'تنظیمات' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  await userEvent.click(screen.getByRole('radio', { name: 'English' }))
+  expect(screen.getByText('Can’t hear anything? Check that your device isn’t muted.')).toBeDefined()
+  await click('My cards')
+  expect(screen.queryByText(/hear anything/)).toBeNull()
+})
+
 it('has the name under «کارت تازه بساز», in the settings and in the empty category', async () => {
   render(<App />)
   const texts = () => board().getAllByRole('button').map((each) => each.textContent)
@@ -496,7 +508,7 @@ it('shows each word of the message in its own box', async () => {
   // The question mark of «می‌شه؟» still goes to the end.
   await press('چی؟ / کجا؟', 'دسته سؤال‌ها', 'می‌شه؟', 'می‌رم')
   expect(boxes()).toEqual(['می‌شه', 'برم؟'])
-  await click('همه رو پاک کن', 'تنظیمات', 'کیبورد')
+  await click('همه رو پاک کن', 'کیبورد')
   await type('آ', 'ب', 'فاصله', 'ن')
   expect(boxes()).toEqual(['آب', 'ن'])
 })
@@ -524,7 +536,7 @@ it('keeps what was said and what was only written, once each, newest first', asy
   await press('من', 'چیکار؟', 'می‌رم')
   await click('بگو', 'همه رو پاک کن')
   await press('ما', 'چیکار؟', 'می‌رم')
-  await click('همه رو پاک کن', 'تنظیمات', 'کیبورد')
+  await click('همه رو پاک کن', 'کیبورد')
   await type('آ', 'ب', 'فاصله', 'ن')
   await click('همه رو پاک کن', 'خونه', 'تاریخچه')
   expect(past()).toEqual(['آب ن | نوشته شد', 'ما می‌ریم | نوشته شد', 'من می‌رم | گفته شد'])
@@ -542,7 +554,7 @@ it('keeps a message that is deleted word by word or letter by letter, but not th
   await press('من', 'دسته خوراکی‌ها', 'آب')
   await click('یکی یکی پاک کن')
   await press('دسته خوراکی‌ها', 'چایی')
-  await click('یکی یکی پاک کن', 'یکی یکی پاک کن', 'تنظیمات', 'کیبورد')
+  await click('یکی یکی پاک کن', 'یکی یکی پاک کن', 'کیبورد')
   await type('ن', 'و', 'ن')
   for (let i = 0; i < 3; i++) await type('پاک کردن یه حرف')
   await type('ن', 'پاک کردن یه حرف')
@@ -569,8 +581,7 @@ it('says a message again without moving anything, and puts it back to change it'
   reloadHistory()
 
   render(<App />)
-  await click('تنظیمات')
-  await press('تاریخچه')
+  await click('تاریخچه')
   const before = past()
   await press('بگو: من می‌رم')
   expect(speak.mock.lastCall![0].text).toBe('من می‌رم')
@@ -608,8 +619,21 @@ it('keeps nothing new when the history is off', async () => {
   await userEvent.click(screen.getByRole('switch', { name: 'تاریخچه رو نگه دار' }))
   await click('خونه', 'کمک', 'بگو', 'همه رو پاک کن')
   expect(localStorage['farsi-aac:history']).toBeUndefined()
-  await click('تنظیمات', 'تاریخچه')
+  expect(screen.queryByRole('button', { name: 'تاریخچه' })).toBeNull()
+})
+
+it('still shows what was kept before the history was turned off, to delete it', async () => {
+  fakeVoice('fa-IR')
+  render(<App />)
+  await click('کمک', 'همه رو پاک کن')
+  await openSettings()
+  await click('حرف زدن')
+  await userEvent.click(screen.getByRole('switch', { name: 'تاریخچه رو نگه دار' }))
+  await click('خونه', 'تاریخچه')
   expect(screen.getByText(/تاریخچه خاموشه/)).toBeDefined()
+  await click('پاک کردن', 'کل تاریخچه رو پاک کن', 'آره، پاکش کن', 'بستن')
+  expect(screen.queryByRole('button', { name: 'تاریخچه' })).toBeNull()
+  expect(step()).toBe('کی؟')
 })
 
 // ---------- Settings ----------
@@ -621,18 +645,19 @@ it('switches between the settings and home with one button, and keeps the histor
   // Each has its icon beside its word.
   expect(button('تاریخچه').querySelector('.icon.history')).toBeTruthy()
   expect(button('برگردوندن پیام').querySelector('.icon.restore')).toBeTruthy()
+  expect(button('برگردوندن پیام').compareDocumentPosition(button('تاریخچه')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   await click('تنظیمات')
   const header = within(screen.getByRole('banner'))
   expect(header.queryByRole('button', { name: 'تاریخچه' })).toBeNull()
   expect(header.queryByRole('button', { name: 'برگردوندن پیام' })).toBeNull()
   const rows = board().getAllByRole('button')
-  expect(rows.map((row) => row.textContent)).toEqual(['کیبورد', 'تاریخچه', 'کارت‌های من', 'پشتیبان', 'راهنما رو دوباره ببین', 'بیشتر', 'دانلود آفلاین', `به‌روزرسانی${versionLine}`])
+  expect(rows.map((row) => row.textContent)).toEqual(['کارت‌های من', 'پشتیبان', 'راهنما رو دوباره ببین', 'بیشتر', 'دانلود آفلاین', 'درباره', `به‌روزرسانی${versionLine}`])
   expect(rows.every((row) => row.querySelector('svg'))).toBe(true)
   // The two languages are beside the title.
   expect(screen.getByRole('heading', { name: 'تنظیمات' }).parentElement!.contains(screen.getByRole('radio', { name: 'English' }))).toBe(true)
   // From a part of the settings: back to the list, or straight home.
-  await click('کیبورد', 'برگشت')
-  expect(button('تاریخچه')).toBeDefined()
+  await click('درباره', 'برگشت')
+  expect(button('پشتیبان')).toBeDefined()
   expect(screen.queryByRole('button', { name: 'تنظیمات' })).toBeNull()
   await click('بیشتر', 'خونه', 'تنظیمات', 'خونه')
   expect(step()).toBe('کی؟')
@@ -658,10 +683,15 @@ it('shows what a size and a keyboard look like, only to look at', async () => {
 
 it('says who makes the app, with the channel, above everything else in «درباره»', async () => {
   render(<App />)
-  await openSettings()
-  await click('درباره')
-  expect(board().getAllByRole('heading').map((each) => each.textContent)).toEqual(['بیشتر', 'سلام، من مهیارم.', 'درباره‌ی «گویا»'])
+  await click('تنظیمات', 'درباره')
+  expect(board().getAllByRole('heading').map((each) => each.textContent)).toEqual(['درباره', 'سلام، من مهیارم.', 'درباره‌ی «گویا»'])
   expect(board().getByRole('link', { name: /دنیای اوتیسم/ }).getAttribute('href')).toBe('https://www.youtube.com/@donyayeotism')
+  const [mail, telegram] = [contact.email, contact.telegram].map((name) => board().getByRole('link', { name }))
+  expect(mail!.getAttribute('href')).toBe(`mailto:${contact.email}`)
+  expect(telegram!.getAttribute('href')).toBe(`https://t.me/${contact.telegram.replace('@', '')}`)
+  expect(mail!.parentElement!.textContent).toBe(`برای ارتباط با ادمین به ایمیل ${contact.email} ایمیل بزنید یا به تلگرام ${contact.telegram} پیام بدهید.`)
+  // The licenses ask for these.
+  for (const name of ['Mulberry Symbols', 'OpenMoji', 'CC BY-SA 4.0', /tiny-ava/, 'CC BY 4.0', 'Mana-TTS']) expect(board().getByRole('link', { name })).toBeDefined()
 })
 
 it('links the pages of the channel beside the languages, each in a new tab', async () => {
@@ -722,12 +752,14 @@ it('changes every menu to English, but no word, and remembers it', async () => {
   expect(farsiInMenus()).toEqual([])
   await press('123 ?')
   expect(farsiInMenus()).toEqual([])
-  await click('Back', 'History')
+  await click('Close', 'Home', 'History')
   expect(farsiInMenus()).toEqual([])
   await press('Delete…', 'Delete the whole history')
   expect(farsiInMenus()).toEqual([])
+  await click('Close', 'Settings', 'About')
+  expect(farsiInMenus()).toEqual([])
   await click('Back', 'More')
-  for (const part of ['Look', 'Speech', 'About']) {
+  for (const part of ['Look', 'Speech']) {
     await click(part)
     expect(farsiInMenus()).toEqual([])
   }
@@ -778,9 +810,41 @@ it('writes in the message behind the words that are there, and a word card close
   expect(message()).toBe('من سوشی تا می‌خوام ن')
 })
 
+it('opens its own keyboard from the corner of the message box, always, and closing it leads back', async () => {
+  const speak = fakeVoice('fa-IR')
+  render(<App />)
+  const own = () => screen.queryByRole('group', { name: 'صفحه‌کلید فارسی' })
+  const inHeader = () => within(screen.getByRole('banner')).getByRole('button', { name: 'کیبورد' })
+  // It is not in the text box, or a press on it would open the phone's keyboard.
+  expect(inHeader().closest('.message')).toBeNull()
+  expect(inHeader().getAttribute('aria-expanded')).toBe('false')
+  await press('چی؟ / کجا؟', 'دسته خوراکی‌ها')
+  await userEvent.click(box())
+  await click('کیبورد')
+  expect(own()).not.toBeNull()
+  expect(document.activeElement).not.toBe(box())
+  expect(inHeader().getAttribute('aria-expanded')).toBe('true')
+  await click('کیبورد')
+  expect(own()).toBeNull()
+  expect(button('آب')).toBeDefined()
+  // From the settings it leads back there, by its own close and by Escape too.
+  await click('تنظیمات', 'پشتیبان', 'کیبورد', 'بستن')
+  expect(screen.getByRole('heading', { name: 'پشتیبان' })).toBeDefined()
+  await click('کیبورد')
+  await userEvent.keyboard('{Escape}')
+  expect(screen.getByRole('heading', { name: 'پشتیبان' })).toBeDefined()
+  // While the message is said, it is there too.
+  await click('خونه')
+  await press('آب')
+  speak.mockImplementation(() => {})
+  await click('بگو')
+  expect(button('توقف')).toBeDefined()
+  expect(inHeader()).toBeDefined()
+})
+
 it('has one keyboard open at a time', async () => {
   render(<App />)
-  await click('تنظیمات', 'کیبورد')
+  await click('کیبورد')
   await type('آ', 'ب')
   await userEvent.click(box())
   expect(screen.queryByRole('group', { name: 'صفحه‌کلید فارسی' })).toBeNull()
@@ -813,7 +877,7 @@ it('deletes a word with Backspace or Delete, and a letter while typing', async (
 it('deletes letters and then words while its own keyboard is open', async () => {
   render(<App />)
   await press('من')
-  await click('تنظیمات', 'کیبورد')
+  await click('کیبورد')
   await type('ن', 'و')
   await userEvent.keyboard('{Backspace}')
   expect(boxes()).toEqual(['من', 'ن'])
@@ -915,7 +979,7 @@ it('leaves out people when the verb is the same for everyone, and stays closed w
   await holdSpace(() => expect(wheel()!.querySelectorAll('[data-id]').length).toBeLessThan(6))
   await userEvent.click(box())
   await holdSpace(() => expect(wheel()).toBeNull())
-  await click('تنظیمات', 'کیبورد')
+  await click('کیبورد')
   await holdSpace(() => expect(wheel()).toBeNull())
 })
 

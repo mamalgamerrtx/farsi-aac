@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react'
+import { AboutPanel } from './components/AboutPanel'
 import { AddDialog, blankButton } from './components/AddDialog'
 import { BackupPanel } from './components/BackupPanel'
 import { ButtonDialog } from './components/ButtonDialog'
@@ -48,7 +49,7 @@ function noticeFor(problem: Problem, t: Texts): string {
 }
 
 /** What takes the place of the steps for a moment. */
-type OpenPanel = 'history' | 'forms' | 'menu' | 'keyboard' | 'cards' | 'offline' | 'backup' | 'settings'
+type OpenPanel = 'history' | 'forms' | 'menu' | 'keyboard' | 'cards' | 'offline' | 'backup' | 'settings' | 'about'
 /** The window that is open over everything. */
 type OpenWindow = { window: 'name' } | { window: 'add' } | { window: 'button'; button: PersonalButton; isNew: boolean }
 
@@ -70,7 +71,8 @@ export function App() {
   const [place, setPlace] = useState<Place>(topOf('who'))
   const [panel, setPanel] = useState<OpenPanel>()
   /** The history opens from the board and from the settings, and goes back to where it was opened. */
-  const [fromMenu, setFromMenu] = useState(false)
+  /** What the app's own keyboard took the place of. */
+  const [beforeKeys, setBeforeKeys] = useState<OpenPanel>()
   /** The list of «فوری» is open, over the board or over a panel. */
   const [urgent, setUrgent] = useState(false)
   /** The word that a finger rested on, while the menu of its forms is open. */
@@ -256,6 +258,13 @@ export function App() {
 
   const closePanel = () => setPanel(undefined)
   const openMenu = () => setPanel('menu')
+  /** Closing it leads back to where the person was. */
+  function toggleKeyboard() {
+    if (panel === 'keyboard') return setPanel(beforeKeys)
+    // The forms were about a verb that may be gone by then.
+    setBeforeKeys(panel === 'forms' ? undefined : panel)
+    setPanel('keyboard')
+  }
   const writeName = () => setOpened({ window: 'name' })
   const setLanguage = (language: Settings['language']) => setSettings({ ...settings, language })
   const toggleDark = () => setSettings({ ...settings, dark: !settings.dark })
@@ -272,7 +281,6 @@ export function App() {
 
   function choose(choice: MenuChoice) {
     if (choice === 'guide') return startGuide()
-    setFromMenu(true)
     setPanel(choice)
   }
 
@@ -372,7 +380,8 @@ export function App() {
         // The focus would be lost together with the list.
         if (document.activeElement?.closest('.urgent-list')) document.querySelector<HTMLElement>('.fixed.urgent')?.focus()
         setUrgent(false)
-      } else if (panel) closePanel()
+      } else if (panel === 'keyboard') toggleKeyboard()
+      else if (panel) closePanel()
       else if (tokens.length > 0) clear()
       else return
     } else if (event.key === 'Backspace' || event.key === 'Delete') {
@@ -488,6 +497,7 @@ export function App() {
             // Phones only let a tap start sound, and typed words are said without one.
             prepare([])
           }}
+          onKeyboard={toggleKeyboard}
           onType={type}
           onDark={toggleDark}
           onSpeak={readMessage}
@@ -497,10 +507,7 @@ export function App() {
           onDelete={deleteLast}
           onClear={clear}
           onRestore={() => dispatch({ type: 'restore' })}
-          onHistory={() => {
-            setFromMenu(false)
-            setPanel('history')
-          }}
+          onHistory={() => setPanel('history')}
         />
         {!panel && (
           <Steps
@@ -523,20 +530,19 @@ export function App() {
           </Panel>
         )}
         {panel === 'keyboard' && (
-          <Panel title={t.keyboard} onBack={openMenu}>
+          <Panel title={t.keyboard} onClose={toggleKeyboard}>
             <Keyboard text={typedText(tokens) ?? ''} letters={settings.letters} isPhone={isPhone} onType={type} />
           </Panel>
         )}
         {panel === 'menu' && (
-          <Panel title={t.settings} beside={<Languages onLanguage={setLanguage} />} tools={<Social />}>
+          <Panel title={t.settings} note={isPhone && !hasKeys() ? t.phoneSilent : t.deviceSilent} beside={<Languages onLanguage={setLanguage} />} tools={<Social />}>
             <Menu onChoose={choose} />
           </Panel>
         )}
         {panel === 'history' && (
           <HistoryPanel
             on={settings.history}
-            onBack={fromMenu ? openMenu : undefined}
-            onClose={fromMenu ? undefined : closePanel}
+            onClose={closePanel}
             onSay={(said) => void read(said.tokens)}
             onUse={(said) => {
               dispatch({ type: 'add', tokens: said.tokens, kept: true })
@@ -562,7 +568,12 @@ export function App() {
         )}
         {panel === 'settings' && (
           <Panel title={t.more} onBack={openMenu}>
-            <SettingsPanel settings={settings} isPhone={isPhone} voiceName={voiceName} onChange={setSettings} onTry={(item) => void sayWords([newToken(item, [], polite)])} />
+            <SettingsPanel settings={settings} isPhone={isPhone} onChange={setSettings} onTry={(item) => void sayWords([newToken(item, [], polite)])} />
+          </Panel>
+        )}
+        {panel === 'about' && (
+          <Panel title={t.about} onBack={openMenu}>
+            <AboutPanel voiceName={voiceName} />
           </Panel>
         )}
         <nav className="bottom" aria-label={t.fixedButtons}>

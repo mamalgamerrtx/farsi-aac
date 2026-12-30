@@ -33,6 +33,8 @@ interface Props {
   locked: boolean
   input: RefObject<HTMLInputElement | null>
   onWrite: () => void
+  /** Opens the app's own keyboard, or closes it. */
+  onKeyboard: () => void
   onType: (text: string) => void
   onDark: () => void
   onSpeak: () => void
@@ -55,7 +57,11 @@ export function Header(props: Props) {
   return (
     <header>
       <div className={canSpeak ? 'said' : 'said wide'} role="group" aria-label={t.message}>
-        <MessageBox tokens={tokens} ownKeyboard={props.ownKeyboard} locked={props.locked} input={props.input} onWrite={props.onWrite} onType={props.onType} />
+        <div className="write-box">
+          <MessageBox tokens={tokens} ownKeyboard={props.ownKeyboard} locked={props.locked} input={props.input} onWrite={props.onWrite} onType={props.onType} />
+          {/* Beside the box and not in it, or a press here would open the device's keyboard too. */}
+          <button type="button" className="own-keys" aria-label={t.keyboard} aria-expanded={props.ownKeyboard} onClick={props.onKeyboard}><Icon name="keyboard" /></button>
+        </div>
         <p className="notice" role="status" dir={t.dir}>{notice}</p>
       </div>
       {canSpeak && (
@@ -69,11 +75,11 @@ export function Header(props: Props) {
           <button type="button" className="changes" lang="fa" aria-label={verbText(opposite)} onClick={() => props.onChangeVerb(opposite)}>{changingPart(opposite)}</button>
         )}
         {verb && !choosingForm && <button type="button" className="changes" onClick={props.onForms}>{t.otherForms}</button>}
-        {empty && atHome && props.hasHistory && <button type="button" className="with-icon" dir={t.dir} onClick={props.onHistory}><Icon name="history" /><span>{t.history}</span></button>}
+        {empty && atHome && props.canRestore && <button type="button" className="with-icon bring-back" dir={t.dir} onClick={props.onRestore}><Icon name="restore" /><span>{t.restore}</span></button>}
         <i />
         {!empty && <button type="button" className="delete-last" onClick={props.onDelete}>{t.deleteLast}</button>}
         {!empty && <button type="button" className="clear" onClick={props.onClear}>{t.clear}</button>}
-        {empty && atHome && props.canRestore && <button type="button" className="with-icon bring-back" dir={t.dir} onClick={props.onRestore}><Icon name="restore" /><span>{t.restore}</span></button>}
+        {empty && atHome && props.hasHistory && <button type="button" className="with-icon" dir={t.dir} onClick={props.onHistory}><Icon name="history" /><span>{t.history}</span></button>}
       </div>
     </header>
   )

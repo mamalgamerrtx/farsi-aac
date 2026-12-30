@@ -1,6 +1,9 @@
 import { channel } from './guide'
 import type { IconName } from '../components/Icon'
 
+/** How to reach the person who makes this app. «درباره» shows both. */
+export const contact = { email: 'mahyar.ashk@yahoo.com', telegram: '@mahyarashk' }
+
 /** «دنیای اوتیسم» has the same name everywhere. `name` is its key in the texts. */
 export const social = [
   { name: 'youtube', icon: 'video', address: channel.address },

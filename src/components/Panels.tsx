@@ -12,6 +12,8 @@ interface PanelProps {
   beside?: ReactNode
   /** More buttons beside the way back. */
   tools?: ReactNode
+  /** A quiet line between the message and the title. */
+  note?: string
   /** Back to the settings, for what was opened there. */
   onBack?: () => void
   /** Without one of these two, «خونه» in the bottom row is the way back. */
@@ -19,10 +21,11 @@ interface PanelProps {
   children: ReactNode
 }
 
-export function Panel({ title, beside, tools, onBack, onClose, children }: PanelProps) {
+export function Panel({ title, note, beside, tools, onBack, onClose, children }: PanelProps) {
   const t = useTexts()
   return (
     <main className="panel" aria-label={title}>
+      {note && <p className="panel-note" dir={t.dir}>{note}</p>}
       <div className="panel-top" dir={t.dir}>
         <h2>{title}</h2>
         {beside}

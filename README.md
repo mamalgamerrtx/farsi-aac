@@ -27,7 +27,7 @@ To try it on a phone on the same Wi-Fi, run `npm run dev -- --host` and open the
 - **Arrow keys** move between the buttons by where they are on the screen, and Enter presses one.
 - **Dark mode:** the moon beside «بگو», on the first page and during the guide too. It is dim and soft rather than black and white, and the device remembers it.
 - **Always there:** «نه», «آره», «بسه» and «کمک» speak at once from every step. «فوری» opens a list upward, over the board, with pain, the bathroom, a break and more, which also speak at once. It stays open, so that a second quick press doesn't land on a word behind it. A press outside, Escape or «فوری» itself closes it. «تنظیمات» has the rest. Whenever something covers the board, that button is «خونه» and leads back.
-- **The message is a text box.** Pressing it opens the device's own keyboard, and pressing anywhere else closes it. A word card still takes one press. What is typed becomes a box for each word. The app's own Farsi keyboard, for devices without one, is under «تنظیمات». Only one of the two is open at a time.
+- **The message is a text box.** Pressing it opens the device's own keyboard, and pressing anywhere else closes it. A word card still takes one press. What is typed becomes a box for each word. The app's own Farsi keyboard, for devices without one, opens and closes with the button in the corner of the box, and closing it leads back to where the person was. Only one of the two is open at a time.
 
 ## The first visit and the guide
 
@@ -63,11 +63,13 @@ A finger that rests on a word for 0.4 seconds opens a small menu beside it, with
 
 ## Farsi and English menus
 
+Over the title of «تنظیمات», a line reminds people who hear nothing to check the silent mode.
+
 The two buttons beside the title of «تنظیمات» change the language of everything that opens something or explains something: steps, categories, settings, messages and the names for screen readers. The white cards, the message and the voice stay in Farsi, and nothing on the board changes its place. This is separate from «انگلیسی زیر کلمه‌ها», which puts English under the words on the cards. All of these texts are in `src/lib/texts.ts`. A test fails if one of them is missing in English.
 
 ## The history
 
-«تاریخچه» is beside «برگردوندن پیام» on the main screen when the message is empty, and always under «تنظیمات».
+«تاریخچه» is on the main screen, across from «برگردوندن پیام», when the message is empty and something was kept. Messages from before the history was turned off can still be deleted there.
 
 - **What goes in:** a message goes in when «بگو» says it, and when it leaves the screen, by «همه رو پاک کن» or word by word. «نه», «آره», «بسه», «کمک» and the urgent words go in as they are pressed. Words said one by one are kept as the message they made. The words of a mistake that was corrected on the way are not kept.
 - **What it shows:** the newest first, by day, with the time and whether the message was said as a whole («گفته شد») or only written («نوشته شد»). The white button says it again. «بذار توی پیام» puts it in the message, where it can be changed.
@@ -182,7 +184,8 @@ All three say that their numbers are from Iran's civil registry. The registry's 
 
 | Path | What it does |
 | --- | --- |
-| `src/components/SettingsPanel.tsx` | «بیشتر», with who makes the app under «درباره». Its text is `aboutMe` and the two after it in `src/lib/texts.ts` |
+| `src/components/SettingsPanel.tsx` | «بیشتر» |
+| `src/components/AboutPanel.tsx` | «درباره»: who makes the app, and the credits that the licenses ask for. Its text is `aboutMe` and the two after it in `src/lib/texts.ts` |
 | `src/data/words.json` | Every word, phrase, position and verb form |
 | `src/data/names.json` | The first names to pick from. Each line is one name, so a name is easy to correct, add or take out. `also` holds other spellings. Keep the `id` when you correct one |
 | `src/data/categories.ts` | The steps, the categories and their colors, and what each one shows |
@@ -191,7 +194,7 @@ All three say that their numbers are from Iran's civil registry. The registry's 
 | `src/lib/grammar.ts` | Picks the verb form, and what the verb forms do |
 | `src/lib/message.ts` | Add, change, delete, clear and bring back |
 | `src/lib/history.ts` | What was said and written, and when |
-| `src/lib/social.ts` | The channel's pages on YouTube, Instagram, TikTok and Telegram, for the icons at the top of «تنظیمات». Each opens in a new tab |
+| `src/lib/social.ts` | The channel's pages on YouTube, Instagram, TikTok and Telegram, for the icons at the top of «تنظیمات». Each opens in a new tab. `contact` is how to reach the admin, in «درباره» |
 | `src/lib/guide.ts` | The steps of the guide, and when the first page shows |
 | `src/lib/arrows.ts` | Moves between buttons with the arrow keys |
 | `src/lib/useWheelPages.ts` | Makes one turn of a wheel one page |
