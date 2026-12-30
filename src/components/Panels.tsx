@@ -14,6 +14,8 @@ interface PanelProps {
   tools?: ReactNode
   /** A quiet line between the message and the title. */
   note?: string
+  /** It starts right below the text box, and «بستن» is where the button was that opened it. */
+  atBox?: boolean
   /** Back to the settings, for what was opened there. */
   onBack?: () => void
   /** Without one of these two, «خونه» in the bottom row is the way back. */
@@ -21,18 +23,19 @@ interface PanelProps {
   children: ReactNode
 }
 
-export function Panel({ title, note, beside, tools, onBack, onClose, children }: PanelProps) {
+export function Panel({ title, note, beside, tools, atBox, onBack, onClose, children }: PanelProps) {
   const t = useTexts()
   return (
-    <main className="panel" aria-label={title}>
+    <main className={atBox ? 'panel at-box' : 'panel'} aria-label={title}>
       {note && <p className="panel-note" dir={t.dir}>{note}</p>}
-      <div className="panel-top" dir={t.dir}>
-        <h2>{title}</h2>
+      {/* The buttons of the message stay on the same side in every language, so this row does too. */}
+      <div className="panel-top" dir={atBox ? 'rtl' : t.dir}>
+        <h2 dir={t.dir}>{title}</h2>
         {beside}
         <i />
         {tools}
         {onBack && <button type="button" onClick={onBack}>{t.backToSettings}</button>}
-        {onClose && <button type="button" onClick={onClose}>{t.close}</button>}
+        {onClose && <button type="button" className="closes" dir={t.dir} onClick={onClose}>{t.close}</button>}
       </div>
       {children}
     </main>

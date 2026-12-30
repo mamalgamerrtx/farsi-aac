@@ -105,9 +105,9 @@ const fa = {
   myName: (name: string) => `اسم من: ${name}`,
   writeName: 'اسم من رو بنویس',
   offline: 'دانلود آفلاین',
-  more: 'بیشتر',
+  more: 'تنظیمات بیشتر',
 
-  // «بیشتر»
+  // «تنظیمات بیشتر»
   parts: 'بخش‌های تنظیمات',
   look: 'ظاهر',
   speech: 'حرف زدن',
@@ -259,7 +259,7 @@ const fa = {
   deleteAllSure: 'کل تاریخچه برای همیشه پاک بشه؟',
   yesDeleteAll: 'آره، پاکش کن',
   keep: 'نه، بمونه',
-  historyOff: 'تاریخچه خاموشه و پیام تازه‌ای نگه نمی‌داره. از «بیشتر» توی تنظیمات روشن می‌شه.',
+  historyOff: 'تاریخچه خاموشه و پیام تازه‌ای نگه نمی‌داره. از «تنظیمات بیشتر» توی تنظیمات روشن می‌شه.',
   historyEmpty: 'هنوز چیزی اینجا نیست. هر چی بگی یا بنویسی، اینجا می‌مونه.',
   historyPrivate: 'فقط توی همین مرورگر می‌مونه، ولی هر کی این دستگاه رو باز کنه می‌بینه.',
   older: 'قدیمی‌ترها',
@@ -458,7 +458,7 @@ const en: Texts = {
   myName: (name) => `My name: ${apart(name)}`,
   writeName: 'Add my name',
   offline: 'Offline download',
-  more: 'More',
+  more: 'More settings',
 
   parts: 'Parts of the settings',
   look: 'Look',
@@ -605,7 +605,7 @@ const en: Texts = {
   deleteAllSure: 'Delete the whole history for good?',
   yesDeleteAll: 'Yes, delete it',
   keep: 'No, keep it',
-  historyOff: 'The history is off, so new messages aren’t kept. Turn it on under More in Settings.',
+  historyOff: 'The history is off, so new messages aren’t kept. Turn it on under More settings in Settings.',
   historyEmpty: 'Nothing here yet. What you say or write stays here.',
   historyPrivate: 'It stays in this browser only, but anyone who opens this device can see it.',
   older: 'Older',

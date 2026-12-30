@@ -9,11 +9,10 @@ export function Menu({ onChoose }: { onChoose: (choice: MenuChoice) => void }) {
   const t = useTexts()
   const choices: [MenuChoice, IconName, string][] = [
     ['cards', 'cards', t.myCards],
-    ['backup', 'backup', t.backup],
-    ['guide', 'question', t.seeGuide],
-    ['settings', 'settings', t.more],
     ['offline', 'download', t.offline],
-    // Right above the version of the app.
+    ['backup', 'backup', t.backup],
+    ['settings', 'settings', t.more],
+    ['guide', 'question', t.seeGuide],
     ['about', 'info', t.about],
   ]
   return (

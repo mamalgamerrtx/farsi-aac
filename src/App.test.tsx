@@ -26,7 +26,7 @@ const press = async (...names: string[]) => {
 const click = async (...names: (string | RegExp)[]) => {
   for (const name of names) await userEvent.click(button(name))
 }
-const openSettings = () => click('تنظیمات', 'بیشتر')
+const openSettings = () => click('تنظیمات', 'تنظیمات بیشتر')
 
 function fakeVoice(lang: string) {
   const speak = vi.fn()
@@ -651,7 +651,7 @@ it('switches between the settings and home with one button, and keeps the histor
   expect(header.queryByRole('button', { name: 'تاریخچه' })).toBeNull()
   expect(header.queryByRole('button', { name: 'برگردوندن پیام' })).toBeNull()
   const rows = board().getAllByRole('button')
-  expect(rows.map((row) => row.textContent)).toEqual(['کارت‌های من', 'پشتیبان', 'راهنما رو دوباره ببین', 'بیشتر', 'دانلود آفلاین', 'درباره', `به‌روزرسانی${versionLine}`])
+  expect(rows.map((row) => row.textContent)).toEqual(['کارت‌های من', 'دانلود آفلاین', 'پشتیبان', 'تنظیمات بیشتر', 'راهنما رو دوباره ببین', 'درباره', `به‌روزرسانی${versionLine}`])
   expect(rows.every((row) => row.querySelector('svg'))).toBe(true)
   // The two languages are beside the title.
   expect(screen.getByRole('heading', { name: 'تنظیمات' }).parentElement!.contains(screen.getByRole('radio', { name: 'English' }))).toBe(true)
@@ -659,7 +659,7 @@ it('switches between the settings and home with one button, and keeps the histor
   await click('درباره', 'برگشت')
   expect(button('پشتیبان')).toBeDefined()
   expect(screen.queryByRole('button', { name: 'تنظیمات' })).toBeNull()
-  await click('بیشتر', 'خونه', 'تنظیمات', 'خونه')
+  await click('تنظیمات بیشتر', 'خونه', 'تنظیمات', 'خونه')
   expect(step()).toBe('کی؟')
   expect(header.getByRole('button', { name: 'برگردوندن پیام' })).toBeDefined()
 })
@@ -758,7 +758,7 @@ it('changes every menu to English, but no word, and remembers it', async () => {
   expect(farsiInMenus()).toEqual([])
   await click('Close', 'Settings', 'About')
   expect(farsiInMenus()).toEqual([])
-  await click('Back', 'More')
+  await click('Back', 'More settings')
   for (const part of ['Look', 'Speech']) {
     await click(part)
     expect(farsiInMenus()).toEqual([])

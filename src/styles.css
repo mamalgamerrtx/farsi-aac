@@ -1326,6 +1326,34 @@ header {
   }
 }
 
+/* The history. The empty row of the message's buttons is its top row, and «بستن» lies where «تاریخچه» was. */
+header:not(:has(.tools > button:not([data-leaving]))) ~ .at-box {
+  margin-top: calc(-44px - var(--gap));
+}
+
+.at-box .closes {
+  min-width: 96px;
+}
+
+/* On its side, a phone has those buttons beside the text box. */
+@media (max-height: 480px) {
+  .app:has(.at-box) header .tools {
+    min-width: 96px;
+  }
+
+  header:not(:has(.tools > button:not([data-leaving]))) ~ .at-box {
+    position: relative;
+    margin-top: 0;
+  }
+
+  header:not(:has(.tools > button:not([data-leaving]))) ~ .at-box .closes {
+    position: absolute;
+    top: calc(-46px - var(--gap));
+    left: calc(32px + var(--gap));
+    height: 46px;
+  }
+}
+
 .panel-top {
   display: flex;
   gap: var(--gap);

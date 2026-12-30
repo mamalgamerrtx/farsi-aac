@@ -52,7 +52,7 @@ A finger that rests on a word for 0.4 seconds opens a small menu beside it, with
 - **On a card:** the menu starts with the word as a normal press adds it, for someone who was only slow to let go. A form that is pressed goes into the message.
 - **In the message:** the form takes the place of the one that was held. Any verb can be changed, not only the last one.
 - **What has other forms:** every verb, and every word or sentence with a version for «شما». They come from `words.json`, so each has a clip. Other words do nothing special when held.
-- **How long:** «بیشتر» › «حرف زدن» has five choices: off, 0.25, 0.4 (the normal one), 0.8 and 1.5 seconds, with a card to try each. A shorter touch is a normal press.
+- **How long:** «تنظیمات بیشتر» › «حرف زدن» has five choices: off, 0.25, 0.4 (the normal one), 0.8 and 1.5 seconds, with a card to try each. A shorter touch is a normal press.
 - **For shaking or slow hands:** a finger may move 16 pixels, and a swipe still turns the page. Letting go chooses nothing, and for 0.4 seconds after it no press counts. All these numbers are in `src/lib/useHold.ts`.
 - **Without holding:** «شکل‌های دیگه» has the same forms for the last verb. A mouse doesn't open the menu. A computer has Space for that.
 
@@ -74,7 +74,7 @@ The two buttons beside the title of «تنظیمات» change the language of ev
 
 - **What goes in:** a message goes in when «بگو» says it, and when it leaves the screen, by «همه رو پاک کن» or word by word. «نه», «آره», «بسه», «کمک» and the urgent words go in as they are pressed. Words said one by one are kept as the message they made. The words of a mistake that was corrected on the way are not kept.
 - **What it shows:** the newest first, by day, with the time and whether the message was said as a whole («گفته شد») or only written («نوشته شد»). The white button says it again. «بذار توی پیام» puts it in the message, where it can be changed.
-- **Private speech:** it is saved in this browser only, with no password, so anyone who opens the board on this device can read it. «پاک کردن» deletes one message or all of them, and «برگردوندن پیام» forgets them too. «بیشتر» › «حرف زدن» has a switch that stops it from keeping new ones.
+- **Private speech:** it is saved in this browser only, with no password, so anyone who opens the board on this device can read it. «پاک کردن» deletes one message or all of them, and «برگردوندن پیام» forgets them too. «تنظیمات بیشتر» › «حرف زدن» has a switch that stops it from keeping new ones.
 - **Limits:** the newest 2,000 messages. That is a number in `src/lib/history.ts`, chosen so that the person's own buttons, which share the same 5 MB, always have room. A backup has the history only when the person asks for it. There is no sync between devices.
 
 ## Without internet
@@ -115,7 +115,7 @@ Everything here is saved in the person's own browser and sent nowhere. It is all
 - **Mana:** «با صدای مانا بساز», beside the recorder, makes the sound of a name or a card on the device. It is only there when the board's own voice has no clip for the text. The first press asks before it downloads her, about 40 MB. If she reads a word wrong, «درست نخوند؟» takes vowel marks for the reading only.
 - **Recording:** while it records, an arrow points at «تموم شد», the one button that ends it. «ذخیره» waits until then, so a recording is never lost.
 - **Keyboard:** Farsi letters with word suggestions. Settings has an alphabetical layout with wider keys, and shows what each one looks like.
-- **«بیشتر»:** pictures on or off, one color or a color for each category, bigger buttons, moving on by itself, saying each word, «شما», and English under the words.
+- **«تنظیمات بیشتر»:** pictures on or off, one color or a color for each category, bigger buttons, moving on by itself, saying each word, «شما», and English under the words.
 
 Bigger buttons mean fewer on a page. A sample under the choice shows the size, and the steps, the categories, the bottom row and the settings grow too. For one size, a button is always in the same place.
 
@@ -185,7 +185,7 @@ All three say that their numbers are from Iran's civil registry. The registry's 
 
 | Path | What it does |
 | --- | --- |
-| `src/components/SettingsPanel.tsx` | «بیشتر» |
+| `src/components/SettingsPanel.tsx` | «تنظیمات بیشتر» |
 | `src/components/AboutPanel.tsx` | «درباره»: who makes the app, and the credits that the licenses ask for. Its text is `aboutMe` and the two after it in `src/lib/texts.ts` |
 | `src/data/words.json` | Every word, phrase, position and verb form |
 | `src/data/names.json` | The first names to pick from. Each line is one name, so a name is easy to correct, add or take out. `also` holds other spellings. Keep the `id` when you correct one |

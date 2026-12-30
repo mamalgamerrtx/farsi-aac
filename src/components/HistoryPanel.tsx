@@ -64,9 +64,10 @@ export function HistoryPanel({ on, onClose, onSay, onUse, onForgotten }: Props) 
   return (
     <Panel
       title={t.history}
+      atBox
       onClose={onClose}
       tools={history.length > 0 && (
-        <button type="button" aria-pressed={deleting} onClick={() => (deleting ? stopDeleting() : setDeleting(true))}>{t.deleting}</button>
+        <button type="button" dir={t.dir} aria-pressed={deleting} onClick={() => (deleting ? stopDeleting() : setDeleting(true))}>{t.deleting}</button>
       )}
     >
       <div className="list" dir={t.dir}>

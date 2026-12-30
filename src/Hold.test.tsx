@@ -223,7 +223,7 @@ it('has a speed for every hand, with a card to try it on', () => {
   render(<App />)
   const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
   const go = () => card('می‌رم')
-  for (const name of ['تنظیمات', 'بیشتر', 'حرف زدن']) click(name)
+  for (const name of ['تنظیمات', 'تنظیمات بیشتر', 'حرف زدن']) click(name)
   const speeds = { 'تند': holdTimes.fast, 'معمولی': holdTimes.normal, 'آروم': holdTimes.slow, 'خیلی آروم': holdTimes.slowest }
   for (const [name, time] of Object.entries(speeds)) {
     fireEvent.click(screen.getByRole('radio', { name }))
