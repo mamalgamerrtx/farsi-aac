@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://farsi-aac.vercel.app/sitemap.xml

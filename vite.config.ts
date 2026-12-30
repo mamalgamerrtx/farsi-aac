@@ -8,6 +8,8 @@ export default defineConfig({
   // Relative paths, so the built app also works from a subfolder.
   base: './',
   define: { __APP_VERSION__: JSON.stringify(version), __VOICE_BYTES__: voiceBytes() },
+  // The board, and the page that says what it is.
+  build: { rolldownOptions: { input: ['index.html', 'about.html'] } },
   plugins: [
     react(),
     voicePacks(),
@@ -20,7 +22,8 @@ export default defineConfig({
       injectRegister: null,
       // Everything but the voices. Those are saved by src/lib/voices.ts, and most of them only when asked for.
       // Mana's small files are here too, so that she works offline once lib/mana.ts has her big ones.
-      injectManifest: { globPatterns: ['**/*.{html,js,mjs,css,svg,png,woff2,webmanifest}'] },
+      // preview.png is only for the apps that show a shared link.
+      injectManifest: { globPatterns: ['**/*.{html,js,mjs,css,svg,png,woff2,webmanifest}'], globIgnores: ['preview.png'] },
       manifest: {
         id: './',
         name: 'Gooya',

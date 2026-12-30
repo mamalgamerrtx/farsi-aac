@@ -2,6 +2,20 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.26.0: Easier to find and to share
+
+The board looks and works as before. What's new is for people who don't have it yet.
+
+**What's new**
+- The title and the description that a search engine can show are in Farsi now.
+- A link to «گویا» in Telegram, WhatsApp and similar apps can show a picture, the name and a sentence about it.
+- A new page, `about.html`, says what AAC is, who «گویا» is for and how it works, in Farsi with a short part in English. The board itself has almost no text that a search engine could read.
+- A site map leads search engines to both pages.
+- A browser with JavaScript turned off says so, and says what «گویا» is. Before, it stayed at «در حال باز شدن…».
+
+**Good to know**
+- Google decides when it reads the pages again and what it shows. That can take days or weeks.
+
 ## 0.25.0: Settings with nothing else in the way
 
 The settings are for setting things up, so everything for talking is out of the way there.

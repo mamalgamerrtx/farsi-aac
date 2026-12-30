@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f2f3f0" />
+    <link rel="icon" href="./icons/icon-tab.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/icon-180.png" />
+    <!-- The board has almost no text for a search engine to read. This page says what it is, for people and for search engines alike. -->
+    <title>«گویا» چیه؟ برنامه‌ی AAC فارسی برای اوتیسم و حرف زدن</title>
+    <meta name="description" content="AAC یعنی چی، «گویا» برای کیه و چطور کار می‌کنه: کلمه‌ها و عکس‌هایی که جمله می‌شن و به فارسی با صدا گفته می‌شن، برای کسی که حرف زدن براش سخته." />
+    <link rel="canonical" href="https://farsi-aac.vercel.app/about.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="گویا" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:url" content="https://farsi-aac.vercel.app/about.html" />
+    <meta property="og:title" content="«گویا» چیه و چطور کار می‌کنه؟" />
+    <meta property="og:description" content="یه برنامه‌ی AAC فارسی، برای کسی که حرف نمی‌زنه یا حرف زدن براش سخته." />
+    <meta property="og:image" content="https://farsi-aac.vercel.app/preview.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="«من آب می‌خوام» توی یه حباب گفتگو، و زیرش: گویا، حرف زدن با عکس و صدا، به فارسی" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // As dark as the board. See src/lib/theme.ts.
+      try {
+        if (JSON.parse(localStorage.getItem('farsi-aac:settings')).dark) document.documentElement.setAttribute('data-dark', '')
+      } catch {}
+    </script>
+    <style>
+      /* The colors of src/styles.css. */
+      @font-face {
+        font-family: 'Vazirmatn Variable';
+        font-weight: 100 900;
+        font-display: swap;
+        src: url('./node_modules/@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2') format('woff2');
+        unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+      }
+      @font-face {
+        font-family: 'Vazirmatn Variable';
+        font-weight: 100 900;
+        font-display: swap;
+        src: url('./node_modules/@fontsource-variable/vazirmatn/files/vazirmatn-latin-wght-normal.woff2') format('woff2');
+        unicode-range: U+0000-00FF, U+2000-200B, U+2010-206F;
+      }
+      :root {
+        color-scheme: light;
+        --ink: #22303a;
+        --ground: #f2f3f0;
+        --white: #fff;
+        --plain: #e0e2dd;
+        --deep: #235a6b;
+        --on-deep: #fff;
+        --focus: #0b57d0;
+        font: 18px/1.8 'Vazirmatn Variable', Tahoma, sans-serif;
+        color: var(--ink);
+        background: var(--ground);
+      }
+      :root[data-dark] {
+        color-scheme: dark;
+        --ink: #d5dad7;
+        --ground: #171c1f;
+        --white: #262d31;
+        --plain: #333c41;
+        --deep: #93bac5;
+        --on-deep: #14242a;
+        --focus: #9cc4ee;
+      }
+      body {
+        max-width: 660px;
+        margin: 0 auto;
+        padding: 32px 20px 56px;
+      }
+      header img {
+        display: block;
+        width: 72px;
+        height: 72px;
+      }
+      h1 {
+        margin: 16px 0 8px;
+        font-size: 30px;
+        line-height: 1.4;
+      }
+      h2 {
+        margin: 40px 0 8px;
+        font-size: 22px;
+        line-height: 1.5;
+      }
+      p {
+        margin: 0 0 12px;
+      }
+      ul,
+      ol {
+        margin: 0;
+        padding-inline-start: 24px;
+      }
+      ol {
+        list-style: persian;
+      }
+      li {
+        margin-bottom: 8px;
+      }
+      .open {
+        display: inline-block;
+        margin-top: 12px;
+        padding: 10px 28px;
+        border-radius: 14px;
+        font-weight: 700;
+        color: var(--on-deep);
+        background: var(--deep);
+        text-decoration: none;
+      }
+      :focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 3px;
+      }
+      .said {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        width: fit-content;
+        margin: 16px 0;
+        padding: 10px;
+        border-radius: 14px;
+        background: var(--white);
+      }
+      .said span {
+        padding: 4px 14px;
+        border-radius: 10px;
+        font-weight: 600;
+        background: var(--plain);
+      }
+      [lang='en'] {
+        margin-top: 48px;
+        padding-top: 8px;
+        border-top: 2px solid var(--plain);
+        line-height: 1.6;
+      }
+      [lang='en'] h2 {
+        margin-top: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="./icons/icon.svg" alt="" width="72" height="72" />
+        <h1>«گویا»، برنامه‌ی AAC فارسی</h1>
+        <p>«گویا» به کسی که حرف نمی‌زنه یا حرف زدن براش سخته کمک می‌کنه حرفش رو به فارسی بزنه. روی کلمه‌ها می‌زنی، جمله ساخته می‌شه و برنامه اون رو با صدا می‌گه.</p>
+        <a class="open" href="./">«گویا» رو باز کن</a>
+      </header>
+
+      <h2>AAC یعنی چی؟</h2>
+      <p>به هر راهی که کنار حرف زدن یا به جای اون به آدم کمک می‌کنه منظورش رو برسونه، AAC یا «ارتباط مکمل و جایگزین» می‌گن. مثلاً عکس، نوشتن، یا برنامه‌ای که کلمه‌ها رو با صدا می‌گه.</p>
+
+      <h2>«گویا» برای کیه؟</h2>
+      <p>برای فارسی‌زبان‌هایی که حرف نمی‌زنن، کم حرف می‌زنن، یا بعضی وقت‌ها نمی‌تونن حرف بزنن. بیشتر با فکر به اوتیسم ساخته شده، چون حرف زدن برای بعضی از آدم‌های اوتیستیک سخته یا ممکن نیست. ولی هر کسی که به دردش می‌خوره می‌تونه ازش استفاده کنه.</p>
+
+      <h2>چطور کار می‌کنه؟</h2>
+      <p>برنامه هر بار فقط یه سؤال می‌پرسه تا صفحه شلوغ نشه:</p>
+      <ol>
+        <li><b>کی؟</b> مثلاً «من»</li>
+        <li><b>چی؟ / کجا؟</b> مثلاً «آب»</li>
+        <li><b>چیکار؟</b> مثلاً «می‌خوام»</li>
+      </ol>
+      <p class="said"><span>من</span> <span>آب</span> <span>می‌خوام</span></p>
+      <p>بعد «بگو» رو می‌زنی و برنامه جمله رو با صدا می‌گه.</p>
+
+      <h2>چی داره؟</h2>
+      <ul>
+        <li>«نه»، «آره»، «بسه» و «کمک» همیشه پایین صفحه هستن و با یه بار زدن گفته می‌شن.</li>
+        <li>جمله‌های آماده، و «فوری» برای چیزهایی مثل درد و دستشویی.</li>
+        <li>کارت‌های خودت، با عکس و صدای ضبط‌شده‌ی خودت.</li>
+        <li>کیبورد فارسی که کلمه پیشنهاد می‌ده.</li>
+        <li>دکمه‌های بزرگ‌تر، حالت تاریک، و منوهای انگلیسی برای کسی که فارسی نمی‌خونه.</li>
+        <li>بعد از بار اول، بدون اینترنت هم باز می‌شه. صداها رو هم می‌تونی یه بار دانلود کنی.</li>
+      </ul>
+
+      <h2>خوبه بدونی</h2>
+      <ul>
+        <li>«گویا» توی مرورگر گوشی، تبلت و کامپیوتر باز می‌شه و ثبت‌نام نمی‌خواد.</li>
+        <li>کارت‌ها، عکس‌ها، صداها و تاریخچه‌ات فقط توی مرورگر خودت می‌مونن.</li>
+        <li>هنوز هیچ گفتاردرمانگری «گویا» رو بررسی نکرده، و «گویا» جای گفتاردرمانی رو نمی‌گیره.</li>
+      </ul>
+
+      <section lang="en" dir="ltr">
+        <h2>Gooya, a Farsi AAC app</h2>
+        <p>Gooya (<span lang="fa" dir="rtl">گویا</span>) is a communication board in Farsi (Persian), for people who don’t speak or find speaking hard. Press words with pictures to build a sentence, and Gooya says it out loud. It runs in the browser, needs no account, and its menus can be in English. No speech therapist has reviewed it yet, and it doesn’t replace speech therapy.</p>
+        <a class="open" href="./">Open Gooya</a>
+      </section>
+    </main>
+  </body>
+</html>

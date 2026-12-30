@@ -56,7 +56,9 @@ self.addEventListener('message', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event
   if (request.method !== 'GET') return
-  const address = request.mode === 'navigate' ? startPage : request.url.split(/[?#]/)[0]!
+  const plain = request.url.split(/[?#]/)[0]!
+  // The board opens at any address but that of a file, like about.html.
+  const address = request.mode === 'navigate' && !/\.\w+$/.test(new URL(plain).pathname) ? startPage : plain
   const key = files.get(address)
   // Anything else, like a voice clip that isn't saved, goes to the internet as always.
   if (key) event.respondWith(answer(request, key))

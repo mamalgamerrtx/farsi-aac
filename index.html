@@ -70,10 +70,44 @@
         }
       }
     </style>
-    <title>Gooya گویا | Farsi AAC board</title>
-    <meta name="description" content="A calm right-to-left Farsi communication board that builds a sentence step by step: who, what, doing what." />
+    <!-- Without JavaScript the board can't open, so the text in the body takes the place of the screen above. -->
+    <noscript><style>.opening { display: none } noscript { display: block; padding: 20px }</style></noscript>
+    <!-- What search engines show, and what a chat app shows under a shared link. Chat apps need whole addresses.
+         scripts/site.test.ts checks that they all agree. -->
+    <title>گویا (Gooya) | حرف زدن با عکس و صدا، AAC فارسی</title>
+    <meta name="description" content="«گویا» یه برنامه‌ی AAC فارسیه، برای آدم‌های اوتیستیک و هر کسی که حرف نمی‌زنه یا حرف زدن براش سخته. روی کلمه‌ها بزن و جمله بساز تا با صدا بگه." />
+    <link rel="canonical" href="https://farsi-aac.vercel.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="گویا" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:url" content="https://farsi-aac.vercel.app/" />
+    <meta property="og:title" content="گویا | حرف زدن با عکس و صدا، به فارسی" />
+    <meta property="og:description" content="برای کسی که حرف نمی‌زنه یا حرف زدن براش سخته. روی کلمه‌ها بزن و جمله بساز تا «گویا» با صدا بگه." />
+    <meta property="og:image" content="https://farsi-aac.vercel.app/preview.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="«من آب می‌خوام» توی یه حباب گفتگو، و زیرش: گویا، حرف زدن با عکس و صدا، به فارسی" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- The name that Google can show above the address. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "گویا",
+        "alternateName": ["Gooya", "گویا Gooya"],
+        "url": "https://farsi-aac.vercel.app/",
+        "inLanguage": "fa"
+      }
+    </script>
   </head>
   <body>
+    <noscript>
+      <h1>گویا (Gooya)، برنامه‌ی AAC فارسی</h1>
+      <p>«گویا» به کسی که حرف نمی‌زنه یا حرف زدن براش سخته کمک می‌کنه حرفش رو به فارسی بزنه. روی کلمه‌ها می‌زنی، جمله ساخته می‌شه و برنامه اون رو با صدا می‌گه.</p>
+      <p>برای باز شدن تخته، جاوااسکریپت باید توی مرورگرت روشن باشه.</p>
+      <p><a href="./about.html">«گویا» چیه و چطور کار می‌کنه؟</a></p>
+    </noscript>
     <!-- The first drawing of the app takes the place of what is inside. -->
     <div id="root">
       <div class="opening" role="status">
