@@ -333,5 +333,10 @@
   "folder-places": {"file": "mulberry-signpost.svg"},
   "folder-time": {"file": "openmoji-1f552.svg"},
   "folder-things": {"file": "openmoji-1f4e6.svg"},
-  "folder-interests": {"file": "openmoji-2b50.svg"}
+  "folder-interests": {"file": "openmoji-2b50.svg"},
+  "urgent-phrase-27": {"file": "openmoji-1f915.svg"},
+  "urgent-phrase-30": {"file": "mulberry-toilet.svg"},
+  "urgent-phrase-11": {"file": "mulberry-relax-2-verb.svg"},
+  "urgent-phrase-15": {"file": "mulberry-exit-door-verb.svg"},
+  "urgent-attention": {"file": "openmoji-1f64b.svg"}
 }

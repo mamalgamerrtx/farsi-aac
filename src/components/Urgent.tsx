@@ -1,11 +1,14 @@
 import { useEffect, useId, useRef } from 'react'
-import type { Item } from '../data/board'
+import { pictureFor, type Item } from '../data/board'
 import { urgent } from '../data/categories'
 import { attention } from '../lib/clips'
 import { showItem } from '../lib/personal'
 import type { Settings } from '../lib/storage'
 import { useTexts } from '../lib/texts'
 import { PictureView } from './PictureView'
+
+/** Sentences have no picture on «جمله‌ها». Here each has one, to find it fast. */
+const pictureOf = (id: string) => pictureFor(`urgent-${id}`)
 
 interface Props {
   open: boolean
@@ -53,11 +56,11 @@ export function Urgent({ open, settings, onOpen, onWord, onAttention }: Props) {
                   {label}
                   {settings.showEnglish && <small lang="en" dir="ltr">{english}</small>}
                 </span>
-                {settings.pictures && <PictureView picture={picture} />}
+                {settings.pictures && <PictureView picture={pictureOf(item.id) ?? picture} />}
               </button>
             )
           })}
-          <button type="button" lang="fa" onClick={onAttention}><span>{attention.text}</span></button>
+          <button type="button" lang="fa" onClick={onAttention}><span>{attention.text}</span>{settings.pictures && <PictureView picture={pictureOf(attention.id)} />}</button>
         </div>
       )}
     </div>

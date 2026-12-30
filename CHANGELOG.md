@@ -2,6 +2,19 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.14.0: A picture on every line of «فوری»
+
+Every line of «فوری» has a picture now, so the right one is quicker to find.
+
+**What's new**
+- Pictures for «درد دارم», «باید برم دستشویی», «به استراحت نیاز دارم», «می‌خوام از اینجا برم» and «توجه لطفاً». Only «دارم به هم می‌ریزم» had one before.
+- They are saved with the app, so they show without internet too.
+
+**Good to know**
+- «جمله‌ها» looks as before. Its sentences have no pictures.
+
+Went live on December 29, 2026.
+
 ## 0.13.0: A calm screen while a new version opens
 
 Opening a new version no longer shows an empty page.

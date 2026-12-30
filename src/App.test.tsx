@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -219,6 +220,20 @@ it('opens «فوری» over the board, and a press outside closes it without say
   await click('فوری')
   await userEvent.click(document.body)
   expect(urgent()).toBeNull()
+})
+
+it('has a picture on every line of «فوری», unless pictures are off', async () => {
+  const pictures = () => within(urgent()!).getAllByRole('button').map((each) => each.querySelector('img')?.getAttribute('src')?.split('symbols/')[1])
+  const { unmount } = render(<App />)
+  await click('فوری')
+  const files = pictures()
+  expect(new Set(files).size).toBe(6)
+  for (const file of files) expect(existsSync(`public/symbols/${file}`), file).toBe(true)
+  unmount()
+  localStorage.setItem('farsi-aac:settings', JSON.stringify({ pictures: false }))
+  render(<App />)
+  await click('فوری')
+  expect(pictures().filter(Boolean)).toEqual([])
 })
 
 it('uses «فوری» with the keys alone', async () => {

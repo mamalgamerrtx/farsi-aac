@@ -167,7 +167,7 @@ Read on December 27, 2026, in the version dated April 28, 2026. This isn't legal
 
 **Correct a word.** Edit `label` (what the button shows) and `spoken` (what the voice says) in `words.json`. For a verb, also edit its forms under `verbs`. Don't change positions in `words.json` later: the pages follow them, and people remember where a button is. Don't put new words in columns 6 to 10 of a folder either: people's own buttons are saved there.
 
-**Change a picture.** Put an SVG in `public/symbols/` and name it in `pictures.json`. Besides `file`, a word can have a `glyph` (a big character) or a `swatch` (a color). With no entry, the button shows only the word, which is better than a misleading picture.
+**Change a picture.** Put an SVG in `public/symbols/` and name it in `pictures.json`. Besides `file`, a word can have a `glyph` (a big character) or a `swatch` (a color). With no entry, the button shows only the word, which is better than a misleading picture. The entries that start with `urgent-` are for «فوری» only.
 
 ## How verbs work
 
