@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react'
 import {
   findItem, folders, items, pictureFor, type Item, type Picture, type Position,
 } from '../data/board'
-import { messageText, tokenLabel, type Token } from './grammar'
+import { messageText, newToken, textToken, tokenLabel, type Token } from './grammar'
 import { deleteMedia } from './media'
 import { read, usableTokens, write } from './storage'
 
@@ -214,6 +214,13 @@ export function showButton(button: PersonalButton, polite: boolean): Shown | und
 
 /** «من … هستم», with the person's name in it once they have set one. */
 export const nameButton = 'phrase-39'
+
+/** «من مکس هستم»: three words, so the verb can change too. */
+export const nameSentence = (name: string, polite: boolean): Token[] => [
+  newToken(findItem('home-i')!, [], polite),
+  textToken('name', name),
+  newToken(findItem('home-verb-be')!, [], polite),
+]
 
 export function showItem(item: Item, polite: boolean): Shown {
   const name = item.id === nameButton ? getPersonal().name?.text : undefined

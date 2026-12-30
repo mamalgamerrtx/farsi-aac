@@ -114,7 +114,7 @@ function status() {
   const missing = new Set(clipsToMake().map((clip) => clip.id))
   const takes = Object.values(readTakes())
   console.log(`Voice: ${voice ?? 'not chosen yet'}\n`)
-  for (const stage of [1, 2, 3] as Stage[]) {
+  for (const stage of [1, 2, 3, 4] as Stage[]) {
     const all = clips.filter((clip) => clip.stage === stage)
     const done = all.filter((clip) => !missing.has(clip.id)).length
     console.log(`  ${stage}. ${stageNames[stage]}: ${done} of ${all.length}`)

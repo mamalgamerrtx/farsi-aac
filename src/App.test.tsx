@@ -393,6 +393,32 @@ it("puts the person's name in «من … هستم»", async () => {
   expect(message()).toBe('من مکس نیستم')
 })
 
+it('offers names to pick, says them in their sentence, and keeps any other name too', async () => {
+  const speak = fakeVoice('fa-IR')
+  render(<App />)
+  await click('تنظیمات', 'اسم من رو بنویس')
+  const list = () => within(screen.getByRole('group', { name: 'اسم‌ها' })).getAllByRole('button').map((each) => each.textContent)
+  // Nothing to look through until it is asked for.
+  expect(screen.queryByRole('group', { name: 'اسم‌ها' })).toBeNull()
+  await userEvent.type(screen.getByLabelText('اسمت چیه؟'), 'صحر')
+  expect(list()[0]).toBe('سحر')
+  await click('سحر')
+  expect(speak.mock.lastCall![0].text).toBe('من سحر هستم')
+  expect(screen.getByLabelText<HTMLInputElement>('اسمت چیه؟').value).toBe('سحر')
+  expect(button('سحر').getAttribute('aria-pressed')).toBe('true')
+  await userEvent.clear(screen.getByLabelText('اسمت چیه؟'))
+  await click('از فهرست اسم‌ها انتخاب کن')
+  expect(list().length).toBeGreaterThan(200)
+  // Picking one doesn't move the others.
+  await click('مهیار')
+  expect(list().length).toBeGreaterThan(200)
+  await userEvent.clear(screen.getByLabelText('اسمت چیه؟'))
+  await userEvent.type(screen.getByLabelText('اسمت چیه؟'), 'مکس')
+  expect(screen.getByText(/توی فهرست نیست/)).toBeDefined()
+  await click('ذخیره')
+  expect(JSON.parse(localStorage['farsi-aac:personal']).name).toEqual({ text: 'مکس' })
+})
+
 it('keeps the question mark of a whole sentence where it belongs', async () => {
   localStorage.setItem('farsi-aac:message', JSON.stringify({ tokens: [{ kind: 'word', id: 'phrase-36', polite: false }, { kind: 'word', id: 'phrase-42', polite: false }], cleared: [] }))
   render(<App />)

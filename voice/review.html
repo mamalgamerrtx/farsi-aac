@@ -148,6 +148,7 @@
         bad: ['Marked bad', (clip) => clip.take?.status === 'bad'],
         made: ['All made', (clip) => clip.take],
         missing: ['Not made yet', (clip) => !clip.take],
+        names: ['First names', (clip) => clip.take && clip.stage === 4],
       }
       /** The list stays the same while you listen, so nothing jumps. */
       let shown = []

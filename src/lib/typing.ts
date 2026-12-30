@@ -21,7 +21,7 @@ const tidy = (text: string) =>
 
 /** «می‌خوام», «میخوام» and «می خوام» are the same to the ear, so they get the same key. */
 const exactKey = (text: string) => tidy(text).replace(/؟+(?=.)/g, '')
-const looseKey = (text: string) => exactKey(text).replace(marks, '').replace(/؟/g, '')
+export const looseKey = (text: string) => exactKey(text).replace(marks, '').replace(/؟/g, '')
 
 /**
  * Everyday words that are read in two ways, where the clip has only one of them.
@@ -46,6 +46,7 @@ for (const plain of [true, false]) {
     if ((exactKey(text) === looseKey(text)) === plain) addTo(loose, looseKey(text), id)
   }
 }
+for (const { id, also } of clips) for (const spelling of also ?? []) addTo(loose, looseKey(spelling), id)
 numbers.forEach((word, i) => exact.set(exactKey(inDigits(i + 1)), exact.get(exactKey(word))!))
 
 /** The person's own recordings, by what they say. */

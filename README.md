@@ -81,7 +81,7 @@ To try it, run `npm run build` and `npm run preview`, open the page, and stop th
 Everything here is saved in the person's own browser and sent nowhere. It is all under «تنظیمات».
 
 - **Own cards:** a text, and if you like a photo or one of the board's drawings, a longer sentence to say, and a recording. If there is a message, it can become a card as it is. New cards go to «کارت‌های من», or to a category of your choice, after its own words.
-- **Name:** «من … هستم» says it.
+- **Name:** «من … هستم» says it. «از فهرست اسم‌ها انتخاب کن» has 241 common first names, and typing shows up to three that fit, also when they are written a little differently or in English letters. A name from the list is said in the board's own voice once its clip is made. Any other name can be typed and recorded, as before.
 - **Recording:** while it records, an arrow points at «تموم شد», the one button that ends it. «ذخیره» waits until then, so a recording is never lost.
 - **Keyboard:** Farsi letters with word suggestions. Settings has an alphabetical layout with wider keys, and shows what each one looks like.
 - **«بیشتر»:** pictures on or off, one color or a color for each category, bigger buttons, moving on by itself, saying each word, «شما», and English under the words.
@@ -103,6 +103,8 @@ npm run voice make      # makes the rest, the most useful clips first
 ```
 
 When the free requests for the day run out, `make` stops. Run it again after midnight Pacific time and it carries on. `npm run voice` shows how far it is.
+
+**The names.** The 240 clips of the first names come after everything on the board: 6 more requests. «هستی» needs none, because the board has it already.
 
 **Check the clips.** On the review page, press Space to play the list and B on any clip that sounds wrong. **Fix** lets you change how the voice reads a word, use your own recording, or both. `npm run voice make` then remakes only the bad ones. The app never plays a clip that is marked bad.
 
@@ -127,12 +129,23 @@ Read on December 27, 2026, in the version dated April 28, 2026. This isn't legal
 - On the free plan, Google may use the text and the recordings to improve its products.
 - Don't present the voice as a real person's recording. Say in the credits that it was made with AI.
 
+## Where the names come from
+
+The list has names of women, men and both, and the app doesn't say which is which. It was put together on December 29, 2026 from:
+
+- [the 100 most common names of girls](https://tedsa.com/%DB%B1%DB%B2%DB%B5-%D9%BE%D8%B1%D8%B7%D8%B1%D9%81%D8%AF%D8%A7%D8%B1%D8%AA%D8%B1%DB%8C%D9%86-%D8%A7%D8%B3%D9%85-%D8%AF%D8%AE%D8%AA%D8%B1-%D8%AF%D8%B1-%D8%A7%DB%8C%D8%B1%D8%A7%D9%86-%D8%A7%D8%B2-%DB%B1.html) from 1297 to 1380, for older people
+- [the 50 most common names of girls and of boys](https://rahmat14.blogfa.com/post/2523/%D9%81%D8%B1%D8%A7%D9%88%D8%A7%D9%86%D9%8A-50-%D9%86%D8%A7%D9%85-%D8%A7%D9%88%D9%84-%D9%86%D9%88%D8%B2%D8%A7%D8%AF%D8%A7%D9%86-%D9%BE%D8%B3%D8%B1-%D9%88-%D8%AF%D8%AE%D8%AA%D8%B1-%D8%A7%DB%8C%D8%B1%D8%A7%D9%86%DB%8C-%28-%D8%AC%D8%AF%D9%88%D9%84%29-) born in 1391, for younger people
+- [the ten most common names of men](https://www.mehrnews.com/news/6583554/%D9%BE%D8%B1%D8%AA%DA%A9%D8%B1%D8%A7%D8%B1%D8%AA%D8%B1%DB%8C%D9%86-%D9%86%D8%A7%D9%85-%D9%85%D8%B1%D8%AF%D8%A7%D9%86-%D8%AF%D8%B1-%D8%A7%DB%8C%D8%B1%D8%A7%D9%86-%D8%A7%D8%B9%D9%84%D8%A7%D9%85-%D8%B4%D8%AF) since 1297
+
+All three say that their numbers are from Iran's civil registry. The registry's own site wasn't read. Names that are hardly given any more were left out. A few newer names came from name sites that give no numbers. Some well-known names, most of them of older men and names that women and men share, were added without a list to go by, and nobody has checked those yet.
+
 ## Where things are
 
 | Path | What it does |
 | --- | --- |
 | `src/components/SettingsPanel.tsx` | «بیشتر», with who makes the app under «درباره». Its text is `aboutMe` and the two after it in `src/lib/texts.ts` |
 | `src/data/words.json` | Every word, phrase, position and verb form |
+| `src/data/names.json` | The first names to pick from. Each line is one name, so a name is easy to correct, add or take out. `also` holds other spellings. Keep the `id` when you correct one |
 | `src/data/categories.ts` | The steps, the categories and their colors, and what each one shows |
 | `src/data/pictures.json` | Which picture goes with which word |
 | `src/data/board.ts` | Loads both files and gives them types |

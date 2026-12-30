@@ -1,7 +1,8 @@
 // Loads the word list and gives it types. Every word, position and verb form
 // lives in words.json, so correcting a word never needs a code change.
-import { allClips, type VoiceData } from '../lib/clips'
+import { allClips, type NameItem, type VoiceData } from '../lib/clips'
 import picturesJson from './pictures.json'
+import namesJson from './names.json'
 import wordsJson from './words.json'
 
 export type Person = 'I' | 'you' | 'he_she' | 'we' | 'you_plural' | 'they'
@@ -53,7 +54,9 @@ interface BoardData {
 export type Picture = { file: string; mirror?: boolean } | { glyph: string } | { swatch: string }
 
 const data = wordsJson as unknown as BoardData
-export const voiceData: VoiceData = data
+/** First names that people can pick in «اسم من», the most common ones first. */
+export const names: NameItem[] = namesJson
+export const voiceData: VoiceData = { ...data, names }
 const pictures = picturesJson as Record<string, Picture>
 
 export const folders = data.folders
@@ -66,7 +69,7 @@ export const findItem = (id: string) => itemsById.get(id)
 /** The everyday forms of a verb: what the button shows and the voice says. */
 export const verbForms = (verb: string): VerbForms => data.verbs[verb]?.spoken ?? {}
 
-/** How many sound files a complete voice has. */
-export const clipsNeeded = () => allClips(data).length
+/** The sound files that a complete board has. The names to pick from come on top. */
+export const boardClips = () => allClips(data).map((clip) => clip.id)
 
 export const pictureFor = (id: string): Picture | undefined => pictures[id]

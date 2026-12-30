@@ -1858,6 +1858,29 @@ a.channel {
   font-weight: 600;
 }
 
+/* Names to pick. The whole list scrolls in a place of its own, so what is below stays near. */
+.names {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.names .choice {
+  padding: 6px 4px;
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.names.all {
+  /* Half a row shows that there is more. */
+  max-height: 214px;
+  margin: 5px -3px 0;
+  padding: 3px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .chosen {
   display: flex;
   width: 72px;

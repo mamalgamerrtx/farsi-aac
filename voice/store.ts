@@ -48,7 +48,10 @@ const lines = (entries: [string, unknown][]) =>
     ? '{}\n'
     : `{\n${entries.map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON.stringify(value)}`).join(',\n')}\n}\n`
 
-export const clips: Clip[] = allClips(readJson(file('src/data/words.json')) as VoiceData)
+export const clips: Clip[] = allClips({
+  ...readJson(file('src/data/words.json')),
+  names: readJson(file('src/data/names.json')),
+} as VoiceData)
 export const clipById = new Map(clips.map((clip) => [clip.id, clip]))
 
 export const settings = (): Settings => readJson(file('voice/settings.json'))

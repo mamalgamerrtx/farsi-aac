@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { clipsNeeded, findItem } from '../data/board'
+import { boardClips, findItem } from '../data/board'
 import { channel } from '../lib/guide'
 import { shapeOf } from '../lib/pages'
-import { clipCount } from '../lib/player'
+import { hasClip } from '../lib/player'
 import type { ButtonSize, Settings } from '../lib/storage'
 import { useTexts, type Texts } from '../lib/texts'
 import { Choice } from './Choice'
@@ -91,8 +91,8 @@ function Sample({ of, children }: { of: string; children: ReactNode }) {
 /** Who makes the app, and then the app itself. */
 function About({ voiceName }: { voiceName: string | undefined }) {
   const t = useTexts()
-  const clips = clipCount()
-  const all = clipsNeeded()
+  const needed = boardClips()
+  const [clips, all] = [needed.filter(hasClip).length, needed.length]
   let voiceProgress = t.voiceDone
   if (clips === 0) voiceProgress = t.voiceNone
   else if (clips < all) voiceProgress = t.voicePart(t.number(clips), t.number(all))

@@ -13,7 +13,7 @@ beforeEach(async () => {
   folder = mkdtempSync(join(tmpdir(), 'voice-'))
   mkdirSync(join(folder, 'src/data'), { recursive: true })
   mkdirSync(join(folder, 'voice'))
-  cpSync('src/data/words.json', join(folder, 'src/data/words.json'))
+  for (const name of ['words', 'names']) cpSync(`src/data/${name}.json`, join(folder, `src/data/${name}.json`))
   writeFileSync(join(folder, 'voice/settings.json'), JSON.stringify({ voice: 'Sulafat' }))
   vi.stubEnv('VOICE_TEST_FOLDER', folder)
   vi.resetModules()

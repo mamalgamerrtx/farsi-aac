@@ -25,7 +25,7 @@ import { lastVerbIndex, newToken, textToken, typed, type Token, type VerbToken }
 import { alwaysOpen, guideSteps, hasKeys, isFirstVisit, setWelcomed, writes, type Guide } from './lib/guide'
 import { notHeard, remember, saidText, useHistory } from './lib/history'
 import { emptyMessage, leaving, messageReducer, typedText, type MessageAction } from './lib/message'
-import { nameButton, showItem, spokenText, usePersonal, type PersonalButton } from './lib/personal'
+import { nameButton, nameSentence, showItem, spokenText, usePersonal, type PersonalButton } from './lib/personal'
 import { chime, prepare } from './lib/player'
 import {
   findFarsiVoice, onVoicesChanged, prepareToken, speakAttention, speakMessage, stopSpeaking, type Problem,
@@ -168,13 +168,7 @@ export function App() {
     if (item.id !== nameButton) return add([newToken(item, tokens, polite)], aloud)
     const { name } = personal
     if (!name) setNotice(t.nameHint)
-    // «من مکس هستم»: with a name it is three words, so the verb can change too.
-    const parts = name && [
-      newToken(findItem('home-i')!, [], polite),
-      textToken('name', name.text),
-      newToken(findItem('home-verb-be')!, [], polite),
-    ]
-    add(parts ?? [newToken(item, tokens, polite)], aloud)
+    add(name ? nameSentence(name.text, polite) : [newToken(item, tokens, polite)], aloud)
   }
 
   function moveOn() {

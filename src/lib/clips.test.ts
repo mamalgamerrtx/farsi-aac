@@ -1,13 +1,12 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import clipNumbers from '../data/voice.json'
-import wordsJson from '../data/words.json'
-import { allClips, type VoiceData } from './clips'
-import { findItem, items, verbForms } from '../data/board'
+import { allClips } from './clips'
+import { findItem, items, verbForms, voiceData } from '../data/board'
 import { newToken, people, tokenSpoken, type Token, type VerbToken } from './grammar'
 import { clipSteps } from './speech'
 
-const clips = new Map(allClips(wordsJson as unknown as VoiceData).map((clip) => [clip.id, clip]))
+const clips = new Map(allClips(voiceData).map((clip) => [clip.id, clip]))
 const said = (token: Token) => clipSteps([token]).map((step) => clips.get(step.clip)?.text)
 const without = (text: string) => text.replace(/ ?… ?/, '|').split('|')
 

@@ -217,6 +217,9 @@ const fa = {
   nameTitle: 'اسم من',
   yourName: 'اسمت چیه؟',
   yourNameDetail: 'برای دکمه‌ی «من … هستم» توی جمله‌ها.',
+  names: 'اسم‌ها',
+  pickName: 'از فهرست اسم‌ها انتخاب کن',
+  notInNames: 'این اسم توی فهرست نیست. همین‌طور هم می‌تونی نگهش داری و صدای خودتو ضبط کنی.',
 
   // Pictures
   chosenPicture: 'عکسی که انتخاب کردی',
@@ -462,6 +465,9 @@ const en: Texts = {
   nameTitle: 'My name',
   yourName: 'What is your name?',
   yourNameDetail: 'For the “I am …” button in Phrases.',
+  names: 'Names',
+  pickName: 'Choose from a list of names',
+  notInNames: 'This name isn’t in the list. You can still keep it and record your own voice.',
 
   chosenPicture: 'The picture you chose',
   fromDevice: 'Photo from this device',

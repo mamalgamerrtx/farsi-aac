@@ -2,6 +2,22 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.16.0: Names to pick from
+
+Common Persian first names are ready to pick in «اسم من», so nobody has to record their own.
+
+**What's new**
+- «از فهرست اسم‌ها انتخاب کن» opens a list of 241 common first names, from «آ» to «ی».
+- Typing shows up to three names that fit, also when they are written a little differently or in English letters.
+- Picking a name says it in its sentence: «من مریم هستم».
+- Any other name can still be typed and recorded.
+
+**Good to know**
+- The names have no clips yet. Until `npm run voice make` has made them, a picked name works like a typed one: a device with a Farsi voice says it, and other devices only show it.
+- Not tested in Safari or on a real phone yet.
+
+Went live on December 29, 2026.
+
 ## 0.15.0: The app is called «گویا»
 
 The app has a name, and its icon says it.

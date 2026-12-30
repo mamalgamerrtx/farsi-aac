@@ -6,6 +6,16 @@ export interface VoiceData {
   words: VoiceItem[]
   phrases: VoiceItem[]
   verbs: Record<string, { spoken: Record<string, Record<string, string>> }>
+  names?: NameItem[]
+}
+
+/** A first name that people can pick. See names.json. */
+export interface NameItem {
+  id: string
+  label: string
+  romanized: string
+  /** Other ways to write the same name. */
+  also?: string[]
 }
 
 interface VoiceItem {
@@ -25,13 +35,15 @@ export interface Clip {
   stage: Stage
   english: string
   romanized?: string
+  also?: string[]
 }
 
-export type Stage = 1 | 2 | 3
+export type Stage = 1 | 2 | 3 | 4
 export const stageNames: Record<Stage, string> = {
   1: 'Words, phrases and «I» verbs',
   2: '«You» and «he or she» verbs',
   3: '«We», «you all» and «they» verbs',
+  4: 'First names to pick from',
 }
 
 /** Buttons in the bottom bar that aren't in the word list. */
@@ -90,6 +102,11 @@ export function allClips(data: VoiceData): Clip[] {
         add({ id, text: people[person]!, stage, english: `${verbs.get(verb) ?? verb}: ${about}` })
       }
     }
+  }
+  // Last, so that the board is never kept waiting for them. «هستی» is on the board already, and sounds the same.
+  const onBoard = new Set([...clips.values()].map((clip) => clip.text))
+  for (const { id, label, romanized, also } of data.names ?? []) {
+    if (!onBoard.has(label)) add({ id, text: label, stage: 4, english: 'first name', romanized, also })
   }
   return [...clips.values()].sort((a, b) => a.stage - b.stage)
 }
