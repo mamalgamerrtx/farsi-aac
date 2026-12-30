@@ -2,12 +2,13 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
-## 0.25.0: Only «خونه» in the settings
+## 0.25.0: Settings with nothing else in the way
 
-The settings are for setting things up, so the buttons for talking are out of the way there.
+The settings are for setting things up, so everything for talking is out of the way there.
 
 **What changed**
 - On «تنظیمات» and every page inside it, the bottom row has only «خونه», in its usual place. «نه», «آره», «بسه», «کمک» and «فوری» are back as soon as the board is.
+- The message box and its keyboard button are not there either, and everything moved up. Only the moon stays at the top. A name or a card still has its own box and Farsi keyboard.
 
 ## 0.24.0: A keyboard button in the message box
 

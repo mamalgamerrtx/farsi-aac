@@ -27,7 +27,7 @@ To try it on a phone on the same Wi-Fi, run `npm run dev -- --host` and open the
 - **Arrow keys** move between the buttons by where they are on the screen, and Enter presses one.
 - **Dark mode:** the moon beside «بگو», on the first page and during the guide too. It is dim and soft rather than black and white, and the device remembers it.
 - **Fading:** what appears or changes fades in, and what goes fades out, for 0.18 seconds. That is `--fade` in `src/styles.css`. Nothing moves, a press never waits, and it is off for someone who turned motion off on their device.
-- **Always there on the board:** «نه», «آره», «بسه» and «کمک» speak at once from every step. «فوری» opens a list upward, over the board, with pain, the bathroom, a break and more, which also speak at once. It stays open, so that a second quick press doesn't land on a word behind it. A press outside, Escape or «فوری» itself closes it. «تنظیمات» has the rest. Whenever something covers the board, that button is «خونه» and leads back. In the settings it is the only one: the others are back on the board.
+- **Always there on the board:** «نه», «آره», «بسه» and «کمک» speak at once from every step. «فوری» opens a list upward, over the board, with pain, the bathroom, a break and more, which also speak at once. It stays open, so that a second quick press doesn't land on a word behind it. A press outside, Escape or «فوری» itself closes it. «تنظیمات» has the rest. Whenever something covers the board, that button is «خونه» and leads back. In the settings it is the only one, and of the top only the moon is there: nobody writes a message in them. All of it is back on the board.
 - **The message is a text box.** Pressing it opens the device's own keyboard, and pressing anywhere else closes it. A word card still takes one press. What is typed becomes a box for each word. The app's own Farsi keyboard, for devices without one, opens and closes with the button in the corner of the box, and closing it leads back to where the person was. Only one of the two is open at a time.
 
 ## The first visit and the guide
@@ -64,7 +64,7 @@ A finger that rests on a word for 0.4 seconds opens a small menu beside it, with
 
 ## Farsi and English menus
 
-Over the title of «تنظیمات», a line reminds people who hear nothing to check the silent mode.
+At the top of «تنظیمات», beside the moon, a line reminds people who hear nothing to check the silent mode.
 
 The two buttons beside the title of «تنظیمات» change the language of everything that opens something or explains something: steps, categories, settings, messages and the names for screen readers. The white cards, the message and the voice stay in Farsi, and nothing on the board changes its place. This is separate from «انگلیسی زیر کلمه‌ها», which puts English under the words on the cards. All of these texts are in `src/lib/texts.ts`. A test fails if one of them is missing in English.
 

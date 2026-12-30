@@ -12,7 +12,7 @@ interface PanelProps {
   beside?: ReactNode
   /** More buttons beside the way back. */
   tools?: ReactNode
-  /** A quiet line between the message and the title. */
+  /** A quiet line over the title. */
   note?: string
   /** It starts right below the text box, and «بستن» is where the button was that opened it. */
   atBox?: boolean
@@ -27,7 +27,7 @@ export function Panel({ title, note, beside, tools, atBox, onBack, onClose, chil
   const t = useTexts()
   return (
     <main className={atBox ? 'panel at-box' : 'panel'} aria-label={title}>
-      {note && <p className="panel-note" dir={t.dir}>{note}</p>}
+      {note && <p className="panel-note" role="status" dir={t.dir}>{note}</p>}
       {/* The buttons of the message stay on the same side in every language, so this row does too. */}
       <div className="panel-top" dir={atBox ? 'rtl' : t.dir}>
         <h2 dir={t.dir}>{title}</h2>

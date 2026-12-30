@@ -20,6 +20,8 @@ interface Props {
   polite: boolean
   /** The steps are open. The history and the cleared message belong there, not in the settings. */
   atHome: boolean
+  /** Nobody writes a message there, so only the moon is left. */
+  inSettings: boolean
   canRestore: boolean
   hasHistory: boolean
   /** The message is being read aloud. */
@@ -50,38 +52,42 @@ interface Props {
 
 /** The message. What can't be used right now isn't shown, and its place stays empty, so nothing moves. */
 export function Header(props: Props) {
-  const { tokens, verb, reading, choosingForm, notice, atHome } = props
+  const { tokens, verb, reading, choosingForm, notice, atHome, inSettings } = props
   const t = useTexts()
   const empty = tokens.length === 0
   const canSpeak = !empty || reading
   const opposite = verb && applySlot(verb, 'negative', props.polite)
   return (
     <header>
-      <div className={canSpeak ? 'said' : 'said wide'} role="group" aria-label={t.message}>
-        <div className="write-box">
-          <MessageBox tokens={tokens} ownKeyboard={props.ownKeyboard} locked={props.locked} input={props.input} onWrite={props.onWrite} onType={props.onType} />
-          {/* Beside the box and not in it, or a press here would open the device's keyboard too. */}
-          <button type="button" className="own-keys" aria-label={t.keyboard} aria-expanded={props.ownKeyboard} onClick={props.onKeyboard}><Icon name="keyboard" /></button>
+      {!inSettings && (
+        <div ref={fadesOut} className={canSpeak ? 'said' : 'said wide'} role="group" aria-label={t.message}>
+          <div className="write-box">
+            <MessageBox tokens={tokens} ownKeyboard={props.ownKeyboard} locked={props.locked} input={props.input} onWrite={props.onWrite} onType={props.onType} />
+            {/* Beside the box and not in it, or a press here would open the device's keyboard too. */}
+            <button type="button" className="own-keys" aria-label={t.keyboard} aria-expanded={props.ownKeyboard} onClick={props.onKeyboard}><Icon name="keyboard" /></button>
+          </div>
+          <p className="notice" role="status" dir={t.dir}>{notice && <span key={notice}>{notice}</span>}</p>
         </div>
-        <p className="notice" role="status" dir={t.dir}>{notice && <span key={notice}>{notice}</span>}</p>
-      </div>
-      {canSpeak && (
+      )}
+      {canSpeak && !inSettings && (
         <button ref={fadesOut} type="button" className="speak" onClick={reading ? props.onStop : props.onSpeak}>
           <span key={String(reading)}>{reading ? t.stop : t.speak}</span>
         </button>
       )}
       <Moon dark={props.dark} onDark={props.onDark} />
-      <div className="tools">
-        {opposite && !choosingForm && (
-          <button ref={fadesOut} type="button" className="changes" lang="fa" aria-label={verbText(opposite)} onClick={() => props.onChangeVerb(opposite)}>{changingPart(opposite)}</button>
-        )}
-        {verb && !choosingForm && <button ref={fadesOut} type="button" className="changes" onClick={props.onForms}>{t.otherForms}</button>}
-        {empty && atHome && props.canRestore && <button ref={fadesOut} type="button" className="with-icon bring-back" dir={t.dir} onClick={props.onRestore}><Icon name="restore" /><span>{t.restore}</span></button>}
-        <i />
-        {!empty && <button ref={fadesOut} type="button" className="delete-last" onClick={props.onDelete}>{t.deleteLast}</button>}
-        {!empty && <button ref={fadesOut} type="button" className="clear" onClick={props.onClear}>{t.clear}</button>}
-        {empty && atHome && props.hasHistory && <button ref={fadesOut} type="button" className="with-icon" dir={t.dir} onClick={props.onHistory}><Icon name="history" /><span>{t.history}</span></button>}
-      </div>
+      {!inSettings && (
+        <div className="tools">
+          {opposite && !choosingForm && (
+            <button ref={fadesOut} type="button" className="changes" lang="fa" aria-label={verbText(opposite)} onClick={() => props.onChangeVerb(opposite)}>{changingPart(opposite)}</button>
+          )}
+          {verb && !choosingForm && <button ref={fadesOut} type="button" className="changes" onClick={props.onForms}>{t.otherForms}</button>}
+          {empty && atHome && props.canRestore && <button ref={fadesOut} type="button" className="with-icon bring-back" dir={t.dir} onClick={props.onRestore}><Icon name="restore" /><span>{t.restore}</span></button>}
+          <i />
+          {!empty && <button ref={fadesOut} type="button" className="delete-last" onClick={props.onDelete}>{t.deleteLast}</button>}
+          {!empty && <button ref={fadesOut} type="button" className="clear" onClick={props.onClear}>{t.clear}</button>}
+          {empty && atHome && props.hasHistory && <button ref={fadesOut} type="button" className="with-icon" dir={t.dir} onClick={props.onHistory}><Icon name="history" /><span>{t.history}</span></button>}
+        </div>
+      )}
     </header>
   )
 }

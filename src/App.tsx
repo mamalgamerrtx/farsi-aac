@@ -95,6 +95,7 @@ export function App() {
   const [backs, setBacks] = useState(0)
   const personal = usePersonal()
   const history = useHistory()
+  const inSettings = settingsPages.includes(panel)
   const isPhone = useIsPhone()
   /** The text box of the message. While it has the focus, a phone shows its keyboard. */
   const input = useRef<HTMLInputElement>(null)
@@ -386,6 +387,8 @@ export function App() {
       else if (tokens.length > 0) clear()
       else return
     } else if (event.key === 'Backspace' || event.key === 'Delete') {
+      // The message isn't on the screen there.
+      if (inSettings) return
       const box = event.target === input.current ? input.current : undefined
       const text = typedText(tokens)
       if (text && box) {
@@ -416,8 +419,6 @@ export function App() {
     document.addEventListener('click', close)
     return () => document.removeEventListener('click', close)
   }, [urgent, held])
-
-  const inSettings = settingsPages.includes(panel)
 
   /** On the board and everything that opens from it, and always speaks. */
   const fixed = (id: string, color: 'no' | 'yes' | 'enough' | 'help') => {
@@ -458,6 +459,7 @@ export function App() {
         data-guide={guide && ''}
         data-urgent={urgent ? '' : undefined}
         data-held={held && ''}
+        data-settings={inSettings ? '' : undefined}
         onClickCapture={(event) => {
           const target = event.target as Element
           // A press outside the list of «فوری» closes it. On the board it does no more than that.
@@ -485,6 +487,7 @@ export function App() {
           verb={verb}
           polite={polite}
           atHome={!panel && !guide}
+          inSettings={inSettings}
           canRestore={message.cleared.length > 0}
           hasHistory={history.length > 0}
           reading={reading}
@@ -570,7 +573,7 @@ export function App() {
           </Panel>
         )}
         {panel === 'settings' && (
-          <Panel title={t.more} onBack={openMenu}>
+          <Panel title={t.more} note={notice} onBack={openMenu}>
             <SettingsPanel settings={settings} isPhone={isPhone} onChange={setSettings} onTry={(item) => void sayWords([newToken(item, [], polite)])} />
           </Panel>
         )}
@@ -605,7 +608,7 @@ export function App() {
           {guideStep?.toBottom && !urgent && <span className="bottom-arrow"><Icon name="down" /></span>}
         </nav>
         {held && <HoldMenu held={held} polite={polite} onChoose={chooseForm} onClose={() => setHeld(undefined)} />}
-        <Wheel verb={verb} polite={polite} off={urgent || !!held || panel === 'keyboard' || (!!guideStep && !guideStep.keys?.includes(' '))} onChange={changeVerb} />
+        <Wheel verb={verb} polite={polite} off={urgent || !!held || inSettings || panel === 'keyboard' || (!!guideStep && !guideStep.keys?.includes(' '))} onChange={changeVerb} />
         {opened?.window === 'name' && <NameDialog letters={settings.letters} onClose={() => setOpened(undefined)} />}
         {opened?.window === 'add' && <AddDialog tokens={tokens} onNew={newButton} onClose={() => setOpened(undefined)} />}
         {opened?.window === 'button' && (

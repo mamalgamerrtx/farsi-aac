@@ -236,10 +236,11 @@ it('has a speed for every hand, with a card to try it on', () => {
     expect(menu()).toBeNull()
   }
   // Only practice, and it stays in the settings.
-  expect(message()).toBe('')
   fireEvent.click(screen.getByRole('radio', { name: 'خاموش' }))
   expect(main().queryByRole('button', { name: 'می‌رم' })).toBeNull()
   expect(JSON.parse(localStorage.getItem('farsi-aac:settings')!).hold).toBe('off')
+  click('خونه')
+  expect(message()).toBe('')
 })
 
 it('stays clear of the bottom row, also where that is a column at the side', () => {
