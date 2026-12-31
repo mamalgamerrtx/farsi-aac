@@ -293,7 +293,7 @@ export function App() {
   const taps = settings.opensForms === 'tap' && hasTouch()
 
   /** What a finger opens here: the forms of a word, on its card or in the message. */
-  function formsAt(touched: Element): (() => void) | undefined {
+  function formsAt(touched: Element, byTap = false): (() => void) | undefined {
     const spot = touched.closest<HTMLElement>('.word[data-id], .box[data-at]')
     const inMessage = spot?.dataset.at !== undefined
     // The guide has a step for it, about the verb in the message. With taps, the step that adds the verb opens them too.
@@ -305,10 +305,12 @@ export function App() {
     const isTrial = !!spot.closest('.try')
     const token = at !== undefined ? tokens[at] : item && newToken(item, isTrial ? [] : tokens, polite)
     if (!token || !hasOtherForms(token, polite)) return undefined
+    // «منو لمس نکن» may be needed fast, so a tap says it at once. Its form for «شما» opens on hold.
+    if (byTap && !inMessage && token.kind !== 'verb') return undefined
     return () => setHeld({ token, at, spot, isTrial })
   }
   // With taps, a finger that is slow to leave opens the same. Some phones send no press after a long touch.
-  const calmDown = useHold(holdTimes[taps || settings.hold === 'off' ? 'normal' : settings.hold], formsAt)
+  const calmDown = useHold(holdTimes[taps || settings.hold === 'off' ? 'normal' : settings.hold], (touched) => formsAt(touched))
 
   function chooseForm(token: Token) {
     setHeld(undefined)
@@ -549,7 +551,7 @@ export function App() {
             event.stopPropagation()
             return
           }
-          const openForms = taps ? formsAt(target) : undefined
+          const openForms = taps ? formsAt(target, true) : undefined
           if (openForms) {
             // The word itself waits for the next press. A trembling finger's second one does nothing.
             event.preventDefault()

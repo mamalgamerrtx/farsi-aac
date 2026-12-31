@@ -24,7 +24,7 @@ export interface Settings {
   dark: boolean
   /** Go to the next step by itself when a word is pressed. */
   nextStep: boolean
-  /** What opens the other forms of a word: resting a finger on it, or any press. */
+  /** What opens the other forms of a word: resting a finger on it, or any press on a verb. */
   opensForms: 'hold' | 'tap'
   /** How soon they open when a finger rests on the word, or never. A tap doesn't look at this. */
   hold: HoldSpeed | 'off'

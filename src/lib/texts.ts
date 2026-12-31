@@ -129,7 +129,7 @@ const fa = {
   waysToOpen: { hold: 'نگه داشتن', tap: 'زدن', off: 'خاموش' },
   waysToOpenDetail: {
     hold: 'انگشتت رو روی یه کلمه نگه دار تا شکل‌های دیگه‌اش بیاد.',
-    tap: 'روی یه کلمه بزن تا شکل‌های دیگه‌اش بیاد، بعد یکی رو انتخاب کن.',
+    tap: 'روی یه فعل بزن تا شکل‌های دیگه‌اش بیاد، بعد یکی رو انتخاب کن.',
     off: 'فعل رو با دکمه‌ی «شکل‌های دیگه» عوض کن.',
   },
   holdSpeed: 'سرعت باز شدن',
@@ -515,7 +515,7 @@ const en: Texts = {
   waysToOpen: { hold: 'Hold', tap: 'Tap', off: 'Off' },
   waysToOpenDetail: {
     hold: 'Keep your finger on a word to see its other forms.',
-    tap: 'Tap a word to see its other forms, then choose one.',
+    tap: 'Tap a verb to see its other forms, then choose one.',
     off: 'Change a verb with the “Other forms” button.',
   },
   holdSpeed: 'How fast it opens',

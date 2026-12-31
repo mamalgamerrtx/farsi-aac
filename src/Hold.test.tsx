@@ -255,6 +255,26 @@ it('opens the forms with a tap instead, when that is chosen, and a second tap ch
   expect(message()).toBe('تو می‌ری نمی‌خوام')
 })
 
+it('says a sentence with a version for «شما» on the first tap, and opens that version on hold', () => {
+  touchScreen()
+  save({ opensForms: 'tap' })
+  render(<App />)
+  press('جمله‌ها', 'صفحه ۲')
+  touch(card('منو لمس نکن'), 60)
+  expect(menu()).toBeNull()
+  expect(message()).toBe('منو لمس نکن')
+  fireEvent.click(screen.getByRole('button', { name: 'همه رو پاک کن' }))
+  press('جمله‌ها', 'صفحه ۲')
+  hold(card('منو لمس نکن'))
+  fireEvent.click(inMenu('شما: منو لمس نکنین'))
+  expect(message()).toBe('منو لمس نکنین')
+  // In the message it has been said already, so a tap there opens the forms, like on a verb.
+  touch(box('منو لمس نکنین'), 60)
+  wait(calmTime)
+  fireEvent.click(inMenu('تو: منو لمس نکن'))
+  expect(message()).toBe('منو لمس نکن')
+})
+
 it('opens a verb of the message with a tap too, and writes anywhere else in the box', () => {
   touchScreen()
   save({ opensForms: 'tap', hold: 'off' })

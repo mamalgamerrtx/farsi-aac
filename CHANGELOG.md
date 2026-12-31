@@ -2,6 +2,12 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.33.1: Sentences speak on the first tap
+
+**Fixed**
+- When a tap opens «شکل‌های دیگه», sentences that have a version for «شما», like «منو لمس نکن», speak on the first tap now. They took two, and someone may need them fast. Holding one, or tapping it in the message, still opens the version for «شما».
+- Verbs work as before: one tap opens their forms, and the next one chooses.
+
 ## 0.33.0: Activities
 
 «چی؟ / کجا؟» has a new category, «سرگرمی‌ها», for the things people do.
