@@ -1,20 +1,17 @@
 import { useTexts, type Language } from '../lib/texts'
 import { Icon } from './Icon'
 import { Languages } from './Languages'
-import { Moon } from './Moon'
 import { hue } from './Words'
 
 interface Props {
   manyColors: boolean
-  dark: boolean
   onLanguage: (language: Language) => void
-  onDark: () => void
   onNew: () => void
   onReturning: () => void
 }
 
-/** The first page on a new device: a language, light or dark, and two ways in. */
-export function Welcome({ manyColors, dark, onLanguage, onDark, onNew, onReturning }: Props) {
+/** The first page on a new device: a language, and two ways in. */
+export function Welcome({ manyColors, onLanguage, onNew, onReturning }: Props) {
   const t = useTexts()
   const way = (color: number, label: string, detail: string, onPress: () => void) => (
     <button type="button" className="opens way" style={hue(color)} onClick={onPress}>
@@ -26,7 +23,6 @@ export function Welcome({ manyColors, dark, onLanguage, onDark, onNew, onReturni
     <div className="app welcome" data-colors={manyColors ? 'many' : 'one'}>
       <main dir={t.dir}>
         <div className="welcome-top">
-          <Moon dark={dark} onDark={onDark} />
           <i />
           <Icon name="language" />
           <Languages onLanguage={onLanguage} />

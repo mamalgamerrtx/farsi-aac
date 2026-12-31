@@ -1,7 +1,8 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { App } from './App'
+import { onBoard } from './test-board'
 
 vi.mock('./data/voice.json', () => ({ default: {} }))
 beforeEach(() => {
@@ -30,9 +31,8 @@ function iPhone(answer: 'granted' | 'denied', knows = false) {
   vi.stubGlobal('DeviceMotionEvent', class { static requestPermission = requestPermission })
   return asked
 }
-const main = () => within(screen.getByRole('main'))
 const press = async (...names: string[]) => {
-  for (const name of names) await userEvent.click(main().getByRole('button', { name }))
+  for (const name of names) await userEvent.click(onBoard(name))
 }
 const click = async (...names: string[]) => {
   for (const name of names) await userEvent.click(screen.getByRole('button', { name }))
@@ -100,7 +100,7 @@ it('also brings it back from the app’s own keyboard, which stays open', async 
   await press('س', 'ل')
   shake()
   expect(message()).toBe('')
-  expect(main().getByRole('button', { name: 'س' })).toBeDefined()
+  expect(onBoard('س')).toBeDefined()
   await click('برگردوندن پیام')
   // While letters are being typed, only the boxes show them.
   expect([...document.querySelectorAll('.message .box')].map((each) => each.textContent)).toEqual(['من', 'سل'])

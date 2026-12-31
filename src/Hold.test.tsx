@@ -9,6 +9,7 @@ import { hasOtherForms, otherAddress } from './lib/otherForms'
 import { clipSteps } from './lib/speech'
 import { verbChoices } from './lib/verbChoices'
 import { calmTime, holdTimes } from './lib/useHold'
+import { onBoard } from './test-board'
 
 vi.mock('./data/voice.json', () => ({ default: {} }))
 beforeEach(() => void vi.useFakeTimers())
@@ -20,8 +21,7 @@ const holdTime = holdTimes.normal
 
 const save = (settings: object) => localStorage.setItem('farsi-aac:settings', JSON.stringify(settings))
 const wait = (time: number) => act(() => void vi.advanceTimersByTime(time))
-const main = () => within(screen.getByRole('main'))
-const card = (name: string) => main().getByRole('button', { name })
+const card = onBoard
 const press = (...names: string[]) => names.forEach((name) => fireEvent.click(card(name)))
 const message = () => screen.getByRole('group', { name: 'پیام' }).querySelector('[aria-live]')!.textContent
 const box = (word: string) => [...document.querySelectorAll('.box')].find((each) => each.textContent === word)!
@@ -191,7 +191,7 @@ it('closes with «بستن», Escape or a press beside it, and changes nothing',
   press('می‌خوام')
   expect(menu()).toBeNull()
   expect(message()).toBe('')
-  // The bottom row does its work at once.
+  // What is always there does its work at once.
   hold(card('می‌رم'))
   fireEvent.click(screen.getByRole('button', { name: 'کمک' }))
   expect(menu()).toBeNull()
@@ -222,7 +222,7 @@ it('can be turned off', () => {
   expect(message()).toBe('می‌رم')
 })
 
-it('finds a place beside the word, inside the screen and above the bottom row', () => {
+it('finds a place beside the word, inside the screen', () => {
   const room = { top: 8, bottom: 496, left: 8, right: 312 }
   const menu = { width: 304, height: 326 }
   const at = (top: number, left: number) => ({ top, bottom: top + 60, left, right: left + 90 })
@@ -258,15 +258,15 @@ it('has a speed for every hand, with a card to try it on', () => {
   }
   // Only practice, and it stays in the settings.
   fireEvent.click(screen.getByRole('radio', { name: 'خاموش' }))
-  expect(main().queryByRole('button', { name: 'می‌رم' })).toBeNull()
+  expect(within(screen.getByRole('main')).queryByRole('button', { name: 'می‌رم' })).toBeNull()
   expect(JSON.parse(localStorage.getItem('farsi-aac:settings')!).hold).toBe('off')
   click('خونه')
   expect(message()).toBe('')
 })
 
-it('stays clear of the bottom row, also where that is a column at the side', () => {
+it('stays clear of what is always there, at the top or in a column at the side', () => {
   const app = { top: 0, bottom: 568, left: 0, right: 320 }
-  expect(roomBeside(app, { top: 504, bottom: 560, left: 8, right: 312 })).toEqual({ top: 8, bottom: 496, left: 8, right: 312 })
+  expect(roomBeside(app, { top: 8, bottom: 64, left: 8, right: 312 })).toEqual({ top: 72, bottom: 560, left: 8, right: 312 })
   const onItsSide = { top: 0, bottom: 390, left: 0, right: 844 }
   expect(roomBeside(onItsSide, { top: 58, bottom: 382, left: 6, right: 98 })).toEqual({ top: 8, bottom: 382, left: 106, right: 836 })
   expect(roomBeside(onItsSide, { top: 58, bottom: 382, left: 746, right: 838 }).right).toBe(738)

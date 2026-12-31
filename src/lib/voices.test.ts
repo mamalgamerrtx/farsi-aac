@@ -55,7 +55,7 @@ beforeEach(() => {
   })
 })
 
-it('counts every voice of the bottom row and of «فوری» as help', async () => {
+it('counts every voice that is always there and of «فوری» as help', async () => {
   const { helpClips } = await start()
   for (const item of [...alwaysThere, ...urgent]) {
     for (const polite of [false, true]) {

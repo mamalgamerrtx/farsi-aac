@@ -59,7 +59,7 @@ export function moveWithArrows(event: KeyboardEvent) {
 
 /** The part of the screen that a button belongs to: the steps, the words, the page numbers and so on. */
 const areaOf = (button: HTMLElement): HTMLElement =>
-  button.closest<HTMLElement>('.scroller') ?? button.closest<HTMLElement>('[data-arrows]') ?? button.closest<HTMLElement>('main, header, nav')!
+  button.closest<HTMLElement>('.scroller') ?? button.closest<HTMLElement>('[data-arrows]') ?? button.closest<HTMLElement>('main, nav')!
 
 /** Goes to the next part of the screen, also when the button in it is not straight ahead. */
 function nearestOutside(from: HTMLElement, app: Element, own: HTMLElement, direction: [number, number]) {

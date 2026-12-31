@@ -20,7 +20,7 @@ interface Props {
 }
 
 /**
- * «فوری» and what it opens, upward and over the board, so nobody loses their place.
+ * «فوری» and what it opens, downward and over the board, so nobody loses their place.
  * Everything in it speaks at once, whatever the settings say. It stays open after a press:
  * someone in distress may press twice, and the second press must not land on a word behind it.
  */

@@ -50,19 +50,8 @@ const next = async (times: number) => {
   for (let i = 0; i < times; i++) await click('بعدی')
 }
 
-/** The two ways in, without the button for the dark mode. */
+/** The two ways in. */
 const ways = () => screen.getAllByRole('button').flatMap((each) => each.querySelector('b')?.textContent ?? [])
-
-it('turns the dark mode on and off on the first page and in the guide', async () => {
-  render(<App />)
-  await click('حالت تاریک')
-  expect(document.documentElement.hasAttribute('data-dark')).toBe(true)
-  expect(saved('settings').dark).toBe(true)
-  await click(/تازه‌واردم/, 'حالت تاریک')
-  expect(document.documentElement.hasAttribute('data-dark')).toBe(false)
-  // Still at the first step.
-  expect(instruction()).toBe(says.who)
-})
 
 it('starts with one page in Farsi, with a language and two ways in', async () => {
   render(<App />)
@@ -121,7 +110,7 @@ it('leads through a sentence on a phone, one press at a time', async () => {
   expect(boxes()).toEqual([])
   // One of them, whichever, and an arrow shows where they are.
   expect(ringed()).toEqual(['نه', 'آره', 'بسه', 'کمک', 'فوری'])
-  expect(document.querySelector('.bottom-arrow')).not.toBeNull()
+  expect(document.querySelector('.always-arrow')).not.toBeNull()
   await click('آره')
   await screen.findByText(says.write)
   await userEvent.click(screen.getByRole('textbox', { name: 'نوشتن پیام' }))

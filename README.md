@@ -19,16 +19,20 @@ To try it on a phone on the same Wi-Fi, run `npm run dev -- --host` and open the
 
 ## The board
 
+- **Within reach:** what a person presses all the time is at the bottom, where a thumb is: the words, then the message with its buttons, and «کی؟» to «جمله‌ها» at the very bottom. «نه», «آره», «بسه», «کمک», «فوری» and «تنظیمات» are at the top. A phone on its side has them in a column, because it has no height for one more row.
 - **Steps:** «کی؟», «چی؟ / کجا؟», «چیکار؟» and «جمله‌ها». A word moves on to the next step. Any step can be pressed at any time or skipped, «یکی یکی پاک کن» goes back to the step of the deleted word, and settings can turn the moving off.
 - **The way back:** while a category is open, the button of its step says «برگشت» and leads back to where the step starts. «آدم‌های دیگه» leaves out the six people that «کی؟» starts with. The same category under «چی؟ / کجا؟» has them all, because «با من» is made there.
-- **White speaks, color opens.** Every white button says something. Every colored button opens a category or a page. The bottom row is the exception: «نه» is red, «آره» is green, «بسه» is yellow, «کمک» is blue, and all four speak.
+- **White speaks, color opens.** Every white button says something. Every colored button opens a category or a page. What is always there is the exception: «نه» is red, «آره» is green, «بسه» is yellow, «کمک» is blue, and all four speak.
 - **Nothing that can't be used is shown.** Its place stays empty, so nothing else moves.
 - **Pages:** a category shows a few words at a time. Scrolling with a mouse, a trackpad or a finger goes down one whole page at a time, so a word is in the same place every time. A number leads straight to each page, for people who can't scroll.
 - **Arrow keys** move between the buttons by where they are on the screen, and Enter presses one.
-- **Dark mode:** the moon beside «بگو», on the first page and during the guide too. It is dim and soft rather than black and white, and the device remembers it.
+- **Dark mode:** one button with a sun and a moon, only in «تنظیمات» and its pages. The one that is on is lit, the sun in orange, and a press anywhere on it changes to the other. Dark is dim and soft rather than black and white, and the device remembers it.
 - **Fading:** what appears or changes fades in, and what goes fades out, for 0.18 seconds. That is `--fade` in `src/styles.css`. Nothing moves, a press never waits, and it is off for someone who turned motion off on their device.
-- **Always there on the board:** «نه», «آره», «بسه» and «کمک» speak at once from every step. «فوری» opens a list upward, over the board, with pain, the bathroom, a break and more, which also speak at once. It stays open, so that a second quick press doesn't land on a word behind it. A press outside, Escape or «فوری» itself closes it. «تنظیمات» has the rest. Whenever something covers the board, that button is «خونه» and leads back. In the settings it is the only one, and of the top only the moon is there: nobody writes a message in them. All of it is back on the board.
+- **Always there on the board:** «نه», «آره», «بسه» and «کمک» speak at once from every step. «فوری» opens a list downward, over the board, with pain, the bathroom, a break and more, which also speak at once. It stays open, so that a second quick press doesn't land on a word behind it. A press outside, Escape or «فوری» itself closes it. «تنظیمات» has the rest. Whenever something covers the board, that button is «خونه» and leads back. In the settings it is the only one, at the bottom, and the message and the steps are not there: nobody writes a message in them. All of it is back on the board.
 - **The message is a text box.** Pressing it opens the device's own keyboard, and pressing anywhere else closes it. A word card still takes one press. What is typed becomes a box for each word. The app's own Farsi keyboard, for devices without one, opens and closes with the button in the corner of the box, and closing it leads back to where the person was. Only one of the two is open at a time.
+- **A keyboard pushes the message up.** The app's own keyboard takes the bottom of the screen, and the message stands right above it. A phone's own keyboard lies over the page without moving anything, so `src/lib/useAboveKeyboard.ts` keeps the message above it, over the words. When the keyboard closes, the message goes back down.
+- **What opens also closes:** «شکل‌های دیگه» and «تاریخچه» turn into «بستن», in the same place. The steps stay in sight beside them, and one press there leads back to the words.
+- **Two presses of one finger:** when a press moves something else to that place, a second press there within 0.4 seconds does nothing. «نه», «آره», «بسه», «کمک» and «فوری» are never held back. It is `isSecondOfOne` in `src/App.tsx`.
 
 ## The first visit and the guide
 
@@ -36,7 +40,7 @@ The first page asks one thing, in Farsi: «من تازه‌واردم» or «ق�
 
 - **«قبلاً اینجا بودم»** goes straight to the board. There is no login, so it only skips the guide. It can't bring buttons or history from another device.
 - **«من تازه‌واردم»** starts the guide. It runs on the real board: a short sentence at the top, a ring around the button to press, and everything else dim. Doing the step goes on by itself, and so does «بعدی». «قبلی» goes back, and «رد کن» leaves at any moment.
-- **Scrolling** is a step of its own, with an arrow that shows the way. So is the bottom row: an arrow points at it, and one press there goes on.
+- **Scrolling** is a step of its own, with an arrow that shows the way. So is the row that is always there: an arrow points at it, and one press there goes on.
 - **The end** is a page with a welcome and a button to the YouTube channel. Its address is `channel` in `src/lib/guide.ts`.
 - **Phone or computer:** a device with a mouse or trackpad also learns the keys: Space, Backspace, Escape, the arrows and Enter. This goes by the device, not the width of the window.
 - **Always heard:** «نه», «آره», «بسه», «کمک» and «فوری» speak during the guide too.
@@ -75,7 +79,7 @@ With «با تکون دادن پاک کن» on, a shake clears the whole message
 
 ## Farsi and English menus
 
-At the top of «تنظیمات», beside the moon, a line reminds people who hear nothing to check the silent mode.
+At the top of «تنظیمات», beside the sun and the moon, a line reminds people who hear nothing to check the silent mode.
 
 The two buttons beside the title of «تنظیمات» change the language of everything that opens something or explains something: steps, categories, settings, messages and the names for screen readers. The white cards, the message and the voice stay in Farsi, and nothing on the board changes its place. This is separate from «انگلیسی زیر کلمه‌ها», which puts English under the words on the cards. All of these texts are in `src/lib/texts.ts`. A test fails if one of them is missing in English.
 
@@ -137,7 +141,7 @@ Everything here is saved in the person's own browser and sent nowhere. It is all
 - **Keyboard:** Farsi letters with word suggestions. Settings has an alphabetical layout with wider keys, and shows what each one looks like.
 - **«تنظیمات بیشتر»:** pictures on or off, one color or a color for each category, bigger buttons, moving on by itself, saying each word, «شما», and English under the words.
 
-Bigger buttons mean fewer on a page. A sample under the choice shows the size, and the steps, the categories, the bottom row and the settings grow too. For one size, a button is always in the same place.
+Bigger buttons mean fewer on a page. A sample under the choice shows the size, and the steps, the categories, the row that is always there and the settings grow too. For one size, a button is always in the same place.
 
 ### How Mana works
 
@@ -223,6 +227,7 @@ All three say that their numbers are from Iran's civil registry. The registry's 
 | `src/lib/useShake.ts`, `src/lib/shake.ts` | Asks an iPhone for motion, and tells a shake from everything else |
 | `src/lib/pop.ts` | The words that pop away after a shake |
 | `src/lib/otherForms.ts` | Which words have something to show when they are held |
+| `src/lib/useAboveKeyboard.ts` | Keeps the message above a phone's own keyboard |
 | `src/lib/theme.ts` | Turns the dark mode on and off |
 | `src/lib/speech.ts` | Decides what speaks: the clips, the device's voice, or neither |
 | `src/lib/player.ts` | Loads and plays the clips |

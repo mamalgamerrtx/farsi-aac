@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore, type MouseEvent as Press } from 'react'
 import { flushSync } from 'react-dom'
 import { AboutPanel } from './components/AboutPanel'
 import { AddDialog, blankButton } from './components/AddDialog'
@@ -6,7 +6,6 @@ import { BackupPanel } from './components/BackupPanel'
 import { ButtonDialog } from './components/ButtonDialog'
 import { GuideBar } from './components/GuideBar'
 import { GuideEnd } from './components/GuideEnd'
-import { Header } from './components/Header'
 import { HoldMenu, type Held } from './components/HoldMenu'
 import { HistoryPanel } from './components/HistoryPanel'
 import { Icon } from './components/Icon'
@@ -14,12 +13,14 @@ import { Keyboard } from './components/Keyboard'
 import { eraseLast } from './components/Keys'
 import { Languages } from './components/Languages'
 import { Menu, type MenuChoice } from './components/Menu'
+import { MessageBar } from './components/MessageBar'
+import { SunMoon } from './components/Moon'
 import { NameDialog } from './components/NameDialog'
 import { OfflinePanel } from './components/OfflinePanel'
 import { MyCards, Panel, VerbForms } from './components/Panels'
 import { SettingsPanel } from './components/SettingsPanel'
 import { Social } from './components/Social'
-import { Steps, topOf, type Place } from './components/Steps'
+import { StepBand, Steps, topOf, type Place } from './components/Steps'
 import { Urgent } from './components/Urgent'
 import { Welcome } from './components/Welcome'
 import { Wheel } from './components/Wheel'
@@ -41,7 +42,8 @@ import { moveWithArrows } from './lib/arrows'
 import { hasOtherForms } from './lib/otherForms'
 import { LanguageContext, showLanguage, texts, type Texts } from './lib/texts'
 import { showTheme } from './lib/theme'
-import { holdTimes, useHold } from './lib/useHold'
+import { isLifted } from './lib/useAboveKeyboard'
+import { calmTime, holdTimes, useHold } from './lib/useHold'
 import { useIsPhone } from './lib/useIsPhone'
 import { useShake } from './lib/useShake'
 
@@ -280,6 +282,27 @@ export function App() {
     moveOn()
   }
 
+  // ---------- Presses ----------
+
+  /** Where and when the last press was, and what was on the screen then. */
+  const lastPress = useRef({ x: 0, y: 0, time: -Infinity, layout: '' })
+  /**
+   * A trembling finger may press twice. When the first press has moved something else to that
+   * place, as the keyboard does with the message, the second one was not meant for it.
+   */
+  function isSecondOfOne({ clientX: x, clientY: y, timeStamp: time, target }: Press) {
+    const last = lastPress.current
+    const layout = `${panel} ${isLifted()}`
+    // A press with a key has no place. «نه» and the others are never held back.
+    const isSame = (x > 0 || y > 0) && layout !== last.layout && time - last.time < calmTime && Math.hypot(x - last.x, y - last.y) < 40
+    if (isSame && !(target as Element).closest('.quick')) {
+      last.time = time
+      return true
+    }
+    lastPress.current = { x, y, time, layout }
+    return false
+  }
+
   // ---------- Panels and windows ----------
 
   const closePanel = () => setPanel(undefined)
@@ -297,7 +320,7 @@ export function App() {
   const newButton = () => setOpened({ window: 'button', button: blankButton(), isNew: true })
   const startNewButton = () => (tokens.length > 0 ? setOpened({ window: 'add' }) : newButton())
 
-  /** The last button of the bottom row leads to the settings, or home from anything that covers the board. */
+  /** The last button of the row that is always there leads to the settings, or home from anything that covers the board. */
   function homeOrSettings() {
     if (panel) return closePanel()
     // The last step of the guide: only there it can be pressed.
@@ -462,9 +485,7 @@ export function App() {
       <LanguageContext value={settings.language}>
         <Welcome
           manyColors={settings.manyColors}
-          dark={settings.dark}
           onLanguage={setLanguage}
-          onDark={toggleDark}
           onNew={startGuide}
           onReturning={() => {
             setWelcomed()
@@ -484,15 +505,21 @@ export function App() {
         data-urgent={urgent ? '' : undefined}
         data-held={held && ''}
         data-settings={inSettings ? '' : undefined}
+        data-keyboard={panel === 'keyboard' ? '' : undefined}
         onClickCapture={(event) => {
           const target = event.target as Element
+          if (isSecondOfOne(event)) {
+            event.preventDefault()
+            event.stopPropagation()
+            return
+          }
           // A press outside the list of «فوری» closes it. On the board it does no more than that.
           const outside = urgent && !target.closest('.urgent-spot')
           if (outside) setUrgent(false)
-          // The same for the forms of a held word. Only the bottom row still does its own work: it may be needed right now.
+          // The same for the forms of a held word. Only the row that is always there still does its own work: it may be needed right now.
           const besideForms = held && !target.closest('.hold-menu')
           if (besideForms) setHeld(undefined)
-          if (waits(target) || (outside && target.closest('main')) || (besideForms && !target.closest('.bottom'))) {
+          if (waits(target) || (outside && target.closest('main, .band')) || (besideForms && !target.closest('.always'))) {
             event.preventDefault()
             event.stopPropagation()
           }
@@ -505,43 +532,36 @@ export function App() {
           const target = event.target as Element
           if (!target.closest('.message')) input.current?.blur()
           // An iPhone asks once in every visit. Never over «کمک» or «بگو», which may be needed right now.
-          if (settings.shake && !guide && !target.closest('.bottom, .speak')) void shake.ask()
+          if (settings.shake && !guide && !target.closest('.always, .speak')) void shake.ask()
         }}
       >
         {guide && <GuideBar guide={guide} onBack={backInGuide} onNext={nextInGuide} onSkip={leaveGuide} />}
-        <Header
-          tokens={tokens}
-          verb={verb}
-          polite={polite}
-          atHome={!panel && !guide}
-          inSettings={inSettings}
-          canRestore={message.cleared.length > 0 && !guide && (!panel || (panel === 'keyboard' && shaken))}
-          hasHistory={history.length > 0}
-          reading={reading}
-          ownKeyboard={panel === 'keyboard'}
-          choosingForm={panel === 'forms'}
-          notice={notice}
-          dark={settings.dark}
-          locked={!!guideStep && guideStep.target !== writes}
-          input={input}
-          onWrite={() => {
-            // One keyboard at a time.
-            if (panel === 'keyboard') closePanel()
-            // Phones only let a tap start sound, and typed words are said without one.
-            prepare([])
-          }}
-          onKeyboard={toggleKeyboard}
-          onType={type}
-          onDark={toggleDark}
-          onSpeak={readMessage}
-          onStop={stopSpeaking}
-          onChangeVerb={changeVerb}
-          onForms={() => setPanel('forms')}
-          onDelete={deleteLast}
-          onClear={clear}
-          onRestore={() => dispatch({ type: 'restore' })}
-          onHistory={() => setPanel('history')}
-        />
+        <nav className="always" aria-label={t.fixedButtons}>
+          {/* In the settings there is only «خونه». The others keep their room, so it stays where it was. */}
+          <div className="quick" inert={inSettings}>
+            {fixed('home-no', 'no')}
+            {fixed('home-yes', 'yes')}
+            {fixed('home-enough', 'enough')}
+            {fixed('home-help', 'help')}
+            <Urgent
+              open={urgent}
+              settings={settings}
+              onOpen={setUrgent}
+              onWord={(item) => addWord(item, true)}
+              onAttention={() => {
+                chime()
+                void sayAside([textToken(typed, attention.text)], speakAttention())
+              }}
+            />
+          </div>
+          {/* Both names take up room, so the other buttons stay where they are when it changes. */}
+          <button type="button" className="fixed more" aria-label={panel ? t.home : t.settings} onClick={homeOrSettings}>
+            <span data-shown={!panel}>{t.settings}</span>
+            <span data-shown={!!panel}><Icon name="home" />{t.home}</span>
+          </button>
+          {guideStep?.toAlways && !urgent && <span className="always-arrow"><Icon name="up" /></span>}
+        </nav>
+        {inSettings && <SunMoon dark={settings.dark} onDark={toggleDark} />}
         {!panel && (
           <Steps
             key={backs}
@@ -551,7 +571,7 @@ export function App() {
           />
         )}
         {panel === 'forms' && verb && (
-          <Panel title={t.verbForms} onClose={closePanel}>
+          <Panel title={t.verbForms}>
             <VerbForms
               verb={verb}
               polite={polite}
@@ -575,7 +595,6 @@ export function App() {
         {panel === 'history' && (
           <HistoryPanel
             on={settings.history}
-            onClose={closePanel}
             onSay={(said) => void read(said.tokens)}
             onUse={(said) => {
               dispatch({ type: 'add', tokens: said.tokens, kept: true })
@@ -609,31 +628,49 @@ export function App() {
             <AboutPanel voiceName={voiceName} />
           </Panel>
         )}
-        <nav className="bottom" aria-label={t.fixedButtons}>
-          {/* In the settings there is only «خونه». The others keep their room, so it stays where it was. */}
-          <div className="quick" inert={inSettings}>
-            {fixed('home-no', 'no')}
-            {fixed('home-yes', 'yes')}
-            {fixed('home-enough', 'enough')}
-            {fixed('home-help', 'help')}
-            <Urgent
-              open={urgent}
-              settings={settings}
-              onOpen={setUrgent}
-              onWord={(item) => addWord(item, true)}
-              onAttention={() => {
-                chime()
-                void sayAside([textToken(typed, attention.text)], speakAttention())
-              }}
-            />
-          </div>
-          {/* Both names take up room, so the other buttons stay where they are when it changes. */}
-          <button type="button" className="fixed more" aria-label={panel ? t.home : t.settings} onClick={homeOrSettings}>
-            <span data-shown={!panel}>{t.settings}</span>
-            <span data-shown={!!panel}><Icon name="home" />{t.home}</span>
-          </button>
-          {guideStep?.toBottom && !urgent && <span className="bottom-arrow"><Icon name="down" /></span>}
-        </nav>
+        {!inSettings && (
+          <MessageBar
+            tokens={tokens}
+            verb={verb}
+            polite={polite}
+            atHome={!panel && !guide}
+            canRestore={message.cleared.length > 0 && !guide && (!panel || (panel === 'keyboard' && shaken))}
+            hasHistory={history.length > 0}
+            reading={reading}
+            ownKeyboard={panel === 'keyboard'}
+            choosingForm={panel === 'forms'}
+            inHistory={panel === 'history'}
+            notice={notice}
+            locked={!!guideStep && guideStep.target !== writes}
+            input={input}
+            onWrite={() => {
+              // One keyboard at a time.
+              if (panel === 'keyboard') closePanel()
+              // Phones only let a tap start sound, and typed words are said without one.
+              prepare([])
+            }}
+            onKeyboard={toggleKeyboard}
+            onType={type}
+            onSpeak={readMessage}
+            onStop={stopSpeaking}
+            onChangeVerb={changeVerb}
+            onForms={() => setPanel(panel === 'forms' ? undefined : 'forms')}
+            onDelete={deleteLast}
+            onClear={clear}
+            onRestore={() => dispatch({ type: 'restore' })}
+            onHistory={() => setPanel(panel === 'history' ? undefined : 'history')}
+          />
+        )}
+        {!inSettings && panel !== 'keyboard' && (
+          <StepBand
+            place={place}
+            showEnglish={settings.showEnglish}
+            onPlace={(next) => {
+              setPlace(next)
+              closePanel()
+            }}
+          />
+        )}
         {held && <HoldMenu held={held} polite={polite} onChoose={chooseForm} onClose={() => setHeld(undefined)} />}
         <Wheel verb={verb} polite={polite} off={urgent || !!held || inSettings || panel === 'keyboard' || (!!guideStep && !guideStep.keys?.includes(' '))} onChange={changeVerb} />
         {opened?.window === 'name' && <NameDialog letters={settings.letters} onClose={() => setOpened(undefined)} />}

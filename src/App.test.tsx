@@ -8,6 +8,7 @@ import { items } from './data/board'
 import { contact } from './lib/social'
 import { reloadHistory } from './lib/history'
 import { reloadPersonal, type PersonalButton } from './lib/personal'
+import { onBoard } from './test-board'
 
 // The same result with or without the clips on this computer.
 vi.mock('./data/voice.json', () => ({ default: {} }))
@@ -22,7 +23,7 @@ const board = () => within(screen.getByRole('main'))
 const message = () => screen.getByRole('group', { name: 'پیام' }).querySelector('[aria-live]')!.textContent
 const step = () => within(screen.getByRole('navigation', { name: 'قدم‌ها' })).getAllByRole('button').find((each) => each.getAttribute('aria-current'))!.querySelector('span')!.textContent
 const press = async (...names: string[]) => {
-  for (const name of names) await userEvent.click(board().getByRole('button', { name }))
+  for (const name of names) await userEvent.click(onBoard(name))
 }
 const click = async (...names: (string | RegExp)[]) => {
   for (const name of names) await userEvent.click(button(name))
@@ -158,7 +159,7 @@ it('reaches every word and phrase, at every button size', async () => {
     localStorage.setItem('farsi-aac:settings', JSON.stringify({ size }))
     const { container, unmount } = render(<App />)
     const seen = new Set<string>()
-    const tap = async (name: string | RegExp) => userEvent.click(board().getByRole('button', { name }))
+    const tap = async (name: string | RegExp) => userEvent.click(onBoard(name))
     const look = () => container.querySelectorAll('.word').forEach((word) => seen.add(word.getAttribute('aria-label') ?? ''))
     const lookThrough = async () => {
       look()
@@ -231,27 +232,29 @@ it('can say no, yes, stop and help from every step, and urgent things always spe
   await vi.waitFor(() => expect(speak.mock.lastCall![0].text).toBe('توجه لطفاً'))
 })
 
-it('has only the moon at the top of the settings, and leaves the message alone there', async () => {
+it('has one button with a sun and a moon in the settings, and leaves the message alone there', async () => {
   render(<App />)
   await press('من')
-  const top = () => within(screen.getByRole('banner')).getAllByRole('button').map((each) => each.getAttribute('aria-label') ?? each.textContent)
+  const moon = () => screen.queryByRole('switch', { name: 'حالت تاریک' })
+  expect(moon()).toBeNull()
   await click('تنظیمات')
   for (const page of ['کارت‌های من', 'دانلود آفلاین', 'پشتیبان', 'تنظیمات بیشتر', 'درباره']) {
-    expect(top()).toEqual(['حالت تاریک'])
+    expect(moon()).not.toBeNull()
     await click(page)
-    expect(top()).toEqual(['حالت تاریک'])
+    expect(moon()).not.toBeNull()
     expect(screen.queryByRole('group', { name: 'پیام' })).toBeNull()
     await userEvent.keyboard('{Backspace}{Delete}')
     await click('برگشت')
   }
   await click('خونه')
+  expect(moon()).toBeNull()
   expect(message()).toBe('من')
 })
 
-it('has only «خونه» at the bottom of the settings and every page in them', async () => {
+it('has only «خونه» in the settings and every page in them', async () => {
   render(<App />)
-  const bottom = screen.getByRole('navigation', { name: 'دکمه‌های ثابت' })
-  const there = () => [...bottom.querySelectorAll('button')].filter((each) => !each.closest('[inert]')).map((each) => each.getAttribute('aria-label') ?? each.textContent)
+  const always = screen.getByRole('navigation', { name: 'دکمه‌های ثابت' })
+  const there = () => [...always.querySelectorAll('button')].filter((each) => !each.closest('[inert]')).map((each) => each.getAttribute('aria-label') ?? each.textContent)
   const all = ['نه', 'آره', 'بسه', 'کمک', 'فوری']
   expect(there()).toEqual([...all, 'تنظیمات'])
   await click('تنظیمات')
@@ -292,7 +295,7 @@ it('opens «فوری» over the board, and a press outside closes it without say
   // The press only closed the list.
   expect(button('صفحه ۲').getAttribute('aria-current')).toBe('page')
   expect(speak).toHaveBeenCalledTimes(2)
-  // The rest of the bottom row works at once.
+  // The rest of what is always there works at once.
   await click('فوری', 'کمک')
   expect(speak.mock.lastCall![0].text).toBe('کمک')
   expect(urgent()).toBeNull()
@@ -550,15 +553,22 @@ it('shows each word of the message in its own box', async () => {
   expect(boxes()).toEqual(['آب', 'ن'])
 })
 
-it('turns dark with the moon, and stays dark', async () => {
+it('turns dark and light with one button in the settings, and stays that way', async () => {
   const first = render(<App />)
-  await click('حالت تاریک')
+  await click('تنظیمات')
+  const moon = () => screen.getByRole('switch', { name: 'حالت تاریک' })
+  const lit = () => moon().querySelector('[data-on="true"] svg')!.classList.contains('sun') ? 'sun' : 'moon'
+  expect([moon().getAttribute('aria-checked'), lit()]).toEqual(['false', 'sun'])
+  // Anywhere on it does the same, also on the one that is lit.
+  await userEvent.click(moon().querySelector('.sun')!)
   expect(document.documentElement.hasAttribute('data-dark')).toBe(true)
+  expect([moon().getAttribute('aria-checked'), lit()]).toEqual(['true', 'moon'])
   first.unmount()
   document.documentElement.removeAttribute('data-dark')
   render(<App />)
   expect(document.documentElement.hasAttribute('data-dark')).toBe(true)
-  await click('حالت تاریک')
+  await click('تنظیمات')
+  await userEvent.click(moon())
   expect(document.documentElement.hasAttribute('data-dark')).toBe(false)
 })
 
@@ -684,9 +694,8 @@ it('switches between the settings and home with one button, and keeps the histor
   expect(button('برگردوندن پیام').querySelector('.icon.restore')).toBeTruthy()
   expect(button('برگردوندن پیام').compareDocumentPosition(button('تاریخچه')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   await click('تنظیمات')
-  const header = within(screen.getByRole('banner'))
-  expect(header.queryByRole('button', { name: 'تاریخچه' })).toBeNull()
-  expect(header.queryByRole('button', { name: 'برگردوندن پیام' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'تاریخچه' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'برگردوندن پیام' })).toBeNull()
   const rows = board().getAllByRole('button')
   expect(rows.map((row) => row.textContent)).toEqual(['کارت‌های من', 'دانلود آفلاین', 'پشتیبان', 'تنظیمات بیشتر', 'راهنما رو دوباره ببین', 'درباره', `به‌روزرسانی${versionLine}`])
   expect(rows.every((row) => row.querySelector('svg'))).toBe(true)
@@ -698,7 +707,7 @@ it('switches between the settings and home with one button, and keeps the histor
   expect(screen.queryByRole('button', { name: 'تنظیمات' })).toBeNull()
   await click('تنظیمات بیشتر', 'خونه', 'تنظیمات', 'خونه')
   expect(step()).toBe('کی؟')
-  expect(header.getByRole('button', { name: 'برگردوندن پیام' })).toBeDefined()
+  expect(button('برگردوندن پیام')).toBeDefined()
 })
 
 it('shows what a size and a keyboard look like, only to look at', async () => {
@@ -853,16 +862,16 @@ it('opens its own keyboard from the corner of the message box, always, and closi
   const speak = fakeVoice('fa-IR')
   render(<App />)
   const own = () => screen.queryByRole('group', { name: 'صفحه‌کلید فارسی' })
-  const inHeader = () => within(screen.getByRole('banner')).getByRole('button', { name: 'کیبورد' })
+  const keys = () => button('کیبورد')
   // It is not in the text box, or a press on it would open the phone's keyboard.
-  expect(inHeader().closest('.message')).toBeNull()
-  expect(inHeader().getAttribute('aria-expanded')).toBe('false')
+  expect(keys().closest('.message')).toBeNull()
+  expect(keys().getAttribute('aria-expanded')).toBe('false')
   await press('چی؟ / کجا؟', 'دسته خوراکی‌ها')
   await userEvent.click(box())
   await click('کیبورد')
   expect(own()).not.toBeNull()
   expect(document.activeElement).not.toBe(box())
-  expect(inHeader().getAttribute('aria-expanded')).toBe('true')
+  expect(keys().getAttribute('aria-expanded')).toBe('true')
   await click('کیبورد')
   expect(own()).toBeNull()
   expect(button('آب')).toBeDefined()
@@ -878,7 +887,7 @@ it('opens its own keyboard from the corner of the message box, always, and closi
   speak.mockImplementation(() => {})
   await click('بگو')
   expect(button('توقف')).toBeDefined()
-  expect(inHeader()).toBeDefined()
+  expect(keys()).toBeDefined()
 })
 
 it('has one keyboard open at a time', async () => {

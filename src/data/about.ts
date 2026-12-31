@@ -50,7 +50,7 @@ export const about: Record<Language, About> = {
         title: 'چی داره؟',
         text: '',
         points: [
-          '«نه»، «آره»، «بسه» و «کمک» همیشه پایین تخته هستن و با یه بار زدن گفته می‌شن.',
+          '«نه»، «آره»، «بسه» و «کمک» همیشه بالای تخته هستن و با یه بار زدن گفته می‌شن.',
           'جمله‌های آماده، و «فوری» برای چیزهایی مثل درد و دستشویی.',
           'کارت‌های خودت، با عکس و صدای ضبط‌شده‌ی خودت.',
           'کیبورد فارسی که کلمه پیشنهاد می‌ده.',
@@ -91,7 +91,7 @@ export const about: Record<Language, About> = {
         title: 'What does it have?',
         text: '',
         points: [
-          `${farsi('نه')} (no), ${farsi('آره')} (yes), ${farsi('بسه')} (enough) and ${farsi('کمک')} (help) are always at the bottom of the board, and one press says them.`,
+          `${farsi('نه')} (no), ${farsi('آره')} (yes), ${farsi('بسه')} (enough) and ${farsi('کمک')} (help) are always at the top of the board, and one press says them.`,
           'Ready-made sentences, and “Urgent” for things like pain and the bathroom.',
           'Your own cards, with your own photo and recorded voice.',
           'A Farsi keyboard that suggests words.',

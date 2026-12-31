@@ -12,7 +12,7 @@ import { dropClips, isKept, keepClips, loadKeys } from './voiceStore'
 const clips = clipNumbers as Clips
 const everyClip = Object.keys(clips)
 
-/** The bottom row and everything behind «فوری». */
+/** What is always there and everything behind «فوری». */
 export const helpClips = [...[...alwaysThere, ...urgent].flatMap(({ id }) => [id, politeClip(id)]), attention.id]
 
 export type VoiceProblem = 'offline' | 'full' | 'failed'

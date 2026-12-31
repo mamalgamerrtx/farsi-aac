@@ -2,6 +2,25 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.30.0: Everything for talking within reach of a thumb
+
+The board is turned around. What is pressed all the time was at the top, where a thumb hardly reaches it on a phone. Now it is at the bottom.
+
+**What changed**
+- «کی؟», «چی؟ / کجا؟», «چیکار؟» and «جمله‌ها» are at the very bottom. Right above them is the message, with «بگو», the keyboard button, «شکل‌های دیگه», «یکی یکی پاک کن» and «همه رو پاک کن».
+- «نه», «آره», «بسه», «کمک», «فوری» and «تنظیمات» are at the top, and «فوری» opens downward. On a phone on its side they are still a column.
+- «آدم‌های دیگه» and «کارهای دیگه» are still under the words.
+- The dark mode is only in the settings now, no longer on the board, on the first page or in the guide. It is one button with a sun and a moon, and in the light mode the sun is orange.
+
+**What's new**
+- When a keyboard opens, the message goes up and stands right above it. When the keyboard closes, the message comes back down. That goes for the app's own keyboard and for the phone's.
+- «شکل‌های دیگه» and «تاریخچه» turn into «بستن» while they are open, so they close where they opened. The steps stay in sight beside them.
+- When a press moves something else to that place, a quick second press there does nothing. A trembling finger no longer presses a key or a word by accident.
+
+**Good to know**
+- Nobody has tried this with the keyboard of a real iPhone or Android phone yet. It was tested with a stand-in for it.
+- «خونه» in the settings is at the bottom, as before.
+
 ## 0.29.0: Shake to clear
 
 Shaking the phone clears the message, and its words pop away one after another.

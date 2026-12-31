@@ -17,12 +17,11 @@ interface Props {
   onPlace: (place: Place) => void
 }
 
-/** One question at a time. Any step can be pressed at any moment, so none has to be answered. */
+/** The words of one question at a time. */
 export function Steps({ words, place, onPlace }: Props) {
   const { settings, isPhone, onWord } = words
   const { step } = place
   const t = useTexts()
-  const language = useLanguage()
   const category = step === 'phrases' ? 'phrases' : place.category
   const open = (id: string) => onPlace({ step, category: id, page: 1 })
 
@@ -56,30 +55,45 @@ export function Steps({ words, place, onPlace }: Props) {
   const shownHue = category ? findCategory(category).hue : steps.find(({ id }) => id === step)!.hue
   return (
     <main className="steps tinted" style={hue(shownHue)}>
-      <nav className="band" aria-label={t.steps} data-arrows>
-        {steps.map((each) => {
-          const name = nameIn(language, each)
-          const isNow = each.id === step
-          // With a category open, the step's own button leads back to where the step starts.
-          const back = isNow && !!place.category
-          return (
-            <button key={each.id} type="button" dir={t.dir} aria-label={back ? t.backTo(name) : name} style={hue(each.hue)} aria-current={isNow ? 'step' : undefined} onClick={() => onPlace(topOf(each.id))}>
-              <span data-shown={!back}>
-                {name}
-                {settings.showEnglish && language !== 'en' && <small lang="en" dir="ltr">{each.english}</small>}
-              </span>
-              {/* Its room is always there, so no button changes its size. The phrases open at once and have no way back. */}
-              {each.id !== 'phrases' && (
-                <span data-shown={back}>
-                  <span className="way-back"><Icon name="back" />{t.goBack}</span>
-                  {settings.showEnglish && language !== 'en' && <small lang="en" dir="ltr">Back</small>}
-                </span>
-              )}
-            </button>
-          )
-        })}
-      </nav>
       {body}
     </main>
+  )
+}
+
+interface BandProps {
+  place: Place
+  /** Puts English under the names too. */
+  showEnglish: boolean
+  onPlace: (place: Place) => void
+}
+
+/** The questions, at the very bottom. Any of them can be pressed at any moment, so none has to be answered. */
+export function StepBand({ place, showEnglish, onPlace }: BandProps) {
+  const t = useTexts()
+  const language = useLanguage()
+  return (
+    <nav className="band" aria-label={t.steps} data-arrows>
+      {steps.map((each) => {
+        const name = nameIn(language, each)
+        const isNow = each.id === place.step
+        // With a category open, the step's own button leads back to where the step starts.
+        const back = isNow && !!place.category
+        return (
+          <button key={each.id} type="button" dir={t.dir} aria-label={back ? t.backTo(name) : name} style={hue(each.hue)} aria-current={isNow ? 'step' : undefined} onClick={() => onPlace(topOf(each.id))}>
+            <span data-shown={!back}>
+              {name}
+              {showEnglish && language !== 'en' && <small lang="en" dir="ltr">{each.english}</small>}
+            </span>
+            {/* Its room is always there, so no button changes its size. The phrases open at once and have no way back. */}
+            {each.id !== 'phrases' && (
+              <span data-shown={back}>
+                <span className="way-back"><Icon name="back" />{t.goBack}</span>
+                {showEnglish && language !== 'en' && <small lang="en" dir="ltr">Back</small>}
+              </span>
+            )}
+          </button>
+        )
+      })}
+    </nav>
   )
 }

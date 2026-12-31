@@ -31,6 +31,8 @@ const drawings = {
   back: 'M9 5l7 7l-7 7',
   /** A curved arrow to the same side: what was cleared comes back. */
   restore: 'M15.500 5L20 9.500L15.500 14M20 9.500H10a5 5 0 0 0 0 10h4',
+  /** A round sun with eight rays. */
+  sun: 'M12 7.500a4.500 4.500 0 1 0 0 9a4.500 4.500 0 0 0 0-9ZM12 2v2M12 20v2M2 12h2M20 12h2M4.930 4.930l1.410 1.410M17.660 17.660l1.410 1.410M4.930 19.070l1.410-1.410M17.660 6.340l1.410-1.410',
   moon: 'M20 14.2A8.3 8.3 0 0 1 9.8 4a8.3 8.3 0 1 0 10.2 10.2Z',
 }
 export type IconName = keyof typeof drawings

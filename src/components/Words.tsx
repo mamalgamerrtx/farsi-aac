@@ -12,7 +12,7 @@ import { Icon } from './Icon'
 import { NameButton } from './Panels'
 import { PictureView } from './PictureView'
 
-// One rule holds on the board: a white button speaks, a colored button opens something. The bottom row has colors of its own.
+// One rule holds on the board: a white button speaks, a colored button opens something. What is always there has colors of its own.
 
 /** What every page of words needs to know. */
 export interface Words {
