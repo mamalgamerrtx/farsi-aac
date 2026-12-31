@@ -258,6 +258,7 @@ const forms = ['present', 'that_form', 'past', 'command'] as const satisfies Ver
 /** Every setting that is more than on or off. A missing one doesn't compile. */
 const choices: { [Key in keyof Settings as Settings[Key] extends boolean ? never : Key]: Record<Extract<Settings[Key], string>, true> } = {
   language: { fa: true, en: true },
+  opensForms: { hold: true, tap: true },
   hold: { fast: true, normal: true, slow: true, slowest: true, off: true },
   size: { normal: true, large: true, largest: true },
   letters: { standard: true, alphabet: true },

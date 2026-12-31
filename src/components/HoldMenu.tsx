@@ -5,7 +5,7 @@ import { otherAddress } from '../lib/otherForms'
 import { useTexts } from '../lib/texts'
 import { verbChoices, type VerbChoice } from '../lib/verbChoices'
 
-/** A word that a finger rested on. */
+/** A word that a finger rested on, or pressed where a tap opens it. */
 export interface Held {
   /** The word, as a normal press on its card would add it. */
   token: Token
@@ -106,7 +106,7 @@ export function HoldMenu({ held: { token, at, spot }, polite, onChoose, onClose 
   return (
     <div ref={menu} className="hold-menu" role="dialog" aria-label={t.verbForm(t.otherForms, label)} tabIndex={-1} data-arrows>
       <div className="hold-top">
-        {/* Someone who was only slow to let go finds the word itself here. */}
+        {/* Someone who was only slow to let go finds the word itself here. After a tap, it is the usual choice. */}
         {onBoard ? <button type="button" lang="fa" onClick={() => onChoose(token)}>{label}</button> : <b lang="fa">{label}</b>}
         <button type="button" className="hold-close" onClick={onClose}>{t.close}</button>
       </div>

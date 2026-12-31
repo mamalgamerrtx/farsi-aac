@@ -72,7 +72,7 @@ const troubleWith = (file: Blob): Promise<BackupTrouble | 'none'> =>
 
 it('brings everything back on an empty device, just as it was', async () => {
   fill()
-  write('farsi-aac:settings', { dark: true, size: 'large', hold: 'slowest' })
+  write('farsi-aac:settings', { dark: true, size: 'large', opensForms: 'tap', hold: 'slowest' })
   const before = { personal: getPersonal(), history: getHistory(), media: await Promise.all([...media.saved].map(async ([key, blob]) => [key, blob.type, await bytesOf(blob)])) }
   const { file, cards, messages, gone, leftOut } = await makeBackup(true)
   expect([cards, messages, gone, leftOut]).toEqual([3, 1, 0, 0])
@@ -80,7 +80,7 @@ it('brings everything back on an empty device, just as it was', async () => {
 
   emptyDevice()
   const backup = await readBackup(file)
-  expect(backup.settings).toEqual({ ...defaultSettings, dark: true, size: 'large', hold: 'slowest' })
+  expect(backup.settings).toEqual({ ...defaultSettings, dark: true, size: 'large', opensForms: 'tap', hold: 'slowest' })
   await bringBack(backup)
   // Also after the app is opened again.
   reloadPersonal()

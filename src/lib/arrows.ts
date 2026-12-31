@@ -47,6 +47,8 @@ export function moveWithArrows(event: KeyboardEvent) {
   if (!app) return
   event.preventDefault()
   const from = document.activeElement
+  // The forms of a word have the focus as a whole when they open.
+  if (from instanceof HTMLElement && from.matches('.hold-menu')) return buttonsIn(from)[0]?.focus()
   if (!(from instanceof HTMLElement) || !app.contains(from) || from.tagName !== 'BUTTON') {
     firstInSight()?.focus()
     return

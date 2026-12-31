@@ -2,6 +2,20 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.31.0: Tap or hold for the other forms
+
+Holding a word opens its other forms. Now a tap can do that instead, for someone who finds holding hard.
+
+**What's new**
+- «باز کردن شکل‌های دیگه» in «تنظیمات بیشتر» › «حرف زدن», on phones and tablets, has three choices: «نگه داشتن», «زدن» and «خاموش». It starts with «نگه داشتن», which works as before.
+- With «زدن», one tap on a verb opens its forms and the next tap chooses one. The word itself is the first button there. A verb in the message opens the same way, and a tap anywhere else in the box still writes.
+- The speed of holding is a choice of its own now, and is only there with «نگه داشتن». The card under it tries out either way.
+- With «زدن», the tutorial shows how that works.
+
+**Good to know**
+- With «زدن», every verb takes two taps. So do words and sentences that have a version for «شما», like «منو لمس نکن». All other words, «نه» and the others at the top, and «فوری», still speak with one.
+- Right after the forms open, a second tap does nothing for a moment, so a hand that trembles doesn't choose by accident.
+
 ## 0.30.0: Everything for talking within reach of a thumb
 
 The board is turned around. What is pressed all the time was at the top, where a thumb hardly reaches it on a phone. Now it is at the bottom.

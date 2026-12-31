@@ -3,6 +3,7 @@ import { findItem, type Item } from '../data/board'
 import { shapeOf } from '../lib/pages'
 import type { ButtonSize, Settings } from '../lib/storage'
 import { useTexts, type Texts } from '../lib/texts'
+import { hasTouch } from '../lib/useHold'
 import { canShake, isApple } from '../lib/useShake'
 import { Choice } from './Choice'
 import { Keys, type Letters } from './Keys'
@@ -12,7 +13,7 @@ interface Props {
   settings: Settings
   isPhone: boolean
   onChange: (settings: Settings) => void
-  /** The card to try the speed of holding with was pressed. */
+  /** The card to try holding with was pressed. */
   onTry: (item: Item) => void
   /** Shaking was turned on. An iPhone asks its owner about it, from this press. */
   onShakeOn: () => void
@@ -38,17 +39,21 @@ const sizes: ButtonSize[] = ['normal', 'large', 'largest']
 const layouts: Letters[] = ['standard', 'alphabet']
 /** For the sample of a size. As many are shown as there are in a row of the board. */
 const samples = ['home-i', 'food-water', 'home-verb-want', 'home-verb-go', 'home-you-informal'].map((id) => findItem(id)!)
-const holds: Settings['hold'][] = ['off', 'fast', 'normal', 'slow', 'slowest']
-/** A card to try the speed of holding with. */
+const waysToOpen = ['hold', 'tap', 'off'] as const
+const holds = ['fast', 'normal', 'slow', 'slowest'] as const
+/** A card to try holding or tapping with. */
 const toTry = findItem('home-verb-go')!
-/** With only a mouse there is nothing to hold with. */
-const hasTouch = () => window.matchMedia?.('(any-pointer: coarse)').matches ?? true
 const parts = ['look', 'speech'] as const
 
 /** Two short pages instead of one long one. */
 export function SettingsPanel({ settings, isPhone, onChange, onTry, onShakeOn, shakeRefused }: Props) {
   const t = useTexts()
   const [part, setPart] = useState<(typeof parts)[number]>('look')
+  const opens = settings.opensForms === 'tap' ? 'tap' : settings.hold === 'off' ? 'off' : 'hold'
+  function openWith(way: (typeof waysToOpen)[number]) {
+    if (way === 'tap') onChange({ ...settings, opensForms: 'tap' })
+    else onChange({ ...settings, opensForms: 'hold', hold: way === 'off' ? 'off' : settings.hold === 'off' ? 'normal' : settings.hold })
+  }
   const { columns, rows } = shapeOf(settings.size, isPhone)
   const switches = (list: typeof looks) => list.map(([key, label, detail]) => (
     <button key={key} type="button" className="switch" role="switch" aria-checked={settings[key]} aria-label={t[label]} onClick={() => {
@@ -93,9 +98,16 @@ export function SettingsPanel({ settings, isPhone, onChange, onTry, onShakeOn, s
             )}
             {hasTouch() && (
               <>
-                <Choice title={t.holdWord} options={holds.map((hold) => [hold, t.holds[hold]])} value={settings.hold} onChange={(hold) => onChange({ ...settings, hold })} />
-                <p className="detail">{t.holdWordDetail}</p>
-                {settings.hold !== 'off' && (
+                <Choice title={t.opensForms} options={waysToOpen.map((way) => [way, t.waysToOpen[way]])} value={opens} onChange={openWith} />
+                <p className="detail">{t.waysToOpenDetail[opens]}</p>
+                {/* A tap has no speed. */}
+                {opens === 'hold' && settings.hold !== 'off' && (
+                  <>
+                    <Choice title={t.holdSpeed} options={holds.map((hold) => [hold, t.holds[hold]])} value={settings.hold} onChange={(hold) => onChange({ ...settings, hold })} />
+                    <p className="detail">{t.holdSpeedDetail}</p>
+                  </>
+                )}
+                {opens !== 'off' && (
                   <div className="try">
                     <Word item={toTry} settings={settings} onPress={() => onTry(toTry)} />
                     <p>{t.tryHold}</p>

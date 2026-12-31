@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent } from 'react'
+import { useEffect, useEffectEvent, useRef } from 'react'
 
 /**
  * How long a finger rests before a word opens. The slow ones are for people who take their
@@ -6,6 +6,8 @@ import { useEffect, useEffectEvent } from 'react'
  */
 export const holdTimes = { fast: 250, normal: 400, slow: 800, slowest: 1500 }
 export type HoldSpeed = keyof typeof holdTimes
+/** With only a mouse there is nothing to hold or tap with. */
+export const hasTouch = () => window.matchMedia?.('(any-pointer: coarse)')?.matches ?? true
 /** How far a finger may shake. A swipe goes further, and turns the page like always. */
 const shake = 16
 /** After letting go, a trembling finger may press once more. That presses nothing. */
@@ -15,8 +17,12 @@ export const calmTime = 400
  * Opens something when a finger or a pen rests on it. `find` says what a touch would open,
  * or nothing. A shorter touch is a normal press, and letting go never chooses anything.
  * A mouse has no use for it: on a computer, Space opens the wheel.
+ *
+ * What it returns is for a press that has opened something by itself. The next moment is
+ * calm then too.
  */
-export function useHold(time: number, find: (touched: Element) => (() => void) | undefined) {
+export function useHold(time: number, find: (touched: Element) => (() => void) | undefined): () => void {
+  const calmDown = useRef(() => {})
   const opensAt = useEffectEvent(find)
   const howLong = useEffectEvent(() => time)
   useEffect(() => {
@@ -27,6 +33,12 @@ export function useHold(time: number, find: (touched: Element) => (() => void) |
     /** It has opened, and the finger is still down or has only just left. */
     let opened = false
 
+    const rest = () => {
+      opened = true
+      clearTimeout(calm)
+      calm = setTimeout(() => (opened = false), calmTime)
+    }
+    calmDown.current = rest
     const giveUp = () => {
       clearTimeout(timer)
       from = undefined
@@ -49,13 +61,11 @@ export function useHold(time: number, find: (touched: Element) => (() => void) |
     // Also when the browser takes the touch over, to scroll.
     const onUp = () => {
       giveUp()
-      if (!opened) return
-      clearTimeout(calm)
-      calm = setTimeout(() => (opened = false), calmTime)
+      if (opened) rest()
     }
-    /** The press that some phones send when the finger leaves. */
+    /** The press that some phones send when the finger leaves. «نه» and the others that are always there are never held back. */
     const onClick = (event: MouseEvent) => {
-      if (!opened) return
+      if (!opened || (event.target instanceof Element && event.target.closest('.quick'))) return
       event.preventDefault()
       event.stopImmediatePropagation()
     }
@@ -87,4 +97,5 @@ export function useHold(time: number, find: (touched: Element) => (() => void) |
       window.removeEventListener('touchmove', onSwipe, true)
     }
   }, [])
+  return () => calmDown.current()
 }

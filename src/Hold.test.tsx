@@ -27,6 +27,8 @@ const message = () => screen.getByRole('group', { name: 'پیام' }).querySelec
 const box = (word: string) => [...document.querySelectorAll('.box')].find((each) => each.textContent === word)!
 const menu = () => screen.queryByRole('dialog')
 const inMenu = (name: string) => within(menu()!).getByRole('button', { name })
+/** The browser of a phone or a tablet. */
+const touchScreen = () => vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('coarse'), addEventListener: vi.fn(), removeEventListener: vi.fn() }))
 const finger = { isPrimary: true, pointerType: 'touch', clientX: 100, clientY: 100 }
 
 /** A phone sends the click only when the finger leaves, and some send none after a long touch. */
@@ -222,6 +224,104 @@ it('can be turned off', () => {
   expect(message()).toBe('می‌رم')
 })
 
+it('opens the forms with a tap instead, when that is chosen, and a second tap chooses', () => {
+  touchScreen()
+  save({ opensForms: 'tap' })
+  render(<App />)
+  // A word without other forms takes one press, like always.
+  press('تو', 'چیکار؟')
+  expect(message()).toBe('تو')
+  touch(card('می‌رم'), 60)
+  expect(message()).toBe('تو')
+  expect(within(menu()!).getAllByRole('button').slice(0, 3).map((each) => each.textContent)).toEqual(['می‌ری', 'بستن', 'نمی‌ریمنفی'])
+  // The second press of a trembling finger neither chooses nor closes, wherever it lands.
+  wait(100)
+  touch(inMenu('گذشته: رفتی'), 60)
+  touch(card('می‌خوام'), 60)
+  expect(menu()).not.toBeNull()
+  expect(message()).toBe('تو')
+  wait(calmTime)
+  touch(inMenu('می‌ری'), 60)
+  expect(menu()).toBeNull()
+  expect(message()).toBe('تو می‌ری')
+  // A finger that is slow to leave gets the same menu, and only once.
+  touch(card('می‌خوام'), 2000)
+  wait(calmTime)
+  fireEvent.click(inMenu('بستن'))
+  expect(menu()).toBeNull()
+  touch(card('می‌خوام'), 2000, { click: false })
+  wait(calmTime)
+  fireEvent.click(inMenu('منفی: نمی‌خوام'))
+  expect(message()).toBe('تو می‌ری نمی‌خوام')
+})
+
+it('opens a verb of the message with a tap too, and writes anywhere else in the box', () => {
+  touchScreen()
+  save({ opensForms: 'tap', hold: 'off' })
+  render(<App />)
+  press('من', 'چیکار؟', 'می‌خوام')
+  wait(calmTime)
+  fireEvent.click(inMenu('می‌خوام'))
+  touch(box('می‌خوام'), 60)
+  expect(document.activeElement).not.toBe(screen.getByRole('textbox'))
+  wait(calmTime)
+  fireEvent.click(inMenu('گذشته: می‌خواستم'))
+  expect(message()).toBe('من می‌خواستم')
+  touch(box('من'), 60)
+  expect(menu()).toBeNull()
+  expect(document.activeElement).toBe(screen.getByRole('textbox'))
+})
+
+it('leaves «کمک», «فوری» and swipes alone when a tap opens the forms', () => {
+  touchScreen()
+  save({ opensForms: 'tap' })
+  render(<App />)
+  press('چیکار؟')
+  const go = card('می‌رم')
+  fireEvent.pointerDown(go, finger)
+  fireEvent.pointerMove(go, { ...finger, clientY: 160 })
+  fireEvent.pointerCancel(go, finger)
+  wait(5000)
+  expect(menu()).toBeNull()
+  touch(go, 60)
+  // Even right away: it may be needed now.
+  fireEvent.click(screen.getByRole('button', { name: 'کمک' }))
+  expect(menu()).toBeNull()
+  expect(message()).toBe('کمک')
+  fireEvent.click(screen.getByRole('button', { name: 'فوری' }))
+  fireEvent.click(document.querySelector('.urgent-list button')!)
+  expect(menu()).toBeNull()
+  expect(message()).not.toBe('کمک')
+})
+
+it('opens with a mouse and with keys where a tap does, and the arrows go into the menu', () => {
+  touchScreen()
+  save({ opensForms: 'tap' })
+  render(<App />)
+  press('چیکار؟')
+  vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([{}] as unknown as DOMRectList)
+  // Enter on a button is a click without a pointer.
+  card('می‌رم').focus()
+  fireEvent.click(card('می‌رم'))
+  expect(menu()).not.toBeNull()
+  fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' })
+  expect(document.activeElement).toBe(inMenu('می‌رم'))
+  wait(calmTime)
+  fireEvent.click(document.activeElement!)
+  expect(message()).toBe('می‌رم')
+  expect(document.activeElement).toBe(card('می‌رم'))
+  vi.restoreAllMocks()
+})
+
+it('adds with one press where there is only a mouse, whatever a backup from a phone says', () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+  save({ opensForms: 'tap' })
+  render(<App />)
+  press('چیکار؟', 'می‌رم')
+  expect(menu()).toBeNull()
+  expect(message()).toBe('می‌رم')
+})
+
 it('finds a place beside the word, inside the screen', () => {
   const room = { top: 8, bottom: 496, left: 8, right: 312 }
   const menu = { width: 304, height: 326 }
@@ -240,7 +340,7 @@ it('finds a place beside the word, inside the screen', () => {
 })
 
 it('has a speed for every hand, with a card to try it on', () => {
-  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('coarse'), addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+  touchScreen()
   render(<App />)
   const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
   const go = () => card('می‌رم')
@@ -261,6 +361,38 @@ it('has a speed for every hand, with a card to try it on', () => {
   expect(within(screen.getByRole('main')).queryByRole('button', { name: 'می‌رم' })).toBeNull()
   expect(JSON.parse(localStorage.getItem('farsi-aac:settings')!).hold).toBe('off')
   click('خونه')
+  expect(message()).toBe('')
+})
+
+it('lets the person choose between holding and tapping, and shows the speed only for holding', () => {
+  touchScreen()
+  save({ hold: 'slow' })
+  render(<App />)
+  const choose = (name: string) => fireEvent.click(screen.getByRole('radio', { name }))
+  const chosen = () => screen.getAllByRole<HTMLInputElement>('radio').filter((each) => each.checked).map((each) => each.parentElement!.textContent)
+  const saved = () => JSON.parse(localStorage.getItem('farsi-aac:settings')!)
+  for (const name of ['تنظیمات', 'تنظیمات بیشتر', 'حرف زدن']) fireEvent.click(screen.getByRole('button', { name }))
+  expect(chosen()).toEqual(['نگه داشتن', 'آروم'])
+  choose('زدن')
+  expect(chosen()).toEqual(['زدن'])
+  // It can be tried right there, and nothing is added.
+  touch(card('می‌رم'), 60)
+  wait(calmTime)
+  fireEvent.click(inMenu('گذشته: رفتم'))
+  expect(menu()).toBeNull()
+  // The speed is still there on the way back.
+  choose('نگه داشتن')
+  expect(chosen()).toEqual(['نگه داشتن', 'آروم'])
+  touch(card('می‌رم'), 60)
+  expect(menu()).toBeNull()
+  choose('خاموش')
+  expect(chosen()).toEqual(['خاموش'])
+  expect(saved()).toMatchObject({ opensForms: 'hold', hold: 'off' })
+  choose('زدن')
+  expect(saved().opensForms).toBe('tap')
+  choose('نگه داشتن')
+  expect(saved()).toMatchObject({ opensForms: 'hold', hold: 'normal' })
+  fireEvent.click(screen.getByRole('button', { name: 'خونه' }))
   expect(message()).toBe('')
 })
 

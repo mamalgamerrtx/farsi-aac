@@ -22,7 +22,9 @@ export interface Settings {
   dark: boolean
   /** Go to the next step by itself when a word is pressed. */
   nextStep: boolean
-  /** How soon the other forms of a word open when a finger rests on it, or never. */
+  /** What opens the other forms of a word: resting a finger on it, or any press. */
+  opensForms: 'hold' | 'tap'
+  /** How soon they open when a finger rests on the word, or never. A tap doesn't look at this. */
   hold: HoldSpeed | 'off'
   /** Shaking the phone clears the message. Off until someone wants it: a hand that moves a lot would lose words. */
   shake: boolean
@@ -45,6 +47,7 @@ export const defaultSettings: Settings = {
   manyColors: true,
   dark: false,
   nextStep: true,
+  opensForms: 'hold',
   hold: 'normal',
   shake: false,
   history: true,

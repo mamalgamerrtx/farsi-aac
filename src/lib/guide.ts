@@ -31,8 +31,8 @@ export interface GuideStep {
   arrow?: 'down' | 'up'
   /** An arrow that points at the row that is always there, because a ring there is easy to miss. */
   toAlways?: boolean
-  /** A finger that rests on a word in the message opens its forms. In other steps it opens nothing. */
-  holds?: boolean
+  /** Where the forms of a word can open: from the card that the step is about, or from the message. In other steps nowhere. */
+  forms?: 'card' | 'message'
   /** The keys that do the same on a computer. They are drawn beside the text. */
   caps?: string[]
   /** What those keys are called in keyboard events. In other steps they do nothing. */
@@ -57,8 +57,11 @@ const sentence = ['home-i', 'food-water', 'home-verb-want'].reduce<Token[]>(
 const length = (wanted: number) => ({ tokens }: Moment) => tokens.length === wanted
 const verbOf = ({ tokens }: Moment) => verbText(tokens.at(-1) as VerbToken)
 
-/** «من آب می‌خوام», one press at a time, then what is always there. A computer has a few more steps, for its keys. */
-export function guideSteps(hasKeys: boolean): GuideStep[] {
+/**
+ * «من آب می‌خوام», one press at a time, then what is always there. A computer has a few more steps, for its keys.
+ * `taps` when a press on a verb opens its forms. Then the guide shows that, because the board does it too.
+ */
+export function guideSteps(hasKeys: boolean, taps = false): GuideStep[] {
   const [none, one, two] = [0, 1, 2].map((words) => sentence.slice(0, words)) as [Token[], Token[], Token[]]
   return [
     { text: 'who', tokens: none, place: at('who'), target: '[data-id="home-i"]', done: length(1) },
@@ -72,16 +75,15 @@ export function guideSteps(hasKeys: boolean): GuideStep[] {
       done: (now, start) => now.place.page > start.place.page,
     },
     { text: 'what', tokens: one, place: at('what', 'food'), target: '[data-id="food-water"]', also: '.numbers button', arrow: 'up', done: length(2) },
-    { text: 'do', tokens: two, place: at('do'), target: '[data-id="home-verb-want"]', done: length(3) },
+    { text: taps ? 'doWithTap' : 'do', tokens: two, place: at('do'), target: '[data-id="home-verb-want"]', done: length(3), ...(taps && { forms: 'card' }) },
     { text: 'speak', tokens: sentence, place: at('do'), target: '.speak', done: (now, start) => now.heard > start.heard },
     {
-      text: hasKeys ? 'changeWithKeys' : 'change',
+      text: hasKeys ? 'changeWithKeys' : taps ? 'changeWithTap' : 'change',
       tokens: sentence,
       place: at('do'),
       target: '.changes',
       done: (now, start) => now.tokens.length === 3 && verbOf(now) !== verbOf(start),
-      holds: !hasKeys,
-      ...(hasKeys && { caps: ['Space'], keys: [' '] }),
+      ...(hasKeys ? { caps: ['Space'], keys: [' '] } : { forms: 'message' }),
     },
     {
       text: hasKeys ? 'deleteWithKeys' : 'delete',

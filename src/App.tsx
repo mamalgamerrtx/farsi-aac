@@ -43,7 +43,7 @@ import { hasOtherForms } from './lib/otherForms'
 import { LanguageContext, showLanguage, texts, type Texts } from './lib/texts'
 import { showTheme } from './lib/theme'
 import { isLifted } from './lib/useAboveKeyboard'
-import { calmTime, holdTimes, useHold } from './lib/useHold'
+import { calmTime, hasTouch, holdTimes, useHold } from './lib/useHold'
 import { useIsPhone } from './lib/useIsPhone'
 import { useShake } from './lib/useShake'
 
@@ -81,7 +81,7 @@ export function App() {
   const [beforeKeys, setBeforeKeys] = useState<OpenPanel>()
   /** The list of «فوری» is open, over the board or over a panel. */
   const [urgent, setUrgent] = useState(false)
-  /** The word that a finger rested on, while the menu of its forms is open. */
+  /** The word that a finger rested on or pressed, while the menu of its forms is open. */
   const [held, setHeld] = useState<Held>()
   const [opened, setOpened] = useState<OpenWindow>()
   const [notice, setNotice] = useState<string>()
@@ -257,14 +257,18 @@ export function App() {
     onRefused: () => setSettings((now) => ({ ...now, shake: false })),
   })
 
-  // ---------- Holding a word ----------
+  // ---------- Holding or tapping a word ----------
 
-  /** What a finger opens when it rests here: the forms of a word, on its card or in the message. */
-  useHold(holdTimes[settings.hold === 'off' ? 'normal' : settings.hold], (touched) => {
+  /** A press opens the forms, and the next one chooses. With only a mouse, the setting isn't there and does nothing. */
+  const taps = settings.opensForms === 'tap' && hasTouch()
+
+  /** What a finger opens here: the forms of a word, on its card or in the message. */
+  function formsAt(touched: Element): (() => void) | undefined {
     const spot = touched.closest<HTMLElement>('.word[data-id], .box[data-at]')
     const inMessage = spot?.dataset.at !== undefined
-    // The guide has a step for it, about the verb in the message. Until then, and after it, only presses count.
-    const allowed = guide ? guideStep?.holds && inMessage : settings.hold !== 'off'
+    // The guide has a step for it, about the verb in the message. With taps, the step that adds the verb opens them too.
+    const inGuide = guideStep?.forms === 'message' ? inMessage : guideStep?.forms === 'card' && !inMessage && !waits(touched)
+    const allowed = guide ? inGuide : taps || settings.hold !== 'off'
     if (!spot || !allowed || held || urgent || page) return undefined
     const at = inMessage ? Number(spot.dataset.at) : undefined
     const item = findItem(spot.dataset.id ?? '')
@@ -272,7 +276,9 @@ export function App() {
     const token = at !== undefined ? tokens[at] : item && newToken(item, isTrial ? [] : tokens, polite)
     if (!token || !hasOtherForms(token, polite)) return undefined
     return () => setHeld({ token, at, spot, isTrial })
-  })
+  }
+  // With taps, a finger that is slow to leave opens the same. Some phones send no press after a long touch.
+  const calmDown = useHold(holdTimes[taps || settings.hold === 'off' ? 'normal' : settings.hold], formsAt)
 
   function chooseForm(token: Token) {
     setHeld(undefined)
@@ -361,7 +367,7 @@ export function App() {
   }
 
   function startGuide() {
-    const steps = guideSteps(hasKeys())
+    const steps = guideSteps(hasKeys(), taps)
     setPage(undefined)
     goToStep(steps, 0, message)
   }
@@ -512,6 +518,15 @@ export function App() {
             event.preventDefault()
             event.stopPropagation()
             return
+          }
+          const openForms = taps ? formsAt(target) : undefined
+          if (openForms) {
+            // The word itself waits for the next press. A trembling finger's second one does nothing.
+            event.preventDefault()
+            event.stopPropagation()
+            calmDown()
+            setNotice(undefined)
+            return openForms()
           }
           // A press outside the list of «فوری» closes it. On the board it does no more than that.
           const outside = urgent && !target.closest('.urgent-spot')

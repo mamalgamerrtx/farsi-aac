@@ -30,7 +30,7 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllGlobals())
 const device = (computer: boolean) => vi.stubGlobal('matchMedia', (query: string) => ({
-  matches: query.includes('hover') && computer, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+  matches: computer ? query.includes('hover') : query.includes('coarse'), addEventListener: vi.fn(), removeEventListener: vi.fn(),
 }))
 
 const button = (name: string | RegExp) => screen.getByRole('button', { name })
@@ -254,6 +254,33 @@ it('lets a finger rest on the verb in the step that is about changing it', async
   await hold(screen.getByRole('main').querySelector('.word')!)
   expect(screen.queryByRole('dialog')).toBeNull()
   await hold(verb())
+  await click('گذشته: می‌خواستم')
+  expect(instruction()).toBe(says.delete)
+  expect(boxes()).toEqual(['من', 'آب', 'می‌خواستم'])
+}, 15_000)
+
+it('shows what a tap does, for someone who has chosen that', async () => {
+  localStorage.setItem('farsi-aac:settings', JSON.stringify({ opensForms: 'tap' }))
+  device(false)
+  await start()
+  const calm = () => act(() => new Promise((done) => setTimeout(done, 450)))
+  await click('من', 'دسته خوراکی‌ها', 'صفحه ۲', 'آب')
+  expect(instruction()).toBe(says.doWithTap)
+  // Only the verb of this step.
+  await click('می‌رم')
+  expect(screen.queryByRole('dialog')).toBeNull()
+  await click('می‌خوام')
+  await calm()
+  await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'می‌خوام' }))
+  expect(instruction()).toBe(says.speak)
+  expect(boxes()).toEqual(['من', 'آب', 'می‌خوام'])
+  const verb = () => [...document.querySelectorAll('.message .box')].at(-1)!
+  await userEvent.click(verb())
+  expect(screen.queryByRole('dialog')).toBeNull()
+  await next(1)
+  expect(instruction()).toBe(says.changeWithTap)
+  await userEvent.click(verb())
+  await calm()
   await click('گذشته: می‌خواستم')
   expect(instruction()).toBe(says.delete)
   expect(boxes()).toEqual(['من', 'آب', 'می‌خواستم'])
