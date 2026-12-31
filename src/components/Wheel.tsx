@@ -74,8 +74,15 @@ export function Wheel({ verb, polite, off, onChange }: Props) {
   const byKeys = useRef(false)
 
   const { forms, people } = verb ? verbChoices(verb, polite) : { forms: [], people: [] }
+  const normal = forms.find(({ name }) => name === 'normal')
+  // The normal form has no place of its own: it is where the form is that the verb has now. The middle shows that one.
+  const now = verb && verb.form !== 'present' ? verb.form : 'negative'
   const choices: Shown[] = [
-    ...forms.map((form): Shown => ({ ...form, id: form.name, ring: 'form', middle: places.form[form.name], name: t.forms[form.name] })),
+    ...forms.flatMap((form): Shown[] => {
+      if (form.name === 'normal') return []
+      const shown = normal && form.name === now ? normal : form
+      return [{ ...shown, id: form.name, ring: 'form', middle: places.form[form.name], name: t.forms[shown.name] }]
+    }),
     ...people.map((person): Shown => ({ ...person, id: person.name, ring: 'person', middle: places.person[person.name], name: t.people[person.name] })),
   ]
   const pointed = choices.find(({ id }) => id === chosen)

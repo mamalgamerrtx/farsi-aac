@@ -94,7 +94,7 @@ const fa = {
   verbForms: 'شکل فعل',
   verbForm: (name: string, verb: string) => `${name}: ${verb}`,
   forWhom: 'برای کی',
-  forms: { negative: 'منفی', past: 'گذشته', that_form: 'بعد از می‌خوام', command: 'به کسی بگو' },
+  forms: { normal: 'معمولی', negative: 'منفی', past: 'گذشته', that_form: 'بعد از می‌خوام', command: 'به کسی بگو' },
   people: { I: 'من', you: 'تو', he_she: 'اون', we: 'ما', you_plural: 'شما', they: 'اونا' },
 
   // The menu
@@ -449,7 +449,7 @@ const en: Texts = {
   verbForms: 'Verb forms',
   verbForm: (name, verb) => `${name}: ${apart(verb)}`,
   forWhom: 'For whom',
-  forms: { negative: 'Negative', past: 'Past', that_form: 'After “want”', command: 'Tell someone' },
+  forms: { normal: 'Normal', negative: 'Negative', past: 'Past', that_form: 'After “want”', command: 'Tell someone' },
   people: { I: 'I', you: 'You', he_she: 'He or she', we: 'We', you_plural: 'You (plural, polite)', they: 'They' },
 
   menuLanguage: 'Menu language',

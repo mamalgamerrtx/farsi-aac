@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { findItem } from '../data/board'
-import { applySlot, messageText, newToken, tokenLabel, withPerson, type Token, type VerbToken } from './grammar'
+import { applySlot, messageText, newToken, tokenLabel, toNormal, withPerson, type Token, type VerbToken } from './grammar'
 
 /** Presses buttons in order and returns the message. */
 function press(...ids: string[]): Token[] {
@@ -61,6 +61,50 @@ describe('the form after «want»', () => {
   it('only changes the next verb', () => expect(say(want, go, 'home-verb-eat')).toBe('می‌خوام برم می‌خورم'))
 })
 
+describe('a new sentence after «want»', () => {
+  const [I, you, quiet, out, water] = ['home-i', 'home-you-informal', 'places-a-quiet-place', 'places-outside', 'food-water']
+
+  it('keeps the verb normal when the same person is pressed again', () => {
+    expect(say(I, out, want, I, quiet, want)).toBe('من بیرون می‌خوام من جای ساکت می‌خوام')
+    expect(say(I, out, want, I, quiet, want, I, water, want)).toBe('من بیرون می‌خوام من جای ساکت می‌خوام من آب می‌خوام')
+  })
+  it.each([
+    [[I, water, want, I, go], 'من آب می‌خوام من می‌رم'],
+    [[I, 'home-verb-can', go, I, 'home-verb-eat'], 'من می‌تونم برم من می‌خورم'],
+    [[I, water, 'home-verb-like', I, 'home-verb-have'], 'من آب دوست دارم من دارم'],
+    [[you, water, want, you, go], 'تو آب می‌خوای تو می‌ری'],
+    // Nobody pressed «من» the first time, but «می‌خوام» says it.
+    [[water, want, I, go], 'آب می‌خوام من می‌رم'],
+    [[I, 'home-verb-must', I, go], 'من باید من می‌رم'],
+  ])('works for other verbs and people: %j', (ids, sentence) => expect(say(...ids)).toBe(sentence))
+
+  it.each(['home-verb-want', 'home-verb-can', 'home-verb-like'])('keeps %s normal, however often it is pressed', (id) => {
+    const normal = tokenLabel(press(id)[0]!)
+    expect(say(id, id, id)).toBe([normal, normal, normal].join(' '))
+    expect(say(you, id, water, id)).toBe(`${say(you, id)} آب ${tokenLabel(press(you, id)[1]!)}`)
+  })
+  it('still joins two verbs in the new sentence', () =>
+    expect(say(I, out, want, I, want, go)).toBe('من بیرون می‌خوام من می‌خوام برم'))
+  it('still lets someone else be part of it', () => {
+    expect(say(I, want, you, go)).toBe('من می‌خوام تو بری')
+    expect(say(you, want, I, go)).toBe('تو می‌خوای من برم')
+    expect(say(I, out, want, you, quiet, want)).toBe('من بیرون می‌خوام تو جای ساکت می‌خوای')
+  })
+  it('knows a pronoun that is not doing the action', () => {
+    expect(say(I, want, 'home-with', I, go)).toBe('من می‌خوام با من برم')
+    expect(say(I, want, I, 'home-ra', go)).toBe('من می‌خوام من رو برم')
+  })
+  it('keeps words that wait for their verb: «باید من برم»', () => {
+    expect(say('home-verb-must', I, go)).toBe('باید من برم')
+    expect(say('home-maybe', I, go)).toBe('شاید من برم')
+    expect(say('home-may', I, go)).toBe('می‌شه من برم؟')
+    expect(say('words-if', I, want)).toBe('اگه من بخوام')
+    expect(say(I, want, 'home-maybe', I, go)).toBe('من می‌خوام شاید من برم')
+    // Each only changes one verb.
+    expect(say('home-maybe', I, go, I, want)).toBe('شاید من برم من می‌خوام')
+  })
+})
+
 describe('changing the verb', () => {
   const verb = (...ids: string[]) => press(...ids).at(-1) as VerbToken
   const label = (token: VerbToken | undefined) => token && tokenLabel(token)
@@ -90,6 +134,18 @@ describe('changing the verb', () => {
   it('changes the person', () => {
     expect(label(withPerson(applySlot(iGo, 'past', false)!, 'they'))).toBe('رفتن')
     expect(label(withPerson(applySlot(iGo, 'command', false)!, 'we'))).toBe('می‌ریم')
+  })
+  it('goes back to the normal form from every other one', () => {
+    expect(toNormal(iGo)).toBeUndefined()
+    const youGo = verb('home-you-informal', want, go)
+    expect(label(youGo)).toBe('بری')
+    for (const slot of ['negative', 'past', 'command'] as const) expect(label(toNormal(applySlot(youGo, slot, false)!))).toBe('می‌ری')
+    const normal = toNormal(youGo)!
+    expect(label(normal)).toBe('می‌ری')
+    // It stays the form to go back to.
+    expect(label(applySlot(applySlot(normal, 'past', false)!, 'past', false))).toBe('می‌ری')
+    expect(label(toNormal(applySlot(verb('home-verb-must'), 'negative', false)!))).toBe('باید')
+    expect(toNormal(applySlot(verb('home-verb-finished'), 'negative', false)!)).toBeUndefined()
   })
   it('has no button for a form that does not exist', () => {
     const must = verb('home-verb-must')

@@ -967,6 +967,15 @@ async function holdSpace(during: () => void = () => {}, time = 300) {
   vi.useRealTimers()
 }
 
+/** Moves the mouse to a place in the wheel, which is 500 wide. */
+const point = (x: number, y: number) => {
+  vi.spyOn(wheel()!, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 500, height: 500 } as DOMRect)
+  const screenArea = wheel()!.parentElement!
+  // The first one is only where the mouse already was.
+  fireEvent(screenArea, new MouseEvent('pointermove', { bubbles: true, clientX: 250, clientY: 250 }))
+  fireEvent(screenArea, new MouseEvent('pointermove', { bubbles: true, clientX: x, clientY: y }))
+}
+
 it('opens the verb forms in a wheel while Space is held', async () => {
   const speak = fakeVoice('fa-IR')
   render(<App />)
@@ -985,13 +994,6 @@ it('opens the verb forms in a wheel while Space is held', async () => {
   expect(wheel()).toBeNull()
   expect(message()).toBe('من می‌رم')
 
-  const point = (x: number, y: number) => {
-    vi.spyOn(wheel()!, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 500, height: 500 } as DOMRect)
-    const screenArea = wheel()!.parentElement!
-    // The first one is only where the mouse already was.
-    fireEvent(screenArea, new MouseEvent('pointermove', { bubbles: true, clientX: 250, clientY: 250 }))
-    fireEvent(screenArea, new MouseEvent('pointermove', { bubbles: true, clientX: x, clientY: y }))
-  }
   await holdSpace(() => point(250, 140))
   expect(message()).toBe('من نمی‌رم')
   expect(speak.mock.lastCall![0].text).toBe('نمی‌رم')
@@ -1010,6 +1012,29 @@ it('opens the verb forms in a wheel while Space is held', async () => {
     expect(wheel()).toBeNull()
   })
   expect(message()).toBe('من نمی‌ریم')
+})
+
+it('has the normal form in the wheel and under «شکل‌های دیگه», in place of nothing else', async () => {
+  render(<App />)
+  await press('من', 'چیکار؟', 'می‌خوام', 'می‌رم')
+  expect(message()).toBe('من می‌خوام برم')
+  ;(document.activeElement as HTMLElement).blur()
+  await holdSpace(() => {
+    expect([...wheel()!.querySelectorAll('[data-id]')].map((choice) => choice.textContent).slice(0, 4)).toEqual(['منفی', 'گذشته', 'معمولی', 'به کسی بگو'])
+    point(140, 250)
+  })
+  expect(message()).toBe('من می‌خوام می‌رم')
+  await click('شکل‌های دیگه', 'گذشته: رفتم')
+  await click('شکل‌های دیگه', 'معمولی: می‌رم')
+  expect(message()).toBe('من می‌خوام می‌رم')
+})
+
+it('says two things in a row, both with the normal verb', async () => {
+  render(<App />)
+  await press('من', 'چی؟ / کجا؟')
+  await press('دسته خوراکی‌ها', 'آب', 'می‌خوام')
+  await press('کی؟', 'من', 'دسته خوراکی‌ها', 'آب', 'می‌خوام')
+  expect(message()).toBe('من آب می‌خوام من آب می‌خوام')
 })
 
 it('leaves out people when the verb is the same for everyone, and stays closed while typing', async () => {

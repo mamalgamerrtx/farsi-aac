@@ -132,6 +132,23 @@ function subjectOf(words: Token[]): Person | undefined {
   return undefined
 }
 
+/** «باید» is the same for everyone, so «باید من برم» is still one sentence. */
+const saysWho = (token: VerbToken) => verbText({ ...token, person: 'I' }) !== verbText({ ...token, person: 'they' })
+
+/**
+ * The person is done with «می‌خوام» and says something new, so it no longer changes the next verb.
+ * That is when they press the same verb again, or the same person: «من آب می‌خوام من می‌رم».
+ * Someone else can still be part of what they want: «می‌خوام تو بری».
+ */
+function startsAgain(item: Item, message: Token[], linkedAt: number): boolean {
+  const linked = message[linkedAt] as VerbToken
+  if (linked.id === item.id) return true
+  const subject = subjectOf(message.slice(linkedAt + 1))
+  if (saysWho(linked)) return subject === linked.person
+  const verbBefore = message.slice(0, linkedAt).findLastIndex((token) => token.kind === 'verb')
+  return subject !== undefined && subject === subjectOf(message.slice(verbBefore + 1, linkedAt))
+}
+
 function newVerb(item: Item, message: Token[]): VerbToken {
   const forms = verbForms(item.verb!)
   const lastVerbAt = message.findLastIndex((token) => token.kind === 'verb')
@@ -144,7 +161,7 @@ function newVerb(item: Item, message: Token[]): VerbToken {
     thoughtAt < 0 && lastVerb && thatFormAfter.has(lastVerb.id) ? lastVerb : undefined
 
   const wantsThatForm =
-    linkedVerb !== undefined || sinceThought.some((token) => thatFormAfter.has(token.id))
+    (linkedVerb !== undefined && !startsAgain(item, message, lastVerbAt)) || sinceThought.some((token) => thatFormAfter.has(token.id))
 
   // «تو می‌خوای» then «می‌رم» gives «بری»: the second verb keeps the same person.
   let person = subjectOf(sinceThought) ?? subjectOf(between) ?? linkedVerb?.person ?? 'I'
@@ -191,6 +208,13 @@ export function applySlot(
       next.person = polite || token.startPerson === 'you_plural' ? 'you_plural' : 'you'
     }
   }
+  return verbText(next) === undefined ? undefined : next
+}
+
+/** The plain verb, as its card says it, or undefined if it already is or has none: «تموم شد» is always past. */
+export function toNormal(token: VerbToken): VerbToken | undefined {
+  if (token.form === 'present' && !token.negative) return undefined
+  const next: VerbToken = { ...token, form: 'present', negative: false, person: token.startPerson, startForm: 'present' }
   return verbText(next) === undefined ? undefined : next
 }
 

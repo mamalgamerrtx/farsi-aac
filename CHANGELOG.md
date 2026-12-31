@@ -2,6 +2,20 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.28.0: A new sentence keeps its own verb
+
+After «می‌خوام», the next verb changes, so that «می‌خوام برم» comes out right. It did that in a new sentence too: «من بیرون می‌خوام من جای ساکت بخوام». Now that second verb stays «می‌خوام».
+
+**What's new**
+- When a verb isn't in its normal form, the menu that opens on hold starts with «معمولی», the way back: from «بخوام», «نمی‌خوام» or «می‌خواستم» to «می‌خوام». It is under «شکل‌های دیگه» too, and in the wheel on a computer.
+
+**Fixed**
+- After «می‌خوام», «می‌تونم», «دوست دارم» or «باید», pressing the same person again starts a new sentence, and its verb is normal: «من آب می‌خوام من می‌رم».
+- The same verb again stays as it was, also without «من». Before, one «بخوام» turned every «می‌خوام» after it into «بخوام».
+
+**Good to know**
+- One sentence with two verbs works as before: «می‌خوام برم», «می‌خوام آب بخورم», «می‌خوام تو بری», «باید من برم».
+
 ## 0.27.0: «درباره» says what «گویا» is
 
 **What's new**

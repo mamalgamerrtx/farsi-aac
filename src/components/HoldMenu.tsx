@@ -92,6 +92,7 @@ export function HoldMenu({ held: { token, at, spot }, polite, onChoose, onClose 
       key={name}
       type="button"
       aria-pressed={on}
+      data-form={name}
       aria-label={t.verbForm(title, text)}
       // In the message, pressing the form that it has takes that form away. A card has nothing to take away yet.
       onClick={() => onChoose(on && onBoard ? token : next)}

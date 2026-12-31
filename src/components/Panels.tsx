@@ -45,8 +45,8 @@ export function Panel({ title, note, beside, tools, atBox, onBack, onClose, chil
 export function VerbForms({ verb, polite, onChange }: { verb: VerbToken; polite: boolean; onChange: (verb: VerbToken) => void }) {
   const t = useTexts()
   const { forms, people } = verbChoices(verb, polite)
-  const button = ({ on, next, text }: VerbChoice<string>, name: string) => (
-    <button key={name} type="button" className="word" aria-pressed={on} aria-label={t.verbForm(name, text)} onClick={() => onChange(next)}>
+  const button = ({ name: form, on, next, text }: VerbChoice<string>, name: string) => (
+    <button key={name} type="button" className="word" data-form={form} aria-pressed={on} aria-label={t.verbForm(name, text)} onClick={() => onChange(next)}>
       <b lang="fa">{text}</b>
       <small dir={t.dir}>{name}</small>
     </button>

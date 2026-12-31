@@ -4,7 +4,7 @@ import { App } from './App'
 import { placeBeside, roomBeside } from './components/HoldMenu'
 import { findItem, items, voiceData } from './data/board'
 import { allClips } from './lib/clips'
-import { newToken } from './lib/grammar'
+import { newToken, type VerbToken } from './lib/grammar'
 import { hasOtherForms, otherAddress } from './lib/otherForms'
 import { clipSteps } from './lib/speech'
 import { verbChoices } from './lib/verbChoices'
@@ -78,6 +78,27 @@ it('keeps the word itself in the menu, for someone who was slow to let go', () =
   hold(card('می‌رم'))
   fireEvent.click(inMenu('بعد از می‌خوام: برم'))
   expect(message()).toBe('می‌خوام برم')
+})
+
+it('always has a way back to the normal form', () => {
+  localStorage.setItem('farsi-aac:message', JSON.stringify({ tokens: [{ kind: 'verb', id: 'home-verb-want', verb: 'want', form: 'that_form', negative: false, person: 'I', startForm: 'that_form', startPerson: 'I' }], cleared: [] }))
+  render(<App />)
+  expect(message()).toBe('بخوام')
+  hold(box('بخوام'))
+  fireEvent.click(inMenu('معمولی: می‌خوام'))
+  expect(message()).toBe('می‌خوام')
+  // Already normal, so there is nothing to go back to.
+  hold(box('می‌خوام'))
+  expect(within(menu()!).queryByRole('button', { name: /معمولی/ })).toBeNull()
+  fireEvent.click(inMenu('منفی: نمی‌خوام'))
+  hold(box('نمی‌خوام'))
+  fireEvent.click(inMenu('معمولی: می‌خوام'))
+  expect(message()).toBe('می‌خوام')
+  // On a card too, where a normal press adds «برم».
+  press('چیکار؟')
+  hold(card('می‌رم'))
+  fireEvent.click(inMenu('معمولی: می‌رم'))
+  expect(message()).toBe('می‌خوام می‌رم')
 })
 
 it('changes any verb of the message, not only the last one', () => {
@@ -253,6 +274,11 @@ it('stays clear of the bottom row, also where that is a column at the side', () 
 
 it('only offers forms that have a voice', () => {
   const clips = new Set(allClips(voiceData).map(({ id }) => id))
+  const want = newToken(findItem('home-verb-want')!, [], false)
+  for (const item of items.filter(({ verb }) => verb)) {
+    const token = newToken(item, [want], false) as VerbToken
+    for (const { clip } of clipSteps(verbChoices(token, false).forms.map(({ next }) => next))) expect(clips, item.id).toContain(clip)
+  }
   let words = 0
   for (const item of items) {
     const token = newToken(findItem(item.id)!, [], false)

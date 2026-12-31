@@ -940,6 +940,12 @@ header {
   gap: 6px;
 }
 
+/* The way back is on a row of its own, so the other forms stay together. */
+.hold-choices > [data-form='normal'],
+.forms [data-form='normal'] {
+  grid-column: 1 / -1;
+}
+
 /* It opens something, so it has a color. */
 .hold-menu .hold-other {
   min-height: calc(48px * var(--grow-height));
@@ -2561,6 +2567,11 @@ a.channel {
 @media (min-width: 700px) {
   .forms > div {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* Here it fits beside the others, so the list doesn't get longer. */
+  .forms [data-form='normal'] {
+    grid-column: auto;
   }
 }
 

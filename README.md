@@ -51,6 +51,7 @@ A finger that rests on a word for 0.4 seconds opens a small menu beside it, with
 
 - **On a card:** the menu starts with the word as a normal press adds it, for someone who was only slow to let go. A form that is pressed goes into the message.
 - **In the message:** the form takes the place of the one that was held. Any verb can be changed, not only the last one.
+- **Back to the normal form:** when a verb isn't in it, as «بخوام» or «نمی‌خوام», the first form is «معمولی», which gives «می‌خوام».
 - **What has other forms:** every verb, and every word or sentence with a version for «شما». They come from `words.json`, so each has a clip. Other words do nothing special when held.
 - **How long:** «تنظیمات بیشتر» › «حرف زدن» has five choices: off, 0.25, 0.4 (the normal one), 0.8 and 1.5 seconds, with a card to try each. A shorter touch is a normal press.
 - **For shaking or slow hands:** a finger may move 16 pixels, and a swipe still turns the page. Letting go chooses nothing, and for 0.4 seconds after it no press counts. All these numbers are in `src/lib/useHold.ts`.
@@ -60,7 +61,7 @@ A finger that rests on a word for 0.4 seconds opens a small menu beside it, with
 
 - **Backspace or Delete** takes away the last word, or one letter while you type. Held down, it stops at the end of the typed letters.
 - **Escape** closes a window or the settings. With nothing open, it clears the message, and «برگردوندن پیام» brings it back.
-- **Hold Space** when the message has a verb, and its forms open in a wheel: the forms inside, the people outside. Point with the mouse or the arrow keys and let go to choose. Letting go in the middle, or Escape, changes nothing. «شکل‌های دیگه» has the same choices without holding a key. A short press of Space still presses a button, and in a text box Space is a space.
+- **Hold Space** when the message has a verb, and its forms open in a wheel: the forms inside, the people outside. Point with the mouse or the arrow keys and let go to choose. The form that the verb has now makes room for «معمولی», the way back. Letting go in the middle, or Escape, changes nothing. «شکل‌های دیگه» has the same choices without holding a key. A short press of Space still presses a button, and in a text box Space is a space.
 
 ## Farsi and English menus
 
@@ -244,8 +245,8 @@ All three say that their numbers are from Iran's civil registry. The registry's 
 A verb button shows the "I" form. When it is pressed, the app picks a form:
 
 1. **Person:** the last pronoun since the last verb. A pronoun after a preposition («با تو») or before «رو» isn't doing the action, so it is skipped. With no pronoun, it's "I".
-2. **After «می‌خوام» and similar words:** the next verb takes the form that follows them, and keeps the same person: «تو می‌خوای بری». The list is `layout.verb_rules.that_form_after` in `words.json`. «چون» and «ولی» end this.
-3. **By hand:** hold a verb on a phone. Or use the two buttons under the message: the first turns the last verb into its opposite, and «شکل‌های دیگه» has the past, after "want", telling someone, and other people.
+2. **After «می‌خوام» and similar words:** the next verb takes the form that follows them, and keeps the same person: «تو می‌خوای بری». The list is `layout.verb_rules.that_form_after` in `words.json`. «چون» and «ولی» end this. So does the same verb again, or a pronoun for the same person, because that is a new sentence: «من بیرون می‌خوام من جای ساکت می‌خوام». Someone else can still be part of it: «می‌خوام تو بری».
+3. **By hand:** hold a verb on a phone. Or use the two buttons under the message: the first turns the last verb into its opposite, and «شکل‌های دیگه» has the normal form, the past, after "want", telling someone, and other people.
 
 The app never reorders what the person pressed.
 
