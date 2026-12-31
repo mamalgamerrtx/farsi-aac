@@ -1,11 +1,19 @@
 import { expect, it } from 'vitest'
-import { cleanText, correct, makeScript, numberWords } from './reading'
+import { agrees, cleanText, correct, makeScript, NotSure, numberWords, pieces } from './reading'
 
 it('writes numbers as words, because the reader leaves digits out', () => {
   expect([0, 7, 15, 20, 45, 100, 123, 999].map(numberWords)).toEqual([
-    'صفر', 'هفت', 'پونزده', 'بیست', 'چهل و پنج', 'صد', 'صد و بیست و سه', 'نهصد و نود و نه',
+    'صفر', 'هفت', 'پونزده', 'بیست', 'چهل و پنج', 'صد', 'صد و بیست و سه', 'نهصد و نود و نُه',
   ])
   expect(cleanText('من ۵ سالمه')).toBe('من پنج سالمه.')
+  expect([1000, 1405, 12000, 2500000].map(numberWords)).toEqual([
+    'هزار', 'هزار و چهارصد و پنج', 'دوازده هزار', 'دو میلیون و پونصد هزار',
+  ])
+  expect(cleanText('۵۰٬۰۰۰ تومن')).toBe('پنجاه هزار تومن.')
+  expect(cleanText('50%')).toBe('پنجاه درصد.')
+  // «نه» would be read as "no".
+  // A phone number goes digit by digit.
+  expect(cleanText('۰۹۱۲۳۴۵۶۷۸۹')).toBe('صفر نُه یک دو سه چهار پنج شش هفت هشت نُه.')
 })
 
 it('keeps vowel marks and half-spaces, and leaves out what is not Farsi', () => {
@@ -13,7 +21,7 @@ it('keeps vowel marks and half-spaces, and leaves out what is not Farsi', () => 
   expect(cleanText('می‌خوام؟')).toBe('می‌خوام?')
   expect(cleanText('علي و كتاب')).toBe('علی و کتاب.')
   expect(cleanText('من Max هستم 🙂')).toBe('من هستم.')
-  for (const nothing of ['', '  ', 'hello', '؟!', '🙂', '12345']) expect(cleanText(nothing), nothing).toBeUndefined()
+  for (const nothing of ['', '  ', 'hello', '؟!', '🙂']) expect(cleanText(nothing), nothing).toBeUndefined()
 })
 
 it('puts right the consonants from the spelling, and the words it is known to misread', () => {
@@ -27,10 +35,61 @@ it('puts right the consonants from the spelling, and the words it is known to mi
 })
 
 it('makes a script with a stop between words, and none for nothing', async () => {
-  const script = await makeScript('نه، بابا', async (clause) => ({ نه: 'ne', بابا: 'bAbA' })[clause]!)
+  const [script, ...more] = (await makeScript('نه، بابا', async (clause) => ({ نه: 'ne', بابا: 'bAbA' })[clause]!))!
+  expect(more).toEqual([])
   expect(script!.sounds).toHaveLength(script!.stress.length)
   // <bos> n a , b ɑ b ɑ . <eos>
   expect(script!.sounds).toEqual([1, 33, 79, 5, 18, 83, 18, 83, 6, 2])
   expect(script!.stress).toEqual([0, 0, 1, 0, 0, 0, 0, 1, 0, 0])
   expect(await makeScript('hello', async () => 'x')).toBeUndefined()
+})
+
+it('notices when the reader lost a word or turned it into its opposite', () => {
+  expect(agrees('نمی‌خوام', 'nemixAm')).toBe(true)
+  expect(agrees('نمی‌خوام', 'mixAm')).toBe(false)
+  expect(agrees('می‌خوام', 'nemixAm')).toBe(false)
+  expect(agrees('درنمیاری', 'darmiyAri')).toBe(false)
+  expect(agrees('گفتن', 'oftan')).toBe(false)
+  // Written in one way and said in another.
+  for (const [written, read] of [['شنبه', 'Sambe'], ['خواهر', 'xAhar'], ['صبح', 'sobh'], ['مدتت', 'moddatet'], ['محمّد', 'mohammad'], ['عصبانی', '?asabAni']] as const) expect(agrees(written, read), written).toBe(true)
+  expect(correct('بیمارستان نمیرم', 'bimArestAn namiram')).toBe('bimArestAn nemiram')
+})
+
+it('reads a few words at a time, and goes on before «و» and «ولی»', () => {
+  expect(pieces('من آب می‌خوام')).toEqual(['من آب می‌خوام'])
+  expect(pieces('دیروز با داداشم رفتیم پارک و بستنی خوردیم ولی بارون گرفت')).toEqual(['دیروز با داداشم رفتیم پارک', 'و بستنی خوردیم ولی بارون گرفت'])
+  const long = Array.from({ length: 50 }, (_, i) => `ک${i}`)
+  expect(pieces(long.join(' ')).join(' ')).toBe(long.join(' '))
+  expect(Math.max(...pieces(long.join(' ')).map((piece) => piece.split(' ').length))).toBe(8)
+})
+
+it('reads a word again on its own when it went wrong, and gives up rather than say the opposite', async () => {
+  const asked: string[] = []
+  const reader = (alone: string) => async (text: string) => {
+    asked.push(text)
+    return ({ 'من نمی‌خوام': 'man mixAm', نمی‌خوام: alone })[text]!
+  }
+  const right = await makeScript('من نمی‌خوام', async () => 'man nemixAm')
+  expect(await makeScript('من نمی‌خوام', reader('nemixAm'))).toEqual(right)
+  expect(asked).toEqual(['من نمی‌خوام', 'نمی‌خوام'])
+  await expect(makeScript('من نمی‌خوام', reader('mixAm'))).rejects.toThrow(NotSure)
+  // The reader went round in circles, or left something out.
+  const words: Record<string, string> = { 'نه نه': 'ne ne ne', نه: 'ne' }
+  expect(await makeScript('نه نه', async (text) => words[text]!)).toEqual(await makeScript('نه نه', async () => 'na na'))
+})
+
+it('makes a long text in parts, because the voice needs much more memory for a long one', async () => {
+  const read = async (piece: string) => piece.split(' ').map(() => 'bAbA').join(' ')
+  const count = async (text: string) => {
+    const scripts = (await makeScript(text, read))!
+    const said = scripts.flatMap(({ sounds }) => sounds)
+    // Every word is there: four sounds each, and half of them are «b».
+    expect(said.filter((sound) => sound === 18)).toHaveLength(2 * text.split(' ').length)
+    expect(Math.max(...scripts.map(({ sounds }) => sounds.length))).toBeLessThan(220)
+    return scripts.length
+  }
+  expect(await count('بابا بابا بابا')).toBe(1)
+  expect(await count(Array(20).fill('بابا بابا بابا.').join(' '))).toBe(4)
+  // Without a full stop too.
+  expect(await count(Array(100).fill('بابا').join(' '))).toBe(3)
 })

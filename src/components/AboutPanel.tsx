@@ -2,6 +2,7 @@ import { boardClips } from '../data/board'
 import { channel } from '../lib/guide'
 import { hasClip } from '../lib/player'
 import { contact } from '../lib/social'
+import { useMana } from '../lib/mana'
 import { useTexts } from '../lib/texts'
 import { AboutGooya } from './AboutGooya'
 import { Icon } from './Icon'
@@ -10,6 +11,7 @@ import { hue } from './Words'
 /** Who makes the app, what the app is, and the credits that the licenses ask for. */
 export function AboutPanel({ voiceName }: { voiceName: string | undefined }) {
   const t = useTexts()
+  const mana = useMana()
   const [first, middle, last] = t.contact
   const needed = boardClips()
   const [clips, all] = [needed.filter(hasClip).length, needed.length]
@@ -33,7 +35,7 @@ export function AboutPanel({ voiceName }: { voiceName: string | undefined }) {
       <AboutGooya />
       <h3>{t.voiceAndCredits}</h3>
       <p>{voiceProgress}</p>
-      <p>{voiceName ? <>{t.deviceVoice} <bdi>{voiceName}</bdi></> : t.noDeviceVoice}</p>
+      <p>{mana.here ? t.manaVoice : voiceName ? <>{t.deviceVoice} <bdi>{voiceName}</bdi></> : t.noDeviceVoice}</p>
       <p className="credits" lang="en" dir="ltr">
         Pictures: <a href="https://mulberrysymbols.org">Mulberry Symbols</a> © 2018-2026 Steve Lee, and{' '}
         <a href="https://openmoji.org">OpenMoji</a>, both{' '}

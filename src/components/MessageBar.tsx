@@ -34,6 +34,8 @@ interface Props {
   /** The history is open. */
   inHistory: boolean
   notice: string | undefined
+  /** Beside a notice about a word with no voice: Mana could say it, but isn't here yet. */
+  onMana: (() => void) | undefined
   /** The text box can't be used in this step of the guide. */
   locked: boolean
   input: RefObject<HTMLInputElement | null>
@@ -75,7 +77,10 @@ export function MessageBar(props: Props) {
           {/* Beside the box and not in it, or a press here would open the device's keyboard too. */}
           <button type="button" className="own-keys" aria-label={t.keyboard} aria-expanded={props.ownKeyboard} onClick={props.onKeyboard}><Icon name="keyboard" /></button>
         </div>
-        <p className="notice" role="status" dir={t.dir}>{notice && <span key={notice}>{notice}</span>}</p>
+        <p className="notice" role="status" dir={t.dir}>
+          {notice && <span key={notice}>{notice}</span>}
+          {notice && props.onMana && <button type="button" onClick={props.onMana}>{t.letMana}</button>}
+        </p>
       </div>
       {canSpeak && (
         <button ref={fadesOut} type="button" className="speak" onClick={reading ? props.onStop : props.onSpeak}>

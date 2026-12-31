@@ -1,6 +1,6 @@
-// Mana, a free Farsi voice that runs on the person's own device. It makes the sound of a
-// name or a card that the app's own voice can't say. The sound is saved with the card like a
-// recording, so Mana is only needed while a card is being made.
+// Mana, a free Farsi voice that runs on the person's own device. She says a sentence with a
+// word that the app's own voice can't say, and makes the sound of a name or a card. That one is
+// saved with the card like a recording, so it needs no wait later.
 // Her files are big, so they come only when someone asks for them. See public/mana/LICENSE.md.
 import { useSyncExternalStore } from 'react'
 import type { Answer, Ask } from '../mana/worker'
@@ -62,10 +62,16 @@ async function savedFiles(): Promise<Set<File>> {
   return new Set(fileNames.filter((file) => keys.has(keyOf(file)) || unsaved.has(file)))
 }
 
-async function findMana() {
+async function findMana(): Promise<boolean> {
   const saved = await savedFiles()
   if (mana.here === undefined) set({ here: saved.size === fileNames.length })
+  return !!mana.here
 }
+
+/** At once when the device has been asked before, because some sounds may only start inside a tap. */
+export const isManaHere = (): boolean | Promise<boolean> => mana.here ?? findMana()
+/** The same for a text on the screen. */
+export const manaSeemsHere = () => !!mana.here
 
 // ---------- Downloading ----------
 
@@ -127,6 +133,7 @@ export const stopMana = () => stopping.abort()
 export async function deleteMana() {
   stopping.abort()
   dismiss()
+  sentences.clear()
   unsaved.clear()
   await use('readwrite', (store) => store.clear()).catch(() => undefined)
   set({ here: false, problem: undefined })
@@ -134,6 +141,14 @@ export async function deleteMana() {
 
 // ---------- Making a sound ----------
 
+/** She may read this word as something else, or leave it out. */
+export class CantSay extends Error {
+  readonly word: string
+  constructor(word: string) {
+    super(`Can't say ${word}`)
+    this.word = word
+  }
+}
 /** There is no Farsi word in the text. */
 export class NothingToSay extends Error {}
 
@@ -143,6 +158,8 @@ const waiting = new Map<number, (answer: Answer) => void>()
 let rest: ReturnType<typeof setTimeout> | undefined
 /** She takes a lot of memory, so she leaves when nobody has needed her for a while. */
 const restAfter = 60_000
+/** Something went wrong if she takes longer. */
+const giveUpAfter = 60_000
 
 function dismiss(error = 'Stopped') {
   clearTimeout(rest)
@@ -176,21 +193,61 @@ async function wake(): Promise<Worker> {
   return worker
 }
 
-/** A finished sound file, as loud as the rest of the app. */
-export async function sayWithMana(text: string): Promise<Blob> {
+async function make(text: string): Promise<Blob> {
   clearTimeout(rest)
   const awake = await wake()
   const id = ++asked
+  const tooLong = setTimeout(() => dismiss('Too slow'), giveUpAfter)
   const answer = await new Promise<Answer>((done) => {
     waiting.set(id, done)
     awake.postMessage({ id, text } satisfies Ask)
   })
+  clearTimeout(tooLong)
   clearTimeout(rest)
   if (waiting.size === 0) rest = setTimeout(dismiss, restAfter)
   if (answer.nothing) throw new NothingToSay()
+  if (answer.unsure) throw new CantSay(answer.unsure)
   if (!answer.samples) {
     dismiss()
     throw new Error(answer.error)
   }
   return toWav(finish({ samples: answer.samples, rate }).samples)
 }
+
+let line: Promise<unknown> = Promise.resolve()
+/** She makes one sound at a time. */
+function inLine<T>(work: () => Promise<T>): Promise<T> {
+  const turn = line.then(work)
+  line = turn.catch(() => undefined)
+  return turn
+}
+
+/** For a name or a card: a finished sound file, as loud as the rest of the app. */
+export const sayWithMana = (text: string): Promise<Blob> => inLine(() => make(text))
+
+// ---------- Sentences ----------
+
+/** Another sentence was asked for before this one had its turn. */
+class Passed extends Error {}
+
+/** The last few, so that saying one again needs no wait. */
+const sentences = new Map<string, Promise<Blob>>()
+const sentencesToKeep = 10
+let newest: string | undefined
+
+/** Only the newest sentence counts: older ones that are still in line are left out. */
+export function sentenceWithMana(text: string): Promise<Blob> {
+  newest = text
+  const sound = sentences.get(text) ?? inLine(() => {
+    if (text !== newest) throw new Passed()
+    return make(text)
+  })
+  sentences.delete(text)
+  sentences.set(text, sound)
+  sound.catch(() => sentences.get(text) === sound && sentences.delete(text))
+  if (sentences.size > sentencesToKeep) sentences.delete(sentences.keys().next().value!)
+  return sound
+}
+
+/** The first word with letters that she can't read, as in «من Max هستم». She would leave it out. */
+export const unreadable = (text: string) => text.split(/\s+/).find((word) => /(?![\u0621-\u06cc])\p{L}/u.test(word))

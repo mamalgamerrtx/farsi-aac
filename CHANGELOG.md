@@ -2,6 +2,26 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.35.0: Mana says what has no voice yet
+
+On a device that has downloaded Mana, every Farsi sentence can be heard now, also one with a typed word that has no recorded voice.
+
+**What's new**
+- If a word in a message has no recorded voice, Mana says the whole sentence by herself, so the voice doesn't change halfway. That goes for typed words, own cards without a sound, and new words on the board like «سرگرمی‌ها». Without internet she also says words whose sound isn't on the device.
+- She gets the sentence ready while the person pauses, so «بگو» often speaks at once. The first time she needs a moment to wake up. If it takes longer than a second, a line says «مانا داره آماده می‌شه…».
+- «توقف» ends the wait, and so does changing the message. «نه», «آره», «بسه», «کمک» and «فوری» never wait for her.
+- Without Mana on the device, the line about the missing word has a button, «مانا بگه؟». It leads to her part of «دانلود آفلاین». Nothing is downloaded before the press there, about 40 MB, once.
+- She can say numbers over 999 now, and phone numbers digit by digit.
+
+**Fixed**
+- In long or repetitive texts Mana could lose a word, even the «ن» of «نمی‌خوام». Now every word is checked and read again if needed. If she still isn't sure, she says nothing and the app names the word.
+- Long texts take much less memory, so they no longer close the page.
+
+**Good to know**
+- She comes before the device's own Farsi voice. That one still helps when she can't.
+- She is a computer voice and can read a rare word or a name wrong. A recording on a card always comes first.
+- She can't read words in English letters. The app then says which word it is.
+
 ## 0.34.0: «تنظیمات» at the bottom too
 
 **What changed**

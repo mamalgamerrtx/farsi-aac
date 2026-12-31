@@ -21,18 +21,28 @@ const soundOf: Record<string, string> = {
 
 // ---------- The text ----------
 
-const ones = ' یک دو سه چهار پنج شش هفت هشت نه ده یازده دوازده سیزده چهارده پونزده شونزده هفده هجده نوزده'.split(' ')
+const ones = ' یک دو سه چهار پنج شش هفت هشت نُه ده یازده دوازده سیزده چهارده پونزده شونزده هفده هجده نوزده'.split(' ')
 const tens = '  بیست سی چهل پنجاه شصت هفتاد هشتاد نود'.split(' ')
 const hundreds = ' صد دویست سیصد چهارصد پونصد ششصد هفتصد هشتصد نهصد'.split(' ')
 
-/** Numbers up to 999. The reader leaves digits out without a word. */
+/** Numbers up to 999,999,999. The reader leaves digits out without a word. */
 export function numberWords(value: number): string {
   if (value === 0) return 'صفر'
+  for (const [size, name] of [[1_000_000, 'میلیون'], [1000, 'هزار']] as const) {
+    if (value < size) continue
+    const count = Math.floor(value / size)
+    const many = count === 1 && size === 1000 ? name : `${numberWords(count)} ${name}`
+    return value % size ? `${many} و ${numberWords(value % size)}` : many
+  }
   const rest = value % 100
   return [hundreds[Math.floor(value / 100)], ...(rest < 20 ? [ones[rest]] : [tens[Math.floor(rest / 10)], ones[rest % 10]])]
     .filter(Boolean)
     .join(' و ')
 }
+
+/** A phone number is said digit by digit. */
+const digitWords = (digits: string) =>
+  digits.length > 9 || (digits.length > 1 && digits.startsWith('0')) ? [...digits].map((digit) => numberWords(Number(digit))).join(' ') : numberWords(Number(digits))
 
 /** Letters and signs that look alike to a person but not to the reader. */
 const alike: Record<string, string> = {
@@ -40,13 +50,14 @@ const alike: Record<string, string> = {
   '،': ',', '؟': '?', '؛': ';', '«': '"', '»': '"',
 }
 
-/** Undefined when there is nothing in Farsi to say. Other alphabets are left out. */
+/** Undefined when there is nothing in Farsi to say. Other alphabets are left out: see `unreadable`. */
 export function cleanText(text: string): string | undefined {
   const clean = [...text.normalize('NFC').replace(/[۰-۹٠-٩]/g, (digit) => String(digit.charCodeAt(0) & 15))]
     .map((letter) => alike[letter] ?? letter)
     .join('')
-    .replace(/\d{4,}/g, ' ')
-    .replace(/\d+/g, (digits) => ` ${numberWords(Number(digits))} `)
+    .replace(/(\d)[٬,](?=\d{3})/g, '$1')
+    .replace(/\d+/g, (digits) => ` ${digitWords(digits)} `)
+    .replace(/[%٪]/g, ' درصد ')
     .replace(/[\u064b-\u064d\u0652-\u065f\u0670]/g, '')
     .replace(/\.{3,}/g, '…')
     .replace(/[^\u0621-\u0651\u067e-\u06cc\u200c\s,.?!;:"()—…]/g, ' ')
@@ -65,6 +76,8 @@ function repair(written: string, read: string): string {
   let word = read
   if (written.includes('خ')) word = word.replace(/kh/g, 'x')
   if (written.includes('ش')) word = word.replace(/sh/g, 'S')
+  // «نمیرم» is nearly always "I'm not going".
+  if (/^نمی\u200c?../.test(written)) word = word.replace(/^nami/, 'nemi')
   if (written.includes('چ') && !written.includes('ژ')) word = word.replace(/[Z;]+|zh/g, 'C')
   return word
 }
@@ -82,6 +95,78 @@ export function correct(clause: string, letters: string): string {
       return fix.includes('-') ? fix : fix + (word.match(/-(ye|e)$/)?.[0] ?? '')
     })
     .join(' ')
+}
+
+// ---------- Nothing left out ----------
+
+/** She lost a word, or turned it into its opposite, and couldn't put it right. */
+export class NotSure extends Error {
+  readonly word: string
+  constructor(word: string) {
+    super(`Not sure of ${word}`)
+    this.word = word
+  }
+}
+
+/** How each consonant can sound, in the reader's letters. «ح», «ع» and those that are vowels too aren't here. */
+const consonants: Record<string, string> = {
+  ب: 'b', پ: 'p', ت: 't', ث: 's', ج: 'j', چ: 'C', خ: 'x', د: 'd', ذ: 'z', ر: 'r', ز: 'z', ژ: 'Z;j', س: 's', ش: 'S', ص: 's', ض: 'z',
+  ط: 't', ظ: 'z', غ: 'qx', ف: 'f', ق: 'qx', ک: 'k', گ: 'g', ل: 'l', م: 'm', ن: 'nm',
+}
+
+/** A verb without its «ن», or with one that nobody wrote, says the opposite. */
+const sameSide = (written: string, read: string) =>
+  written.startsWith('ن') === read.startsWith('n') && (!written.includes('نمی') || read.includes('nemi'))
+
+/** Whether the reading has every consonant of the word. */
+export function agrees(written: string, read: string): boolean {
+  if (!sameSide(written, read)) return false
+  let at = 0
+  let before = ''
+  for (const letter of written) {
+    const sounds = consonants[letter]
+    if (sounds && (letter !== before || sounds.includes(read[at] ?? ' '))) {
+      while (at < read.length && !sounds.includes(read[at]!)) at++
+      if (at++ === read.length) return false
+    }
+    // Two of the same, as in «مدتت», can sound as one.
+    before = letter
+  }
+  return true
+}
+
+const mostWords = 8
+const goesOn = new Set(['و', 'ولی', 'اما', 'چون', 'که', 'تا', 'بعد'])
+
+/** Long pieces are slow to read, and the reader loses its way in them. So it gets a few words at a time. */
+export function pieces(clause: string): string[] {
+  let rest = clause.split(' ')
+  const found: string[] = []
+  while (rest.length > mostWords) {
+    const joint = rest.slice(0, mostWords).findLastIndex((word, i) => i > 2 && goesOn.has(word))
+    const size = joint > 0 ? joint : mostWords
+    found.push(rest.slice(0, size).join(' '))
+    rest = rest.slice(size)
+  }
+  return [...found, rest.join(' ')]
+}
+
+/** Reads a few words, and reads those again on their own that didn't come out right. */
+async function readSurely(piece: string, read: (piece: string) => Promise<string>): Promise<string> {
+  const written = piece.split(' ')
+  const together = correct(piece, await read(piece)).split(' ')
+  const words: string[] = []
+  // One after the other: the reader can't do two at once.
+  for (const [i, word] of written.entries()) {
+    if (together.length === written.length && (word in fixes || agrees(word, together[i]!))) {
+      words.push(together[i]!)
+      continue
+    }
+    const alone = correct(word, await read(word))
+    if (!alone || !sameSide(word, alone)) throw new NotSure(word)
+    words.push(alone)
+  }
+  return words.join(' ')
 }
 
 // ---------- The sounds ----------
@@ -102,26 +187,42 @@ function wordSounds(letters: string): [sound: string, stress: number][] {
   return [...word, ...[...link].map((letter): [string, number] => [soundOf[letter]!, letter === 'e' ? 2 : 0])]
 }
 
-/** `read` is the reader model: one piece of text in, its letters out. Undefined when nothing can be said. */
-export async function makeScript(text: string, read: (clause: string) => Promise<string>): Promise<Script | undefined> {
+/** With more sounds than this, a part ends at the next comma or full stop. */
+const enough = 60
+/** Twice as many sounds take the voice four times the memory, so this ends a part anywhere between two words. */
+const most = 160
+
+/**
+ * `read` is the reader model: a few words in, their letters out. A long text comes in parts, to be said one
+ * after the other. Undefined when nothing can be said.
+ */
+export async function makeScript(text: string, read: (piece: string) => Promise<string>): Promise<Script[] | undefined> {
   const clean = cleanText(text)
   if (!clean) return undefined
-  const script: [string, number][] = [['<bos>', 0]]
-  const spoken = () => numberOf.get(script.at(-1)![0])! >= firstSpoken
+  const parts: [sound: string, stress: number][][] = [[]]
+  const spoken = (sound: string | undefined) => !!sound && numberOf.get(sound)! >= firstSpoken
   for (const part of clean.split(/([,.?!;:"()—…])/)) {
     const clause = part.trim()
     if (!clause) continue
+    const script = parts.at(-1)!
     if (numberOf.has(clause) && numberOf.get(clause)! < firstSpoken) {
-      if (script.at(-1)![0] !== clause) script.push([clause, 0])
+      if (script.at(-1)?.[0] !== clause) script.push([clause, 0])
+      if (script.length > enough && /[,.?!;…]/.test(clause)) parts.push([])
       continue
     }
-    for (const word of correct(clause, await read(clause)).split(' ')) {
-      const said = wordSounds(word)
-      if (said.length && spoken()) script.push(['<sp>', 0])
-      script.push(...said)
+    for (const piece of pieces(clause)) {
+      if (parts.at(-1)!.length > most) parts.push([])
+      for (const word of (await readSurely(piece, read)).split(' ')) {
+        const script = parts.at(-1)!
+        const said = wordSounds(word)
+        if (said.length && spoken(script.at(-1)?.[0])) script.push(['<sp>', 0])
+        script.push(...said)
+      }
     }
   }
-  script.push(['<eos>', 0])
-  const numbers = script.map(([sound]) => numberOf.get(sound)!)
-  return numbers.some((number) => number >= firstSpoken) ? { sounds: numbers, stress: script.map(([, stress]) => stress) } : undefined
+  const scripts = parts
+    .filter((part) => part.some(([sound]) => spoken(sound)))
+    .map((part) => [['<bos>', 0] as const, ...part, ['<eos>', 0] as const])
+    .map((part) => ({ sounds: part.map(([sound]) => numberOf.get(sound)!), stress: part.map(([, stress]) => stress) }))
+  return scripts.length > 0 ? scripts : undefined
 }

@@ -1,4 +1,4 @@
-# Mana, the voice for names and own cards
+# Mana, the voice for words with no clip, names and own cards
 
 None of these files were made for this app. They are free to use, also in a public app, with these credits.
 

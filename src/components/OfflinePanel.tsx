@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useAppFiles } from '../lib/appFiles'
 import { deleteMana, useMana } from '../lib/mana'
 import { useTexts } from '../lib/texts'
@@ -12,7 +12,11 @@ const onHomeScreen = () =>
   !!window.matchMedia?.('(display-mode: standalone)').matches
 
 /** What works without internet, and the button that adds the rest of the voices. */
-export function OfflinePanel() {
+export function OfflinePanel({ atMana }: { atMana: boolean }) {
+  const mana = useRef<HTMLHeadingElement>(null)
+  useLayoutEffect(() => {
+    if (atMana) void mana.current?.scrollIntoView()
+  }, [atMana])
   const t = useTexts()
   const { offline } = useAppFiles()
   const voices = useVoices()
@@ -69,7 +73,7 @@ export function OfflinePanel() {
         </div>
       )}
 
-      <h3>{t.manaTitle}</h3>
+      <h3 ref={mana}>{t.manaTitle}</h3>
       <ManaPart />
 
       {!onHomeScreen() && (
@@ -84,7 +88,7 @@ export function OfflinePanel() {
   )
 }
 
-/** The voice for names and cards. Most people only meet her while they make a card. */
+/** The voice for every word that has no clip. */
 function ManaPart() {
   const t = useTexts()
   const { here } = useMana()

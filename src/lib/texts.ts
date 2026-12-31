@@ -72,6 +72,10 @@ const fa = {
   missingVoice: (word: string) => `«${word}» هنوز صدا نداره. پیام رو نشون بده.`,
   failedVoice: 'صدا پخش نشد. پیام رو نشون بده.',
   offlineVoice: 'اینترنت وصل نیست و این صدا روی دستگاهت نیست. پیام رو نشون بده.',
+  manaWaiting: 'مانا داره آماده می‌شه…',
+  /** The two share one line, so the message above them keeps its size. */
+  noVoiceYet: (word: string) => `«${word}» هنوز صدا نداره.`,
+  letMana: 'مانا بگه؟',
   nameHint: 'اسمت رو از «تنظیمات»، توی «کارت‌های من» بنویس.',
 
   // The board
@@ -177,8 +181,9 @@ const fa = {
   voiceDone: 'صدای برنامه کامله.',
   voiceNone: 'صدای خود برنامه هنوز ساخته نشده.',
   voicePart: (ready: string, all: string) => `${ready} از ${all} صدای برنامه آماده‌ست.`,
+  manaVoice: 'جمله‌ای که یه کلمه‌اش صدای آماده نداره رو مانا می‌گه.',
   deviceVoice: 'هر چی صدای آماده نداره، صدای فارسی این دستگاه می‌گه:',
-  noDeviceVoice: 'این دستگاه صدای فارسی نداره. چیزی که صدای آماده یا ضبط‌شده نداره، فقط نوشته می‌شه.',
+  noDeviceVoice: 'این دستگاه صدای فارسی نداره. چیزی که صدای آماده یا ضبط‌شده نداره، فقط نوشته می‌شه. اگه مانا رو از «دانلود آفلاین» بگیری، مانا می‌گه.',
 
   // Without internet
   worksOffline: 'برنامه، عکس‌ها و صدای «نه»، «آره»، «بسه»، «کمک» و «فوری» بدون اینترنت هم کار می‌کنن.',
@@ -345,6 +350,7 @@ const fa = {
   withoutRecording: {
     recorded: 'صدای برنامه اینو می‌گه. اگه بخوای، می‌تونی صدای خودتو ضبط کنی.',
     device: 'صدای فارسی این دستگاه اینو می‌گه. اگه بخوای، می‌تونی صدای خودتو ضبط کنی.',
+    mana: 'مانا خودش اینو می‌گه. اگه صداش رو همین‌جا بسازی، زودتر گفته می‌شه.',
     none: 'این هنوز صدا نداره. صدای خودتو ضبط کن یا با مانا بسازش، وگرنه فقط نوشته می‌شه.',
   },
   cannotRecord: 'این صفحه نمی‌تونه صدا ضبط کنه.',
@@ -362,7 +368,7 @@ const fa = {
   // Mana, the voice that makes sounds on the device
   makeWithMana: 'با صدای مانا بساز',
   manaAgain: 'دوباره با مانا بساز',
-  manaIs: 'مانا یه صدای کامپیوتریه برای اسم‌ها و کارت‌های خودت. فقط یه بار دانلود می‌شه، بهتره با وای‌فای. بعدش روی همین دستگاه کار می‌کنه و نوشته‌ات جایی فرستاده نمی‌شه.',
+  manaIs: 'مانا یه صدای کامپیوتریه. وقتی یه کلمه صدا نداره، مانا کل جمله رو می‌گه. برای اسم و کارت‌هات هم صدا می‌سازه. فقط یه بار دانلود می‌شه، بهتره با وای‌فای. بعدش روی همین دستگاه کار می‌کنه و نوشته‌ات جایی فرستاده نمی‌شه.',
   manaDownload: (size: string) => `دانلود، حدود ${size} مگابایت`,
   manaDownloading: 'دانلود مانا',
   manaGot: (got: string, all: string) => `${got} از ${all} مگابایت`,
@@ -381,7 +387,7 @@ const fa = {
   howToReadDetail: 'توی جعبه بزن بعد از حرفی که اشتباه خوند، حرکتش رو بزن و دوباره بسازش. نوشته‌ی خودت عوض نمی‌شه.',
   vowels: { a: 'اَ', e: 'اِ', o: 'اُ' },
   manaTitle: 'صدای مانا',
-  manaHere: 'مانا روی این دستگاهه و بدون اینترنت هم کار می‌کنه.',
+  manaHere: 'مانا روی این دستگاهه و بدون اینترنت هم کار می‌کنه. وقتی یه کلمه صدا نداره، خودش کل جمله رو می‌گه.',
   deleteMana: 'مانا رو پاک کن. صداهایی که ساخته می‌مونن',
 
   // The app's own keyboard
@@ -463,6 +469,9 @@ const en: Texts = {
   missingVoice: (word) => `“${apart(word)}” has no voice yet. Show the message.`,
   failedVoice: 'The sound didn’t play. Show the message.',
   offlineVoice: 'There’s no internet, and this voice isn’t on your device. Show the message.',
+  manaWaiting: 'Mana is getting ready…',
+  noVoiceYet: (word) => `“${apart(word)}” has no voice yet.`,
+  letMana: 'Use Mana?',
   nameHint: 'You can add your name in Settings, under My cards.',
 
   steps: 'Steps',
@@ -560,8 +569,9 @@ const en: Texts = {
   voiceDone: 'The app’s voice is complete.',
   voiceNone: 'The app’s own voice isn’t made yet.',
   voicePart: (ready, all) => `${ready} of ${all} sounds of the app’s voice are ready.`,
+  manaVoice: 'A sentence with a word that has no recorded sound is said by Mana.',
   deviceVoice: 'What has no recorded sound is said by this device’s Farsi voice:',
-  noDeviceVoice: 'This device has no Farsi voice. What has no recorded sound is only shown as text.',
+  noDeviceVoice: 'This device has no Farsi voice. What has no recorded sound is only shown as text, unless you download Mana under “Offline download”.',
 
   worksOffline: `The app, its pictures and the voices for ${apart('نه')} (no), ${apart('آره')} (yes), ${apart('بسه')} (enough), ${apart('کمک')} (help) and “Urgent” work without internet too.`,
   gettingReady: 'Getting the app ready to work without internet. Keep it open for a moment.',
@@ -721,6 +731,7 @@ const en: Texts = {
   withoutRecording: {
     recorded: 'The app’s voice says this. You can record your own voice if you like.',
     device: 'This device’s Farsi voice says this. You can record your own voice if you like.',
+    mana: 'Mana says this by herself. If you make its sound here, it is said sooner.',
     none: 'This has no voice yet. Record your own or make it with Mana. Without either, it is only shown as text.',
   },
   cannotRecord: 'This page can’t record sound.',
@@ -737,7 +748,7 @@ const en: Texts = {
 
   makeWithMana: 'Make it with the Mana voice',
   manaAgain: 'Make it again with Mana',
-  manaIs: 'Mana is a computer voice for names and your own cards. It downloads only once, best on Wi-Fi. After that it works on this device, and what you type isn’t sent anywhere.',
+  manaIs: 'Mana is a computer voice. When a word has no voice, she says the whole sentence. She also makes the sound of your name and your cards. She downloads only once, best on Wi-Fi. After that she works on this device, and what you type isn’t sent anywhere.',
   manaDownload: (size) => `Download, about ${size} MB`,
   manaDownloading: 'Downloading Mana',
   manaGot: (got, all) => `${got} of ${all} MB`,
@@ -756,7 +767,7 @@ const en: Texts = {
   howToReadDetail: 'Tap in the box after the letter that was read wrong, press its vowel, and make it again. Your own text doesn’t change.',
   vowels: { a: 'اَ  a', e: 'اِ  e', o: 'اُ  o' },
   manaTitle: 'The Mana voice',
-  manaHere: 'Mana is on this device and works without internet too.',
+  manaHere: 'Mana is on this device and works without internet too. When a word has no voice, she says the whole sentence by herself.',
   deleteMana: 'Delete Mana. The sounds she made stay',
 
   farsiKeyboard: 'Farsi keyboard',

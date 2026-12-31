@@ -35,8 +35,10 @@ import { nameButton, nameSentence, showItem, spokenText, usePersonal, type Perso
 import { chime, prepare } from './lib/player'
 import { popWords, wordsIn } from './lib/pop'
 import {
-  findFarsiVoice, onVoicesChanged, prepareToken, speakAttention, speakMessage, stopSpeaking, type Problem,
+  findFarsiVoice, isLongWait, onVoicesChanged, onWait, prepareMessage, prepareToken, speakAttention, speakMessage, stopSpeaking,
+  stopWaiting, type Problem,
 } from './lib/speech'
+import { unreadable, useMana } from './lib/mana'
 import { loadMessage, loadSettings, saveMessage, saveSettings, usableTokens, type Settings } from './lib/storage'
 import { moveWithArrows } from './lib/arrows'
 import { hasOtherForms } from './lib/otherForms'
@@ -85,6 +87,10 @@ export function App() {
   const [held, setHeld] = useState<Held>()
   const [opened, setOpened] = useState<OpenWindow>()
   const [notice, setNotice] = useState<string>()
+  /** The last notice about a word that Mana could say. */
+  const [forMana, setForMana] = useState<string>()
+  /** «دانلود آفلاین» was opened from that notice, so it starts at her part. */
+  const [atMana, setAtMana] = useState(false)
   /** True while «بگو» is reading the message, which turns it into a stop button. */
   const [reading, setReading] = useState(false)
   /** Goes up with every reading, so that an older one doesn't take away the stop button. */
@@ -108,6 +114,8 @@ export function App() {
   const isPhone = useIsPhone()
   /** The text box of the message. While it has the focus, a phone shows its keyboard. */
   const input = useRef<HTMLInputElement>(null)
+  const longWait = useSyncExternalStore(onWait, isLongWait)
+  const mana = useMana()
   const voiceName = useSyncExternalStore(onVoicesChanged, () => findFarsiVoice()?.name)
 
   // What is on the screen during the guide is only practice.
@@ -132,10 +140,26 @@ export function App() {
   function dispatch(action: MessageAction) {
     const left = keepsHistory && leaving(message, action)
     if (left) remember(left, false)
+    // While someone types on, the word before may still be said. Everything else would come too late.
+    const typesOn = !reading && action.type === 'type' && action.text.startsWith(typedText(tokens) ?? '')
+    if (!typesOn) stopWaiting()
     change(action)
   }
 
   // ---------- Speaking ----------
+
+  function showProblem(problem: Problem) {
+    if (problem.kind !== 'missing' || mana.here !== false || guide || unreadable(problem.word)) return setNotice(noticeFor(problem, t))
+    const text = t.noVoiceYet(problem.word)
+    setNotice(text)
+    setForMana(text)
+  }
+
+  function openMana() {
+    setNotice(undefined)
+    setAtMana(true)
+    setPanel('offline')
+  }
 
   /** Speaks when the person asked to be heard, and says so when it can't. */
   async function sayAloud(words: Token[], speech = speakMessage(words)) {
@@ -143,7 +167,7 @@ export function App() {
     const id = keepsHistory && remember(words, true)
     const problem = await speech
     if (!problem) return
-    setNotice(noticeFor(problem, t))
+    showProblem(problem)
     if (id) notHeard(id)
   }
 
@@ -167,11 +191,22 @@ export function App() {
     void read(tokens)
   }
 
+  // Mana can get ready while the person thinks about what comes next.
+  useEffect(() => {
+    if (guide || !mana.here) return
+    let over = false
+    const timer = setTimeout(() => void prepareMessage(tokens, () => over), 700)
+    return () => {
+      over = true
+      clearTimeout(timer)
+    }
+  }, [tokens, !!guide, mana.here])
+
   /** Says words as their button is pressed. With no voice at all, it stays quiet until «بگو». */
   async function sayWords(words: Token[]) {
     if (!settings.sayEachWord) return words.forEach(prepareToken)
     const problem = await speakMessage(words)
-    if (problem && problem.kind !== 'no-voice') setNotice(noticeFor(problem, t))
+    if (problem && problem.kind !== 'no-voice') showProblem(problem)
   }
 
   // ---------- Adding and changing words ----------
@@ -371,6 +406,7 @@ export function App() {
 
   function choose(choice: MenuChoice) {
     if (choice === 'guide') return startGuide()
+    setAtMana(false)
     setPanel(choice)
   }
 
@@ -573,8 +609,8 @@ export function App() {
             event.preventDefault()
             event.stopPropagation()
           }
-          // Any press closes the last notice, so nothing disappears on a timer.
-          setNotice(undefined)
+          // Any press closes the last notice, so nothing disappears on a timer. The button in it closes it by itself.
+          if (!target.closest('.notice')) setNotice(undefined)
         }}
         // A press outside the message closes the phone's keyboard, which an iPhone doesn't do by itself.
         // It comes after the button's own work, so a word is still added with one press.
@@ -661,7 +697,7 @@ export function App() {
         )}
         {panel === 'offline' && (
           <Panel title={t.offline} onBack={openMenu}>
-            <OfflinePanel />
+            <OfflinePanel atMana={atMana} />
           </Panel>
         )}
         {panel === 'backup' && (
@@ -692,7 +728,8 @@ export function App() {
             ownKeyboard={panel === 'keyboard'}
             choosingForm={panel === 'forms'}
             inHistory={panel === 'history'}
-            notice={notice}
+            notice={notice ?? (longWait ? t.manaWaiting : undefined)}
+            onMana={notice && notice === forMana ? openMana : undefined}
             locked={!!guideStep && guideStep.target !== writes}
             input={input}
             onWrite={() => {

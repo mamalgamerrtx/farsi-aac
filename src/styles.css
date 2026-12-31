@@ -570,6 +570,26 @@ a.way {
   color: var(--soft);
 }
 
+/* The way to Mana, in the same line. Its finger space goes over the edges, so the line stays low. */
+.notice button {
+  position: relative;
+  margin-inline-start: 8px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: 0;
+}
+
+.notice button::after {
+  position: absolute;
+  inset: -12px -8px;
+  content: '';
+}
+
 .caret {
   flex: none;
   display: inline-block;

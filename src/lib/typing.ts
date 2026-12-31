@@ -26,7 +26,7 @@ export const looseKey = (text: string) => exactKey(text).replace(marks, '').repl
 /**
  * Everyday words that are read in two ways, where the clip has only one of them.
  * «این بده» is "this is bad", but the clip says "give". Saying the wrong word is
- * worse than saying none, so these are left to the device's voice.
+ * worse than saying none, so these are left to Mana or the device’s own voice.
  */
 const readTwoWays = new Set(['کی', 'بده', 'بدی', 'بدم', 'بدین', 'نرم', 'نره', 'ببر'])
 
