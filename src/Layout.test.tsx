@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import { App } from './App'
+import { forgetAll } from './lib/history'
 import { onBoard } from './test-board'
 
 vi.mock('./data/voice.json', () => ({ default: {} }))
@@ -16,7 +17,7 @@ const words = () => [...document.querySelectorAll('.message .box')].map((each) =
 
 it('has what is always there first, then the words, the message and the steps', () => {
   render(<App />)
-  const order = [button('نه'), button('تنظیمات'), onBoard('من'), onBoard('آدم‌های دیگه'), screen.getByRole('textbox'), button('کیبورد'), onBoard('کی؟')]
+  const order = [button('نه'), onBoard('من'), onBoard('آدم‌های دیگه'), screen.getByRole('textbox'), button('کیبورد'), button('تنظیمات'), onBoard('کی؟')]
   for (const [i, each] of order.entries()) if (i > 0) expect(isAfter(each, order[i - 1]!)).toBe(true)
 })
 
@@ -30,7 +31,6 @@ it('keeps the steps in sight beside the forms and the history, and one press lea
   // Nobody needs them while writing or in the settings.
   await userEvent.click(button('کیبورد'))
   expect(screen.queryByRole('navigation', { name: 'قدم‌ها' })).toBeNull()
-  await userEvent.click(button('خونه'))
   await userEvent.click(button('تنظیمات'))
   expect(screen.queryByRole('navigation', { name: 'قدم‌ها' })).toBeNull()
 })
@@ -60,14 +60,40 @@ it('lets a trembling finger press twice when something else has moved to that pl
   // Somewhere else, it is a press like any other.
   at(button('س'), 300, 600)
   expect(words()).toEqual(['س'])
-  at(button('خونه'), 40, 30)
-  at(button('تنظیمات'), 40, 30)
-  expect(onBoard('من')).toBeDefined()
+  // «خونه» comes to where the settings were opened.
+  at(button('تنظیمات'), 40, 750)
+  at(button('خونه'), 40, 760)
+  expect(button('خونه')).toBeDefined()
+  at(button('خونه'), 40, 820)
   // «نه» is never held back.
-  at(button('تنظیمات'), 200, 30)
-  at(button('خونه'), 40, 800)
-  at(button('نه'), 40, 800)
+  at(button('نه'), 40, 820)
   expect(words()).toEqual(['س', 'نه'])
+})
+
+it('has the settings in the corner beside the history, with or without a message', async () => {
+  forgetAll()
+  render(<App />)
+  const row = () => [...document.querySelectorAll('.tools button')].map((each) => each.getAttribute('aria-label') ?? each.textContent)
+  // Nothing is kept yet, so there is no history.
+  expect(row()).toEqual(['تنظیمات'])
+  await click('من', 'چیکار؟', 'می‌خوام')
+  expect(row()).toEqual(['نمی‌خوام', 'شکل‌های دیگه', 'یکی یکی پاک کن', 'همه رو پاک کن', 'تنظیمات'])
+  await userEvent.click(button('همه رو پاک کن'))
+  expect(row()).toEqual(['برگردوندن پیام', 'تاریخچه', 'تنظیمات'])
+  await userEvent.click(button('تاریخچه'))
+  expect(row()).toEqual(['بستن', 'تنظیمات'])
+  await userEvent.click(button('تنظیمات'))
+  expect(screen.getByRole('main', { name: 'تنظیمات' })).toBeDefined()
+  await userEvent.click(button('خونه'))
+  expect(onBoard('من')).toBeDefined()
+})
+
+it('doesn’t open the history with one press too many on a delete button', () => {
+  render(<App />)
+  fireEvent.click(onBoard('من'))
+  fireEvent.click(button('یکی یکی پاک کن'), { clientX: 150, clientY: 750 })
+  fireEvent.click(button('تاریخچه'), { clientX: 152, clientY: 751 })
+  expect(screen.queryByRole('main', { name: 'تاریخچه' })).toBeNull()
 })
 
 it('goes up above the phone’s own keyboard, and down again when it closes', async () => {

@@ -2,6 +2,17 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.34.0: «تنظیمات» at the bottom too
+
+**What changed**
+- «تنظیمات» is in the corner under the text box now, where «تاریخچه» was, and «تاریخچه» is on its right. It stays there all the time. While there is a message, a phone has room only for its icon.
+- «نه», «آره», «بسه», «کمک» and «فوری» have the whole row at the top, so each of them is bigger.
+- «خونه» is only in the settings, at the bottom. The verb forms, the history and the keyboard close with «بستن», or with the button that opened them.
+
+**Fixed**
+- Pressing «یکی یکی پاک کن» or «همه رو پاک کن» once too often no longer opens what comes to that place.
+- The card in the settings for trying how long to hold a word opens its menu in the right place again.
+
 ## 0.33.1: Sentences speak on the first tap
 
 **Fixed**

@@ -43,10 +43,12 @@ export function placeBeside(word: Box, menu: { width: number; height: number }, 
   return { top, left: Math.max(room.left, Math.min(middle, room.right - menu.width)) }
 }
 
-/** All of the screen but the row that is always there, which someone may need right now. On a phone on its side, that is a column. */
+/** All of the screen but the row that is always there, which someone may need right now. In the settings it is at the bottom, and on a phone on its side it is a column. */
 export function roomBeside(app: Box, row: Box): Box {
   const room = { top: app.top + gap, bottom: app.bottom - gap, left: app.left + gap, right: app.right - gap }
-  if (row.right - row.left > row.bottom - row.top) return { ...room, top: row.bottom + gap }
+  if (row.right - row.left > row.bottom - row.top) {
+    return row.top - app.top < app.bottom - row.bottom ? { ...room, top: row.bottom + gap } : { ...room, bottom: row.top - gap }
+  }
   return row.left - app.left < app.right - row.right ? { ...room, left: row.right + gap } : { ...room, right: row.left - gap }
 }
 

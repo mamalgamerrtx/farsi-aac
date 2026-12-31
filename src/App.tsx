@@ -324,13 +324,18 @@ export function App() {
 
   /** Where and when the last press was, and what was on the screen then. */
   const lastPress = useRef({ x: 0, y: 0, time: -Infinity, layout: '' })
+  /** Goes up when the last word is gone. «تاریخچه» comes to where the delete buttons were. */
+  const emptied = useRef(0)
+  useLayoutEffect(() => {
+    if (tokens.length === 0) emptied.current++
+  }, [tokens.length === 0])
   /**
    * A trembling finger may press twice. When the first press has moved something else to that
    * place, as the keyboard does with the message, the second one was not meant for it.
    */
   function isSecondOfOne({ clientX: x, clientY: y, timeStamp: time, target }: Press) {
     const last = lastPress.current
-    const layout = `${panel} ${isLifted()}`
+    const layout = `${panel} ${isLifted()} ${emptied.current}`
     // A press with a key has no place. «نه» and the others are never held back.
     const isSame = (x > 0 || y > 0) && layout !== last.layout && time - last.time < calmTime && Math.hypot(x - last.x, y - last.y) < 40
     if (isSame && !(target as Element).closest('.quick')) {
@@ -358,9 +363,7 @@ export function App() {
   const newButton = () => setOpened({ window: 'button', button: blankButton(), isNew: true })
   const startNewButton = () => (tokens.length > 0 ? setOpened({ window: 'add' }) : newButton())
 
-  /** The last button of the row that is always there leads to the settings, or home from anything that covers the board. */
-  function homeOrSettings() {
-    if (panel) return closePanel()
+  function openSettings() {
     // The last step of the guide: only there it can be pressed.
     if (guide) return nextInGuide()
     openMenu()
@@ -584,28 +587,26 @@ export function App() {
       >
         {guide && <GuideBar guide={guide} onBack={backInGuide} onNext={nextInGuide} onSkip={leaveGuide} />}
         <nav className="always" aria-label={t.fixedButtons}>
-          {/* In the settings there is only «خونه». The others keep their room, so it stays where it was. */}
-          <div className="quick" inert={inSettings}>
-            {fixed('home-no', 'no')}
-            {fixed('home-yes', 'yes')}
-            {fixed('home-enough', 'enough')}
-            {fixed('home-help', 'help')}
-            <Urgent
-              open={urgent}
-              settings={settings}
-              onOpen={setUrgent}
-              onWord={(item) => addWord(item, true)}
-              onAttention={() => {
-                chime()
-                void sayAside([textToken(typed, attention.text)], speakAttention())
-              }}
-            />
-          </div>
-          {/* Both names take up room, so the other buttons stay where they are when it changes. */}
-          <button type="button" className="fixed more" aria-label={panel ? t.home : t.settings} onClick={homeOrSettings}>
-            <span data-shown={!panel}>{t.settings}</span>
-            <span data-shown={!!panel}><Icon name="home" />{t.home}</span>
-          </button>
+          {inSettings ? (
+            <button type="button" className="fixed home" onClick={closePanel}><Icon name="home" />{t.home}</button>
+          ) : (
+            <div className="quick">
+              {fixed('home-no', 'no')}
+              {fixed('home-yes', 'yes')}
+              {fixed('home-enough', 'enough')}
+              {fixed('home-help', 'help')}
+              <Urgent
+                open={urgent}
+                settings={settings}
+                onOpen={setUrgent}
+                onWord={(item) => addWord(item, true)}
+                onAttention={() => {
+                  chime()
+                  void sayAside([textToken(typed, attention.text)], speakAttention())
+                }}
+              />
+            </div>
+          )}
           {guideStep?.toAlways && !urgent && <span className="always-arrow"><Icon name="up" /></span>}
         </nav>
         {inSettings && <SunMoon dark={settings.dark} onDark={toggleDark} />}
@@ -711,6 +712,7 @@ export function App() {
             onRestore={() => dispatch({ type: 'restore' })}
             onRestoreWord={bringWordBack}
             onHistory={() => setPanel(panel === 'history' ? undefined : 'history')}
+            onSettings={openSettings}
           />
         )}
         {!inSettings && panel !== 'keyboard' && (

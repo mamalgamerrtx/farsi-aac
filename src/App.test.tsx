@@ -265,7 +265,7 @@ it('has only «خونه» in the settings and every page in them', async () => {
   const always = screen.getByRole('navigation', { name: 'دکمه‌های ثابت' })
   const there = () => [...always.querySelectorAll('button')].filter((each) => !each.closest('[inert]')).map((each) => each.getAttribute('aria-label') ?? each.textContent)
   const all = ['نه', 'آره', 'بسه', 'کمک', 'فوری']
-  expect(there()).toEqual([...all, 'تنظیمات'])
+  expect(there()).toEqual(all)
   await click('تنظیمات')
   expect(there()).toEqual(['خونه'])
   for (const page of ['کارت‌های من', 'دانلود آفلاین', 'پشتیبان', 'تنظیمات بیشتر', 'درباره']) {
@@ -274,9 +274,9 @@ it('has only «خونه» in the settings and every page in them', async () => {
     await click('برگشت')
   }
   await click('خونه')
-  expect(there()).toEqual([...all, 'تنظیمات'])
+  expect(there()).toEqual(all)
   await click('کمک', 'همه رو پاک کن', 'تاریخچه')
-  expect(there()).toEqual([...all, 'خونه'])
+  expect(there()).toEqual(all)
 })
 
 it('comes back to the same page when a panel closes', async () => {
@@ -379,7 +379,7 @@ it('types a sentence, and deletes it a letter or a word at a time', async () => 
   await type('پاک کردن یه حرف')
   await click('بگو')
   expect(speak.mock.lastCall![0].text).toBe('من سوشی ه')
-  await click('یکی یکی پاک کن', 'خونه')
+  await click('یکی یکی پاک کن', 'بستن')
   expect(message()).toBe('من سوشی')
   await click('یکی یکی پاک کن')
   expect(message()).toBe('من')
@@ -400,7 +400,7 @@ it('takes a suggestion, and letters from a real keyboard', async () => {
   await click('کیبورد')
   await userEvent.keyboard('میخ')
   await userEvent.click(within(screen.getByRole('group', { name: 'پیشنهاد کلمه' })).getByRole('button', { name: 'می‌خوام' }))
-  await click('خونه')
+  await click('بستن')
   expect(message()).toBe('می‌خوام')
 })
 
@@ -594,7 +594,7 @@ it('keeps what was said and what was only written, once each, newest first', asy
   await press('ما', 'چیکار؟', 'می‌رم')
   await click('همه رو پاک کن', 'کیبورد')
   await type('آ', 'ب', 'فاصله', 'ن')
-  await click('همه رو پاک کن', 'خونه', 'تاریخچه')
+  await click('همه رو پاک کن', 'بستن', 'تاریخچه')
   expect(past()).toEqual(['آب ن | نوشته شد', 'ما می‌ریم | نوشته شد', 'من می‌رم | گفته شد'])
 })
 
@@ -614,7 +614,7 @@ it('keeps a message that is deleted word by word or letter by letter, but not th
   await type('ن', 'و', 'ن')
   for (let i = 0; i < 3; i++) await type('پاک کردن یه حرف')
   await type('ن', 'پاک کردن یه حرف')
-  await click('خونه', 'تاریخچه')
+  await click('بستن', 'تاریخچه')
   expect(past()).toEqual(['نون | نوشته شد', 'من چایی | نوشته شد'])
 })
 
@@ -891,7 +891,7 @@ it('opens its own keyboard from the corner of the message box, always, and closi
   await userEvent.keyboard('{Escape}')
   expect(screen.getByRole('heading', { name: 'تاریخچه' })).toBeDefined()
   // While the message is said, it is there too.
-  await click('خونه')
+  await click('بستن')
   await press('چی؟ / کجا؟', 'دسته خوراکی‌ها', 'آب')
   speak.mockImplementation(() => {})
   await click('بگو')

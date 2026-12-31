@@ -4,7 +4,7 @@ import { UpdateRow } from './UpdateRow'
 
 export type MenuChoice = 'cards' | 'backup' | 'guide' | 'settings' | 'offline' | 'about'
 
-/** What «تنظیمات» opens. The way back is «خونه», in the bottom row. */
+/** What «تنظیمات» opens. The way back is «خونه», at the bottom. */
 export function Menu({ onChoose }: { onChoose: (choice: MenuChoice) => void }) {
   const t = useTexts()
   const choices: [MenuChoice, IconName, string][] = [

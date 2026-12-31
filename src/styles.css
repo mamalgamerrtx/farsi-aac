@@ -313,7 +313,7 @@ a.way {
 }
 
 /* What waits is dim. What this step is about has a ring. Only the arrow for scrolling moves, a few times. */
-[data-guide] :is(.word, .opens, .band button, .speak, .own-keys, .tools button, .numbers button, .fixed.more):not([data-now], .panel *) {
+[data-guide] :is(.word, .opens, .band button, .speak, .own-keys, .tools button, .numbers button):not([data-now], .panel *) {
   opacity: 0.3;
   cursor: default;
 }
@@ -704,13 +704,35 @@ a.way {
   .tools:has(.changes) .bring-back span {
     display: none;
   }
+}
 
-  .tools:has(.changes):has(.bring-back) button {
+/* The button in the corner has only its picture beside the buttons of a message. */
+@media (max-width: 600px), (max-height: 480px) {
+  .tools:has(.clear) .open-settings {
+    flex: none;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .tools:has(.clear) .open-settings span {
+    display: none;
+  }
+
+  .tools:has(.changes) button {
     padding-inline: 4px;
   }
 
-  .tools:has(.bring-back) .changes[lang] {
+  /* One word, so it can't go to two lines like the others. */
+  .tools .changes[lang] {
+    flex: none;
     min-width: max-content;
+  }
+}
+
+/* «شکل‌های دیگه» has that form too, and a small phone has no room for six. */
+@media (max-width: 379px) {
+  .tools:has(.bring-back) .changes[lang] {
+    display: none;
   }
 }
 
@@ -727,7 +749,6 @@ a.way {
   gap: 6px;
 }
 
-/* Together only so that they can go together, in the settings. */
 .quick {
   display: contents;
 }
@@ -761,17 +782,16 @@ a.way {
   background: var(--help);
 }
 
-.fixed.more {
-  display: grid;
-  place-items: center;
-  background: var(--plain);
-}
-
-.fixed.more span {
+.fixed.home {
   display: flex;
-  grid-area: 1 / 1;
-  gap: 3px;
+  flex: none;
+  gap: 4px;
   align-items: center;
+  justify-content: center;
+  min-width: 88px;
+  padding: 0 14px;
+  margin-inline-start: auto;
+  background: var(--plain);
 }
 
 /* The words of a message that was shaken away. See src/lib/pop.ts. */
@@ -831,7 +851,6 @@ a.way {
 }
 
 /* Two names in one place, and what waits in the guide. */
-.fixed.more [data-shown],
 .band [data-shown],
 .either [data-shown],
 .word,
@@ -840,14 +859,8 @@ a.way {
   transition: opacity var(--fade) ease-out, visibility var(--fade);
 }
 
-.fixed.more [data-shown='false'],
 .band [data-shown='false'],
 .either [data-shown='false'] {
-  visibility: hidden;
-  opacity: 0;
-}
-
-.quick[inert] .fixed {
   visibility: hidden;
   opacity: 0;
 }
@@ -881,7 +894,7 @@ a.way {
   }
 }
 
-.fixed.more .icon {
+.fixed.home .icon {
   width: 1.15em;
 }
 
@@ -1445,11 +1458,6 @@ a.way {
 
 .app[data-settings] > .always {
   grid-row: 3;
-}
-
-/* What isn't there is gone at once, or it would fade out down here. */
-.app[data-settings] .quick .fixed {
-  transition: none;
 }
 
 /* Whatever comes first stands beside the sun and the moon, which are on the left in every language. */
@@ -2939,7 +2947,7 @@ a.channel {
 
   /* On two lines, or a sentence would have too little room beside them. */
   .tools button {
-    max-width: 88px;
+    max-width: 76px;
     padding: 0 6px;
     font-size: 14px;
     line-height: 1.2;
@@ -2981,6 +2989,13 @@ a.channel {
     font-size: 16px;
   }
 
+  .fixed.home {
+    min-width: 0;
+    height: 56px;
+    margin-block-start: auto;
+    margin-inline-start: 0;
+  }
+
   /* What is always there stands at the side here, so the list opens beside it. */
   .urgent-spot {
     flex: 1 1 0;
@@ -2989,7 +3004,7 @@ a.channel {
 
   .urgent-list {
     top: auto;
-    bottom: calc(-1 * var(--spot-below, 56px));
+    bottom: 0;
     left: calc(100% + var(--gap));
     grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 420px;
@@ -3075,8 +3090,12 @@ a.channel {
   }
 
   .tools button {
-    max-width: 68px;
+    max-width: 58px;
     padding: 0 4px;
+  }
+
+  .tools .open-settings {
+    min-width: 40px;
   }
 
   .tools .changes[lang] {

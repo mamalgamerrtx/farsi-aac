@@ -102,10 +102,10 @@ export function guideSteps(hasKeys: boolean, taps = false): GuideStep[] {
     { text: 'always', tokens: none, place: at('who'), target: speaksAlways, toAlways: true, done: (now, start) => now.aside > start.aside },
     { text: hasKeys ? 'writeWithKeys' : 'write', tokens: none, place: at('who'), target: writes, keys: ['Backspace', 'Delete', 'Escape'], done: ({ tokens }) => tokens.length > 0, pause: 1000 },
     // Pressing «تنظیمات» ends the guide. See App.tsx.
-    { text: 'settings', tokens: none, place: at('who'), target: '.more', done: () => false },
+    { text: 'settings', tokens: none, place: at('who'), target: '.open-settings', done: () => false },
   ]
 }
-const speaksAlways = '.always .fixed:not(.more)'
+const speaksAlways = '.quick .fixed'
 export const writes = '.message'
 
 /**

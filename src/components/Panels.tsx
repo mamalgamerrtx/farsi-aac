@@ -16,7 +16,7 @@ interface PanelProps {
   note?: string
   /** Back to the settings, for what was opened there. */
   onBack?: () => void
-  /** Without one of these two, the button that opened it closes it, and so does «خونه». */
+  /** Without one of these two, the button that opened it closes it, or «خونه» in the settings. */
   onClose?: () => void
   children: ReactNode
 }

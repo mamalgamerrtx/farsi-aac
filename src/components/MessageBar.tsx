@@ -52,6 +52,7 @@ interface Props {
   onRestoreWord: () => void
   /** Opens the history, or closes it. */
   onHistory: () => void
+  onSettings: () => void
 }
 
 /**
@@ -100,6 +101,8 @@ export function MessageBar(props: Props) {
             <Either second={inHistory} names={[<span className="with-icon"><Icon name="history" />{t.history}</span>, t.close]} />
           </button>
         )}
+        {/* Always in this corner. Beside the buttons of a message, a phone has only room for its picture. */}
+        <button type="button" className="with-icon open-settings" dir={t.dir} aria-label={t.settings} onClick={props.onSettings}><Icon name="settings" /><span>{t.settings}</span></button>
       </div>
     </div>
   )

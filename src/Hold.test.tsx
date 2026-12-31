@@ -419,6 +419,8 @@ it('lets the person choose between holding and tapping, and shows the speed only
 it('stays clear of what is always there, at the top or in a column at the side', () => {
   const app = { top: 0, bottom: 568, left: 0, right: 320 }
   expect(roomBeside(app, { top: 8, bottom: 64, left: 8, right: 312 })).toEqual({ top: 72, bottom: 560, left: 8, right: 312 })
+  // «خونه» in the settings, where a card to try it is.
+  expect(roomBeside(app, { top: 504, bottom: 560, left: 8, right: 312 })).toEqual({ top: 8, bottom: 496, left: 8, right: 312 })
   const onItsSide = { top: 0, bottom: 390, left: 0, right: 844 }
   expect(roomBeside(onItsSide, { top: 58, bottom: 382, left: 6, right: 98 })).toEqual({ top: 8, bottom: 382, left: 106, right: 836 })
   expect(roomBeside(onItsSide, { top: 58, bottom: 382, left: 746, right: 838 }).right).toBe(738)
