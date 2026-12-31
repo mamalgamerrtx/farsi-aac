@@ -709,6 +709,33 @@ header {
   align-items: center;
 }
 
+/* The words of a message that was shaken away. See src/lib/pop.ts. */
+
+.pops > * {
+  position: fixed;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.pops > span {
+  display: grid;
+  place-items: center;
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--plain);
+  border-radius: 10px;
+}
+
+.pops > i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+
+.message[data-popping] input::placeholder {
+  opacity: 0;
+}
+
 /* Fading. Nothing moves, and nothing waits for it: a press works on what is already there. */
 
 @keyframes fade-in {

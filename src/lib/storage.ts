@@ -24,6 +24,8 @@ export interface Settings {
   nextStep: boolean
   /** How soon the other forms of a word open when a finger rests on it, or never. */
   hold: HoldSpeed | 'off'
+  /** Shaking the phone clears the message. Off until someone wants it: a hand that moves a lot would lose words. */
+  shake: boolean
   /** Keep what was said and written. See history.ts. */
   history: boolean
   /** Bigger buttons mean fewer on a page. */
@@ -44,6 +46,7 @@ export const defaultSettings: Settings = {
   dark: false,
   nextStep: true,
   hold: 'normal',
+  shake: false,
   history: true,
   size: 'normal',
   letters: 'standard',

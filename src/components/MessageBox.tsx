@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { messageParts, messageText, tokenLabel, typed, type Token } from '../lib/grammar'
 import { typedText } from '../lib/message'
+import { stopPops } from '../lib/pop'
 import { useTexts } from '../lib/texts'
 
 interface Props {
@@ -31,6 +32,9 @@ export function MessageBox({ tokens, ownKeyboard, locked, input, onWrite, onType
   useEffect(() => {
     if (row.current) row.current.scrollLeft = -row.current.scrollWidth
   }, [tokens, writing])
+  useLayoutEffect(() => {
+    if (tokens.length > 0) stopPops()
+  }, [tokens])
   // What was typed before is in the text box again, so go on behind it.
   useLayoutEffect(() => {
     if (writing) input.current?.setSelectionRange(text.length, text.length)

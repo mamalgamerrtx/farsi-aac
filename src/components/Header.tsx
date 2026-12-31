@@ -18,10 +18,11 @@ interface Props {
   tokens: Token[]
   verb: VerbToken | undefined
   polite: boolean
-  /** The steps are open. The history and the cleared message belong there, not in the settings. */
+  /** The steps are open. The history belongs there. */
   atHome: boolean
   /** Nobody writes a message there, so only the moon is left. */
   inSettings: boolean
+  /** There is a cleared message, and this is the place to bring it back. */
   canRestore: boolean
   hasHistory: boolean
   /** The message is being read aloud. */
@@ -81,7 +82,7 @@ export function Header(props: Props) {
             <button ref={fadesOut} type="button" className="changes" lang="fa" aria-label={verbText(opposite)} onClick={() => props.onChangeVerb(opposite)}>{changingPart(opposite)}</button>
           )}
           {verb && !choosingForm && <button ref={fadesOut} type="button" className="changes" onClick={props.onForms}>{t.otherForms}</button>}
-          {empty && atHome && props.canRestore && <button ref={fadesOut} type="button" className="with-icon bring-back" dir={t.dir} onClick={props.onRestore}><Icon name="restore" /><span>{t.restore}</span></button>}
+          {empty && props.canRestore && <button ref={fadesOut} type="button" className="with-icon bring-back" dir={t.dir} onClick={props.onRestore}><Icon name="restore" /><span>{t.restore}</span></button>}
           <i />
           {!empty && <button ref={fadesOut} type="button" className="delete-last" onClick={props.onDelete}>{t.deleteLast}</button>}
           {!empty && <button ref={fadesOut} type="button" className="clear" onClick={props.onClear}>{t.clear}</button>}

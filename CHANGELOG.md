@@ -2,6 +2,20 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.29.0: Shake to clear
+
+Shaking the phone clears the message, and its words pop away one after another.
+
+**What's new**
+- «با تکون دادن پاک کن» is a new switch in «تنظیمات بیشتر» › «حرف زدن», on phones and tablets. It starts off, because someone whose hands move a lot could lose a message without meaning to.
+- A few strong shakes, there and back, clear the whole message. «برگردوندن پیام» brings it back with one press, and it is in «تاریخچه» like any other message.
+- The words pop in their order, each with a small ring of colored dots. A new word can be pressed right away. With less motion turned on in the device, the words are simply gone.
+
+**Good to know**
+- An iPhone or iPad asks its owner whether the app may use motion: when the switch is turned on, and once each time the app is opened anew. It asks when a word is pressed, never over «بگو» or the bottom row. After a no, the switch turns itself off and says why.
+- Walking, a bump or putting the phone down shouldn't clear anything. Running or hurrying down stairs with the board open might, and so might a hand that flaps while it holds the phone. The phone can't tell that from a shake.
+- After typing with the iPhone's own keyboard, the iPhone may also show its own question about undoing the typing. That belongs to the iPhone, and can be turned off in its settings: Accessibility › Touch › Shake to Undo.
+
 ## 0.28.0: A new sentence keeps its own verb
 
 After «می‌خوام», the next verb changes, so that «می‌خوام برم» comes out right. It did that in a new sentence too: «من بیرون می‌خوام من جای ساکت بخوام». Now that second verb stays «می‌خوام».

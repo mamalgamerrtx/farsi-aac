@@ -6,6 +6,9 @@ import { useLayoutEffect, type RefObject } from 'react'
 /** In milliseconds. `--fade` in styles.css sets it, and is zero for someone who turned motion off. */
 const length = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fade')) * 1000 || 0
 
+/** False for someone who turned motion off. */
+export const moves = () => length() > 0
+
 export function fadeIn(element: Element | null) {
   const duration = length()
   if (duration) element?.animate?.({ opacity: [0, 1] }, { duration, easing: 'ease-out' })

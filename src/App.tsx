@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react'
+import { flushSync } from 'react-dom'
 import { AboutPanel } from './components/AboutPanel'
 import { AddDialog, blankButton } from './components/AddDialog'
 import { BackupPanel } from './components/BackupPanel'
@@ -31,6 +32,7 @@ import { notHeard, remember, saidText, useHistory } from './lib/history'
 import { emptyMessage, leaving, messageReducer, typedText, type MessageAction } from './lib/message'
 import { nameButton, nameSentence, showItem, spokenText, usePersonal, type PersonalButton } from './lib/personal'
 import { chime, prepare } from './lib/player'
+import { popWords } from './lib/pop'
 import {
   findFarsiVoice, onVoicesChanged, prepareToken, speakAttention, speakMessage, stopSpeaking, type Problem,
 } from './lib/speech'
@@ -41,6 +43,7 @@ import { LanguageContext, showLanguage, texts, type Texts } from './lib/texts'
 import { showTheme } from './lib/theme'
 import { holdTimes, useHold } from './lib/useHold'
 import { useIsPhone } from './lib/useIsPhone'
+import { useShake } from './lib/useShake'
 
 function noticeFor(problem: Problem, t: Texts): string {
   if (problem.kind === 'no-voice') return t.noVoice
@@ -93,6 +96,8 @@ export function App() {
   const [aside, setAside] = useState(0)
   /** Goes up with every step back, to draw the words anew. */
   const [backs, setBacks] = useState(0)
+  /** The last message was shaken away, so it can come back from the keyboard too. */
+  const [shaken, setShaken] = useState(false)
   const personal = usePersonal()
   const history = useHistory()
   const inSettings = settingsPages.includes(panel)
@@ -227,9 +232,28 @@ export function App() {
   function clear() {
     stopSpeaking()
     dispatch({ type: 'clear' })
+    setShaken(false)
     setPlace(topOf('who'))
     if (panel === 'forms') setPanel(undefined)
   }
+
+  // ---------- Shaking the phone ----------
+
+  const shake = useShake({
+    on: settings.shake,
+    // Only while the message is on the screen with nothing over it, so nobody loses what they don't see.
+    listens: tokens.length > 0 && !page && !guide && !inSettings && !urgent && !held && !opened,
+    onShake: () => {
+      // The phone's keyboard closes. What was written with it turns into words, which can pop.
+      flushSync(() => input.current?.blur())
+      const box = document.querySelector<HTMLElement>('.message')
+      if (box) popWords(box)
+      clear()
+      setShaken(true)
+      setNotice(undefined)
+    },
+    onRefused: () => setSettings((now) => ({ ...now, shake: false })),
+  })
 
   // ---------- Holding a word ----------
 
@@ -478,7 +502,10 @@ export function App() {
         // A press outside the message closes the phone's keyboard, which an iPhone doesn't do by itself.
         // It comes after the button's own work, so a word is still added with one press.
         onClick={(event) => {
-          if (!(event.target as Element).closest('.message')) input.current?.blur()
+          const target = event.target as Element
+          if (!target.closest('.message')) input.current?.blur()
+          // An iPhone asks once in every visit. Never over «کمک» or «بگو», which may be needed right now.
+          if (settings.shake && !guide && !target.closest('.bottom, .speak')) void shake.ask()
         }}
       >
         {guide && <GuideBar guide={guide} onBack={backInGuide} onNext={nextInGuide} onSkip={leaveGuide} />}
@@ -488,7 +515,7 @@ export function App() {
           polite={polite}
           atHome={!panel && !guide}
           inSettings={inSettings}
-          canRestore={message.cleared.length > 0}
+          canRestore={message.cleared.length > 0 && !guide && (!panel || (panel === 'keyboard' && shaken))}
           hasHistory={history.length > 0}
           reading={reading}
           ownKeyboard={panel === 'keyboard'}
@@ -574,7 +601,7 @@ export function App() {
         )}
         {panel === 'settings' && (
           <Panel title={t.more} note={notice} onBack={openMenu}>
-            <SettingsPanel settings={settings} isPhone={isPhone} onChange={setSettings} onTry={(item) => void sayWords([newToken(item, [], polite)])} />
+            <SettingsPanel settings={settings} isPhone={isPhone} onChange={setSettings} onTry={(item) => void sayWords([newToken(item, [], polite)])} onShakeOn={() => void shake.ask()} shakeRefused={shake.refused} />
           </Panel>
         )}
         {panel === 'about' && (

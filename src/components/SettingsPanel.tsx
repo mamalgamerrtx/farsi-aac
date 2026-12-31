@@ -3,6 +3,7 @@ import { findItem, type Item } from '../data/board'
 import { shapeOf } from '../lib/pages'
 import type { ButtonSize, Settings } from '../lib/storage'
 import { useTexts, type Texts } from '../lib/texts'
+import { canShake, isApple } from '../lib/useShake'
 import { Choice } from './Choice'
 import { Keys, type Letters } from './Keys'
 import { Grid, Word } from './Words'
@@ -13,6 +14,10 @@ interface Props {
   onChange: (settings: Settings) => void
   /** The card to try the speed of holding with was pressed. */
   onTry: (item: Item) => void
+  /** Shaking was turned on. An iPhone asks its owner about it, from this press. */
+  onShakeOn: () => void
+  /** The iPhone's owner said no. */
+  shakeRefused: boolean
 }
 
 type SwitchKey = { [Key in keyof Settings]: Settings[Key] extends boolean ? Key : never }[keyof Settings]
@@ -28,6 +33,7 @@ const speech: [SwitchKey, TextKey, TextKey?][] = [
   ['polite', 'polite', 'politeDetail'],
   ['history', 'keepHistory', 'keepHistoryDetail'],
 ]
+const shaking: typeof speech = [['shake', 'shake', 'shakeDetail']]
 const sizes: ButtonSize[] = ['normal', 'large', 'largest']
 const layouts: Letters[] = ['standard', 'alphabet']
 /** For the sample of a size. As many are shown as there are in a row of the board. */
@@ -40,12 +46,15 @@ const hasTouch = () => window.matchMedia?.('(any-pointer: coarse)').matches ?? t
 const parts = ['look', 'speech'] as const
 
 /** Two short pages instead of one long one. */
-export function SettingsPanel({ settings, isPhone, onChange, onTry }: Props) {
+export function SettingsPanel({ settings, isPhone, onChange, onTry, onShakeOn, shakeRefused }: Props) {
   const t = useTexts()
   const [part, setPart] = useState<(typeof parts)[number]>('look')
   const { columns, rows } = shapeOf(settings.size, isPhone)
   const switches = (list: typeof looks) => list.map(([key, label, detail]) => (
-    <button key={key} type="button" className="switch" role="switch" aria-checked={settings[key]} aria-label={t[label]} onClick={() => onChange({ ...settings, [key]: !settings[key] })}>
+    <button key={key} type="button" className="switch" role="switch" aria-checked={settings[key]} aria-label={t[label]} onClick={() => {
+      onChange({ ...settings, [key]: !settings[key] })
+      if (key === 'shake' && !settings.shake) onShakeOn()
+    }}>
       <span>{t[label]}{detail && <small>{t[detail]}</small>}</span>
       <i />
     </button>
@@ -75,6 +84,13 @@ export function SettingsPanel({ settings, isPhone, onChange, onTry }: Props) {
         {part === 'speech' && (
           <>
             {switches(speech)}
+            {canShake() && (
+              <>
+                {switches(shaking)}
+                {settings.shake && isApple() && <p className="detail">{t.shakeAsks}</p>}
+                {!settings.shake && shakeRefused && <p className="detail" role="status">{t.shakeRefused}</p>}
+              </>
+            )}
             {hasTouch() && (
               <>
                 <Choice title={t.holdWord} options={holds.map((hold) => [hold, t.holds[hold]])} value={settings.hold} onChange={(hold) => onChange({ ...settings, hold })} />

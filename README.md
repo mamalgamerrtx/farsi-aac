@@ -57,6 +57,16 @@ A finger that rests on a word for 0.4 seconds opens a small menu beside it, with
 - **For shaking or slow hands:** a finger may move 16 pixels, and a swipe still turns the page. Letting go chooses nothing, and for 0.4 seconds after it no press counts. All these numbers are in `src/lib/useHold.ts`.
 - **Without holding:** «شکل‌های دیگه» has the same forms for the last verb. A mouse doesn't open the menu. A computer has Space for that.
 
+## On a phone or tablet: shake to clear
+
+With «با تکون دادن پاک کن» on, a shake clears the whole message, and its words pop away one after another. It is in «تنظیمات بیشتر» › «حرف زدن» and starts off.
+
+- **What a shake is:** six strong pushes, each against the one before it and at most 0.35 seconds after it. The numbers are in `src/lib/shake.ts`.
+- **What isn't one:** they were tried on the [MotionSense recordings](https://github.com/mmalekzadeh/motion-sense) of 24 people with an iPhone in their pocket. In 115 minutes of walking, 52 of climbing stairs and 215 of sitting and standing, nothing was cleared. Going down stairs did it 4 times in 44 minutes, and jogging about once a minute. A hand that flaps while it holds the phone can't be told from a shake.
+- **Only on the board:** nothing is cleared while the settings, «فوری», a window or the guide covers it.
+- **On an iPhone or iPad:** the owner has to allow motion, from a press. Safari forgets the answer when the app is closed, so a press on the board asks once in every visit. A no turns the setting off, and it can be turned on again after the app is closed and opened.
+- **The pops** are in `src/lib/pop.ts`: 0.13 seconds from one word to the next, and all of them within 1.5 seconds. They are copies of the words, so no press waits for them.
+
 ## On a computer
 
 - **Backspace or Delete** takes away the last word, or one letter while you type. Held down, it stops at the end of the typed letters.
@@ -210,6 +220,8 @@ All three say that their numbers are from Iran's civil registry. The registry's 
 | `src/lib/arrows.ts` | Moves between buttons with the arrow keys |
 | `src/lib/useWheelPages.ts` | Makes one turn of a wheel one page |
 | `src/lib/useHold.ts` | Tells a finger that rests from a press and a swipe |
+| `src/lib/useShake.ts`, `src/lib/shake.ts` | Asks an iPhone for motion, and tells a shake from everything else |
+| `src/lib/pop.ts` | The words that pop away after a shake |
 | `src/lib/otherForms.ts` | Which words have something to show when they are held |
 | `src/lib/theme.ts` | Turns the dark mode on and off |
 | `src/lib/speech.ts` | Decides what speaks: the clips, the device's voice, or neither |
