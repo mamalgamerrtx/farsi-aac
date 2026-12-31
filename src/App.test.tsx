@@ -70,6 +70,15 @@ it('uses the right person for the verb after a question or a noun', async () => 
   expect(message()).toBe('ما پارک می‌ریم')
 })
 
+it('says what someone likes to do, with the activities', async () => {
+  render(<App />)
+  await press('من', 'دسته سرگرمی‌ها', 'نقاشی', 'دوست دارم')
+  expect(message()).toBe('من نقاشی دوست دارم')
+  await click('همه رو پاک کن')
+  await press('ما', 'دسته سرگرمی‌ها', 'پیاده‌روی', 'می‌رم')
+  expect(message()).toBe('ما پیاده‌روی می‌ریم')
+})
+
 it('lets any step be skipped', async () => {
   render(<App />)
   await press('چیکار؟', 'می‌رم')
@@ -175,7 +184,7 @@ it('reaches every word and phrase, at every button size', async () => {
     await lookThrough()
     await tap('جمله‌ها')
     await lookThrough()
-    for (const name of ['خوراکی‌ها', 'آدم‌ها', 'جا و زمان', 'چیزها', 'حس و بدن', 'سؤال‌ها', 'کلمه‌ها', 'کارت‌های من']) {
+    for (const name of ['خوراکی‌ها', 'آدم‌ها', 'جا و زمان', 'چیزها', 'حس و بدن', 'سؤال‌ها', 'کلمه‌ها', 'سرگرمی‌ها', 'کارت‌های من']) {
       await tap(/چی؟ . کجا؟/)
       await tap(`دسته ${name}`)
       await lookThrough()

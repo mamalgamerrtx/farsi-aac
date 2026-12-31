@@ -33,7 +33,7 @@ export function Steps({ words, place, onPlace }: Props) {
   } else if (step === 'what') {
     body = (
       <div className="categories" data-arrows>
-        <Grid columns={isPhone ? 2 : 4} rows={isPhone ? 4 : 2}>
+        <Grid columns={isPhone ? 2 : 3} rows={isPhone ? 5 : 3}>
           {whatCategories.map((each) => <CategoryButton key={each.id} category={each} settings={settings} onPress={() => open(each.id)} />)}
         </Grid>
       </div>

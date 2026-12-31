@@ -2,6 +2,23 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.33.0: Activities
+
+«چی؟ / کجا؟» has a new category, «سرگرمی‌ها», for the things people do.
+
+**What's new**
+- «سرگرمی‌ها» has 18 activities, each with a picture: ورزش, پیاده‌روی, نقاشی, ساز زدن, بازی, بازی کامپیوتری, فوتبال, شنا, رقص, دوچرخه‌سواری, آواز, آشپزی, کاردستی, پازل, عکاسی, باغبونی, گردش and مسافرت.
+- They go before a verb: «من نقاشی دوست دارم», «ما پیاده‌روی می‌ریم», «من فوتبال بازی می‌کنم».
+- Own cards can be saved in the new category too, and the keyboard suggests the new words.
+
+**What changed**
+- «سرگرمی‌ها» comes right before «کارت‌های من». On a phone held upright everything else stays in its place, and «کارت‌های من» has the last row to itself. On a tablet, a computer and a phone on its side there are three categories in a row now.
+- On small phones, long names of categories no longer run out of their buttons when bigger buttons are on.
+
+**Good to know**
+- The new words have no recorded voice yet. Until it is made, a device with a Farsi voice of its own says the sentence, and any other device says which word has no voice.
+- «ساز زدن» and «رقص» fit «دوست دارم», «می‌خوام» and «یاد می‌گیرم», but not «می‌کنم».
+
 ## 0.32.0: Tilt to delete the last word
 
 A quick tilt of the phone, to one side and back, deletes the last word. And how far to tilt and how hard to shake can be chosen and tried out in the settings.

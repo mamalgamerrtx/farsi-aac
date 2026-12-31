@@ -52,6 +52,7 @@ export const categories: Category[] = [
   { id: 'feel', label: 'حس و بدن', english: 'Feelings and body', picture: 'folder-feelings', hue: 15, pages: ['feelings', 'body'], parts: [folder('feelings'), folder('body')] },
   { id: 'place', label: 'جا و زمان', english: 'Places and time', picture: 'folder-places', hue: 255, pages: ['places', 'time'], parts: [folder('places'), [...nowAndLater, ...folder('time', numbers)]] },
   { id: 'things', label: 'چیزها', english: 'Things, colors, numbers', picture: 'folder-things', hue: 115, pages: ['things'], parts: [[...folder('things'), ...numbers]] },
+  { id: 'activities', label: 'سرگرمی‌ها', english: 'Activities', picture: 'folder-activities', hue: 280, pages: ['activities'], parts: [folder('activities')] },
   { id: 'ask', label: 'سؤال‌ها', english: 'Questions', picture: 'home-what', hue: 305, pages: [], parts: [[...home(3), ...howMuch]] },
   { id: 'words', label: 'کلمه‌ها', english: 'Words', picture: 'folder-words', hue: 335, pages: ['words'], parts: [[...home(8, 10, nowAndLater), ...folder('words', howMuch)]] },
   { id: mine, label: 'کارت‌های من', english: 'My cards', picture: 'folder-interests', hue: 185, pages: ['favorites', 'interests'], parts: [] },
@@ -77,7 +78,8 @@ export const otherPeople: Category = {
   ...findCategory('people'),
   parts: findCategory('people').parts.map((part) => part.filter((item) => !firstWords.who.includes(item))),
 }
-export const whatCategories = ['food', 'people', 'place', 'things', 'feel', 'ask', 'words', mine].map(findCategory)
+/** «چی؟ / کجا؟». People remember where a category is, so a new one goes right before «کارت‌های من», which is always last. */
+export const whatCategories = ['food', 'people', 'place', 'things', 'feel', 'ask', 'words', 'activities', mine].map(findCategory)
 
 /** «با», «و» and «این» need another word after them, so they don't move on to the verb. */
 export const staysAfter = 'words'

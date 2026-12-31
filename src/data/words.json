@@ -180,6 +180,16 @@
    }
   },
   {
+   "id": "activities",
+   "label": "سرگرمی‌ها",
+   "standard": "سرگرمی‌ها",
+   "english": "Activities",
+   "position": {
+    "row": 9,
+    "column_from_right": 1
+   }
+  },
+  {
    "id": "interests",
    "label": "علاقه‌های من",
    "standard": "علاقه‌های من",
@@ -7378,6 +7388,384 @@
     "screen": 1,
     "row": 7,
     "column_from_right": 5
+   }
+  },
+  {
+   "id": "activities-sport",
+   "label": "ورزش",
+   "label_hint": null,
+   "label_polite": null,
+   "standard": "ورزش",
+   "spoken": "ورزش",
+   "romanized": "varzesh",
+   "english": "sports, exercise",
+   "type": "thing",
+   "folder": "activities",
+   "tablet": {
+    "row": 1,
+    "column_from_right": 1
+   },
+   "phone": {
+    "screen": 1,
+    "row": 1,
+    "column_from_right": 1
+   }
+  },
+  {
+   "id": "activities-walking",
+   "label": "پیاده‌روی",
+   "label_hint": null,
+   "label_polite": null,
+   "standard": "پیاده‌روی",
+   "spoken": "پیاده‌روی",
+   "romanized": "piyāderavi",
+   "english": "going for a walk",
+   "type": "thing",
+   "folder": "activities",
+   "tablet": {
+    "row": 1,
+    "column_from_right": 2
+   },
+   "phone": {
+    "screen": 1,
+    "row": 1,
+    "column_from_right": 2
+   }
+  },
+  {
+   "id": "activities-painting",
+   "label": "نقاشی",
+   "label_hint": null,
+   "label_polite": null,
+   "standard": "نقاشی",
+   "spoken": "نقاشی",
+   "romanized": "naghghāshi",
+   "english": "painting, drawing",
+   "type": "thing",
+   "folder": "activities",
+   "tablet": {
+    "row": 1,
+    "column_from_right": 3
+   },
+   "phone": {
+    "screen": 1,
+    "row": 1,
+    "column_from_right": 3
+   }
+  },
+  {
+   "id": "activities-playing-music",
+   "label": "ساز زدن",
+   "label_hint": null,
+   "label_polite": null,
+   "standard": "ساز زدن",
+   "spoken": "ساز زدن",
+   "romanized": "sāz zadan",
+   "english": "playing an instrument",
+   "type": "thing",
+   "folder": "activities",
+   "tablet": {
+    "row": 1,
+    "column_from_right": 4
+   },
+   "phone": {
+    "screen": 1,
+    "row": 1,
+    "column_from_right": 4
+   }
+  },
+  {
+   "id": "activities-game",
+   "label": "بازی",
+   "label_hint": null,
+   "label_polite": null,
+   "standard": "بازی",
+   "spoken": "بازی",
+   "romanized": "bāzi",
+   "english": "games",
+   "type": "thing",
+   "folder": "activities",
+   "tablet": {
+    "row": 1,
+    "column_from_right": 5
+   },
+   "phone": {
+    "screen": 1,
+    "row": 1,
+    "column_from_right": 5
+   }
+  },
+  {
+   "id": "activities-video-games",
+   "label": "بازی کامپیوتری",
+   "label_hint": null,
+   "label_polite": null,
+   "standard": "بازی کامپیوتری",
+   "spoken": "بازی کامپیوتری",
+   "romanized": "bāzi-ye kāmpyuteri",
+   "english": "video games",
+   "type": "thing",
+   "folder": "activities",
+   "tablet": {
+    "row": 2,
+    "column_from_right": 1
+   },
+   "phone": {
+    "screen": 1,
+    "row": 2,
+    "column_from_right": 1
+   }
+  },
+  {
+   "id": "activities-football",
+   "label": "فوتبال",
+   "label_hint": null,
+   "label_polite": null,
+   "standard": "فوتبال",
+   "spoken": "فوتبال",
+   "romanized": "futbāl",
+   "english": "football (soccer)",
+   "type": "thing",
+   "folder": "activities",
+   "tablet": {
+    "row": 2,
+    "column_from_right": 2
+   },
+   "phone": {
+    "screen": 1,
+    "row": 2,
+    "column_from_right": 2
+   }
+  },
+  {
+   "id": "activities-swimming",
+   "label": "شنا",
+   "label_hint": null,
+   "label_polite": null,
+   "standard": "شنا",
+   "spoken": "شنا",
+   "romanized": "shenā",
+   "english": "swimming",
+   "type": "thing",
+   "folder": "activities",
+   "tablet": {
+    "row": 2,
+    "column_from_right": 3
+   },
+   "phone": {
+    "screen": 1,
+    "row": 2,
+    "column_from_right": 3
+   }
+  },
+  {
+   "id": "activities-dancing",
+   "label": "رقص",
+   "label_hint": null,
+   "label_polite": null,
+   "standard": "رقص",
+   "spoken": "رقص",
+   "romanized": "raghs",
+   "english": "dancing",
+   "type": "thing",
+   "folder": "activities",
+   "tablet": {
+    "row": 2,
+    "column_from_right": 4
+   },
+   "phone": {
+    "screen": 1,
+    "row": 2,
+    "column_from_right": 4
+   }
+  },
+  {
+   "id": "activities-cycling",
+   "label": "دوچرخه‌سواری",
+   "label_hint": null,
+   "label_polite": null,
+   "standard": "دوچرخه‌سواری",
+   "spoken": "دوچرخه‌سواری",
+   "romanized": "docharkhe-savāri",
+   "english": "cycling",
+   "type": "thing",
+   "folder": "activities",
+   "tablet": {
+    "row": 2,
+    "column_from_right": 5
+   },
+   "phone": {
+    "screen": 1,
+    "row": 2,
+    "column_from_right": 5
+   }
+  },
+  {
+   "id": "activities-singing",
+   "label": "آواز",
+   "label_hint": null,
+   "label_polite": null,
+   "standard": "آواز",
+   "spoken": "آواز",
+   "romanized": "āvāz",
+   "english": "singing",
+   "type": "thing",
+   "folder": "activities",
+   "tablet": {
+    "row": 3,
+    "column_from_right": 1
+   },
+   "phone": {
+    "screen": 1,
+    "row": 3,
+    "column_from_right": 1
+   }
+  },
+  {
+   "id": "activities-cooking",
+   "label": "آشپزی",
+   "label_hint": null,
+   "label_polite": null,
+   "standard": "آشپزی",
+   "spoken": "آشپزی",
+   "romanized": "āshpazi",
+   "english": "cooking",
+   "type": "thing",
+   "folder": "activities",
+   "tablet": {
+    "row": 3,
+    "column_from_right": 2
+   },
+   "phone": {
+    "screen": 1,
+    "row": 3,
+    "column_from_right": 2
+   }
+  },
+  {
+   "id": "activities-crafts",
+   "label": "کاردستی",
+   "label_hint": null,
+   "label_polite": null,
+   "standard": "کاردستی",
+   "spoken": "کاردستی",
+   "romanized": "kārdasti",
+   "english": "crafts",
+   "type": "thing",
+   "folder": "activities",
+   "tablet": {
+    "row": 3,
+    "column_from_right": 3
+   },
+   "phone": {
+    "screen": 1,
+    "row": 3,
+    "column_from_right": 3
+   }
+  },
+  {
+   "id": "activities-puzzle",
+   "label": "پازل",
+   "label_hint": null,
+   "label_polite": null,
+   "standard": "پازل",
+   "spoken": "پازل",
+   "romanized": "pāzel",
+   "english": "puzzle",
+   "type": "thing",
+   "folder": "activities",
+   "tablet": {
+    "row": 3,
+    "column_from_right": 4
+   },
+   "phone": {
+    "screen": 1,
+    "row": 3,
+    "column_from_right": 4
+   }
+  },
+  {
+   "id": "activities-photography",
+   "label": "عکاسی",
+   "label_hint": null,
+   "label_polite": null,
+   "standard": "عکاسی",
+   "spoken": "عکاسی",
+   "romanized": "akkāsi",
+   "english": "photography",
+   "type": "thing",
+   "folder": "activities",
+   "tablet": {
+    "row": 3,
+    "column_from_right": 5
+   },
+   "phone": {
+    "screen": 1,
+    "row": 3,
+    "column_from_right": 5
+   }
+  },
+  {
+   "id": "activities-gardening",
+   "label": "باغبونی",
+   "label_hint": null,
+   "label_polite": null,
+   "standard": "باغبانی",
+   "spoken": "باغبونی",
+   "romanized": "bāghbuni",
+   "english": "gardening",
+   "type": "thing",
+   "folder": "activities",
+   "tablet": {
+    "row": 4,
+    "column_from_right": 1
+   },
+   "phone": {
+    "screen": 1,
+    "row": 4,
+    "column_from_right": 1
+   }
+  },
+  {
+   "id": "activities-outing",
+   "label": "گردش",
+   "label_hint": null,
+   "label_polite": null,
+   "standard": "گردش",
+   "spoken": "گردش",
+   "romanized": "gardesh",
+   "english": "a trip out",
+   "type": "thing",
+   "folder": "activities",
+   "tablet": {
+    "row": 4,
+    "column_from_right": 2
+   },
+   "phone": {
+    "screen": 1,
+    "row": 4,
+    "column_from_right": 2
+   }
+  },
+  {
+   "id": "activities-travel",
+   "label": "مسافرت",
+   "label_hint": null,
+   "label_polite": null,
+   "standard": "مسافرت",
+   "spoken": "مسافرت",
+   "romanized": "mosāferat",
+   "english": "travel",
+   "type": "thing",
+   "folder": "activities",
+   "tablet": {
+    "row": 4,
+    "column_from_right": 3
+   },
+   "phone": {
+    "screen": 1,
+    "row": 4,
+    "column_from_right": 3
    }
   },
   {

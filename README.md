@@ -24,6 +24,7 @@ To try it on a phone on the same Wi-Fi, run `npm run dev -- --host` and open the
 - **The way back:** while a category is open, the button of its step says «برگشت» and leads back to where the step starts. «آدم‌های دیگه» leaves out the six people that «کی؟» starts with. The same category under «چی؟ / کجا؟» has them all, because «با من» is made there.
 - **White speaks, color opens.** Every white button says something. Every colored button opens a category or a page. What is always there is the exception: «نه» is red, «آره» is green, «بسه» is yellow, «کمک» is blue, and all four speak.
 - **Nothing that can't be used is shown.** Its place stays empty, so nothing else moves.
+- **Activities:** «سرگرمی‌ها», under «چی؟ / کجا؟», has 18 things that people do, as nouns that go before a verb: «من نقاشی دوست دارم», «ما پیاده‌روی می‌ریم». «کارهای دیگه», behind «چیکار؟», has the verbs.
 - **Pages:** a category shows a few words at a time. Scrolling with a mouse, a trackpad or a finger goes down one whole page at a time, so a word is in the same place every time. A number leads straight to each page, for people who can't scroll.
 - **Arrow keys** move between the buttons by where they are on the screen, and Enter presses one.
 - **Dark mode:** one button with a sun and a moon, only in «تنظیمات» and its pages. The one that is on is lit, the sun in orange, and a press anywhere on it changes to the other. Dark is dim and soft rather than black and white, and the device remembers it.
@@ -118,7 +119,7 @@ The two buttons beside the title of «تنظیمات» change the language of ev
 - **A slow start** shows a still screen with the icon and «در حال به‌روزرسانی…» or «در حال باز شدن…», after 0.6 seconds. It is in `index.html`, because nothing else has loaded by then.
 - **On an iPhone**, Safari may delete a page's data after seven days of use without visiting it. An app on the Home Screen has its own count of days, so it shouldn't happen there. But it also starts fresh: cards and history from Safari don't move to it.
 
-How it works: `src/sw.ts` is the service worker, which saves the app's files. `vite-plugin-pwa` gives it the list of files at build time. The voices are not in that list. `src/lib/voices.ts` saves them in a database of their own, `farsi-aac-voice`, so nothing done to them can touch a person's cards and recordings. A build also puts the clips in packs of 50 (`scripts/voice-packs.ts`), so a full download is 55 requests and not 2,705. The free Vercel plan counts requests.
+How it works: `src/sw.ts` is the service worker, which saves the app's files. `vite-plugin-pwa` gives it the list of files at build time. The voices are not in that list. `src/lib/voices.ts` saves them in a database of their own, `farsi-aac-voice`, so nothing done to them can touch a person's cards and recordings. A build also puts the clips in packs of 50 (`scripts/voice-packs.ts`), so a full download is about 60 requests and not thousands. The free Vercel plan counts requests.
 
 To try it, run `npm run build` and `npm run preview`, open the page, and stop the preview. `npm run dev` has no service worker, so that changes show right away. If a preview keeps showing an old version, reload once more.
 
@@ -171,7 +172,7 @@ Her recordings are released as CC0, but their page also says "research and devel
 
 ## Make the voice
 
-The app has places for 2,705 clips: every word, phrase and verb form. You make them once, on your own computer, with your own free Gemini key. The key never goes into the app.
+The app has places for 2,723 clips: every word, phrase and verb form. You make them once, on your own computer, with your own free Gemini key. The key never goes into the app.
 
 1. Get a key at [Google AI Studio](https://aistudio.google.com/apikey). Use a project with no billing, so it can't cost anything. You must be 18 or older.
 2. Make a file called `.env` next to this README, with one line: `GEMINI_API_KEY=your key`. Git ignores it. Don't send the key to anyone.
@@ -270,6 +271,8 @@ All three say that their numbers are from Iran's civil registry. The registry's 
 ## Common changes
 
 **Correct a word.** Edit `label` (what the button shows) and `spoken` (what the voice says) in `words.json`. For a verb, also edit its forms under `verbs`. Don't change positions in `words.json` later: the pages follow them, and people remember where a button is. Don't put new words in columns 6 to 10 of a folder either: people's own buttons are saved there.
+
+**Add a category.** Give it a page under `folders` in `words.json`, with a `position` that no other page has (row 9 is free for that, because the board doesn't use it), and its words the name of that page as `folder`. Then add it to `categories` and `whatCategories` in `categories.ts`, with a hue that no other one has. Put it right before «کارت‌های من», so that the others stay where people know them, and check the page of «چی؟ / کجا؟» on a small phone.
 
 **Change a picture.** Put an SVG in `public/symbols/` and name it in `pictures.json`. Besides `file`, a word can have a `glyph` (a big character) or a `swatch` (a color). With no entry, the button shows only the word, which is better than a misleading picture. The entries that start with `urgent-` are for «فوری» only.
 
