@@ -260,6 +260,8 @@ const choices: { [Key in keyof Settings as Settings[Key] extends boolean ? never
   language: { fa: true, en: true },
   opensForms: { hold: true, tap: true },
   hold: { fast: true, normal: true, slow: true, slowest: true, off: true },
+  shakeStrength: { gentle: true, normal: true, hard: true },
+  tiltSize: { small: true, normal: true, big: true },
   size: { normal: true, large: true, largest: true },
   letters: { standard: true, alphabet: true },
 }

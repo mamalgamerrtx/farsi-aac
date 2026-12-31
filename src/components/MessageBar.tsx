@@ -22,6 +22,8 @@ interface Props {
   atHome: boolean
   /** There is a cleared message, and this is the place to bring it back. */
   canRestore: boolean
+  /** The last word went with a tilt, and nothing has changed since. */
+  canRestoreWord: boolean
   hasHistory: boolean
   /** The message is being read aloud. */
   reading: boolean
@@ -47,6 +49,7 @@ interface Props {
   onDelete: () => void
   onClear: () => void
   onRestore: () => void
+  onRestoreWord: () => void
   /** Opens the history, or closes it. */
   onHistory: () => void
 }
@@ -87,7 +90,8 @@ export function MessageBar(props: Props) {
             <Either second={choosingForm} names={[t.otherForms, t.close]} />
           </button>
         )}
-        {empty && props.canRestore && <button ref={fadesOut} type="button" className="with-icon bring-back" dir={t.dir} onClick={props.onRestore}><Icon name="restore" /><span>{t.restore}</span></button>}
+        {props.canRestoreWord && <button ref={fadesOut} type="button" className="with-icon bring-back" dir={t.dir} aria-label={t.restoreWord} onClick={props.onRestoreWord}><Icon name="restore" /><span>{t.restoreWord}</span></button>}
+        {empty && props.canRestore && !props.canRestoreWord && <button ref={fadesOut} type="button" className="with-icon bring-back" dir={t.dir} onClick={props.onRestore}><Icon name="restore" /><span>{t.restore}</span></button>}
         <i />
         {!empty && <button ref={fadesOut} type="button" className="delete-last" onClick={props.onDelete}>{t.deleteLast}</button>}
         {!empty && <button ref={fadesOut} type="button" className="clear" onClick={props.onClear}>{t.clear}</button>}

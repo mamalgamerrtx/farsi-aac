@@ -3,6 +3,8 @@ import { findItem } from '../data/board'
 import { tokenLabel, type Token } from './grammar'
 import { emptyMessage, type MessageState } from './message'
 import type { Language } from './texts'
+import type { ShakeStrength } from './shake'
+import type { TiltSize } from './tilt'
 import type { HoldSpeed } from './useHold'
 
 export interface Settings {
@@ -28,6 +30,12 @@ export interface Settings {
   hold: HoldSpeed | 'off'
   /** Shaking the phone clears the message. Off until someone wants it: a hand that moves a lot would lose words. */
   shake: boolean
+  /** How hard a shake has to be. */
+  shakeStrength: ShakeStrength
+  /** A quick tilt of the phone deletes the last word. Off until someone wants it, like shaking. */
+  tilt: boolean
+  /** How far a tilt has to go. */
+  tiltSize: TiltSize
   /** Keep what was said and written. See history.ts. */
   history: boolean
   /** Bigger buttons mean fewer on a page. */
@@ -50,6 +58,9 @@ export const defaultSettings: Settings = {
   opensForms: 'hold',
   hold: 'normal',
   shake: false,
+  shakeStrength: 'normal',
+  tilt: false,
+  tiltSize: 'normal',
   history: true,
   size: 'normal',
   letters: 'standard',

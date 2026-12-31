@@ -61,14 +61,29 @@ A finger that rests on a word for 0.4 seconds opens a small menu beside it, with
 - **For shaking or slow hands:** a finger may move 16 pixels, and a swipe still turns the page. Letting go chooses nothing, and for 0.4 seconds after it no press counts. All these numbers are in `src/lib/useHold.ts`.
 - **Without holding:** «شکل‌های دیگه» has the same forms for the last verb. A mouse doesn't open the menu. A computer has Space for that.
 
-## On a phone or tablet: shake to clear
+## On a phone or tablet: shake to clear, tilt to delete a word
 
-With «با تکون دادن پاک کن» on, a shake clears the whole message, and its words pop away one after another. It is in «تنظیمات بیشتر» › «حرف زدن» and starts off.
+Two switches in «تنظیمات بیشتر» › «حرف زدن», both off at first. With «با تکون دادن پاک کن», a shake clears the whole message, and its words pop away one after another. With «با کج کردن یکی یکی پاک کن», a quick tilt to one side and back deletes the last word.
 
-- **What a shake is:** six strong pushes, each against the one before it and at most 0.35 seconds after it. The numbers are in `src/lib/shake.ts`.
-- **What isn't one:** they were tried on the [MotionSense recordings](https://github.com/mmalekzadeh/motion-sense) of 24 people with an iPhone in their pocket. In 115 minutes of walking, 52 of climbing stairs and 215 of sitting and standing, nothing was cleared. Going down stairs did it 4 times in 44 minutes, and jogging about once a minute. A hand that flaps while it holds the phone can't be told from a shake.
-- **Only on the board:** nothing is cleared while the settings, «فوری», a window or the guide covers it.
-- **On an iPhone or iPad:** the owner has to allow motion, from a press. Safari forgets the answer when the app is closed, so a press on the board asks once in every visit. A no turns the setting off, and it can be turned on again after the app is closed and opened.
+- **What a shake is:** six strong pushes, each against the one before it and at most 0.35 seconds after it. A push counts from 11, 15 or 20 m/s², for «آروم», «معمولی» and «محکم». The numbers are in `src/lib/shake.ts`.
+- **What a tilt is:** from rest to one side, at least 15, 25 or 40 degrees for «کم», «معمولی» and «زیاد», and back within 0.9 seconds, then 0.15 seconds of rest. Rolling the phone and turning it like a wheel both count, forward and back don't. The numbers are at the top of `src/lib/tilt.ts`.
+- **Never both:** a tilt waits for the rest after it, so the first swing of a shake isn't one, and a tilt starts the count of a shake anew. `src/lib/motion.ts` puts the two together.
+- **What isn't a tilt:** a phone that is turned to show the message stays there for longer than a tilt takes. One that is picked up, put down or turned on its side doesn't come back. A thumb that reaches for a far button tips the phone more slowly, and a movement with a finger on the screen never counts.
+- **Tried on recordings:** the [MotionSense recordings](https://github.com/mmalekzadeh/motion-sense) are of 24 people with an iPhone in their pocket. A leg swings the phone more than a hand does, so this is a hard test. These are the wrong ones, for the gentlest, the normal and the strongest choice:
+
+  | | Minutes | Shakes | Tilts |
+  | --- | --- | --- | --- |
+  | Sitting and standing | 215 | 0, 0, 0 | 1, 0, 0 |
+  | Walking | 115 | 6, 0, 0 | 48, 9, 0 |
+  | Up the stairs | 52 | 3, 0, 0 | 55, 36, 3 |
+  | Down the stairs | 44 | 21, 4, 0 | 25, 7, 1 |
+  | Jogging | 45 | 54, 45, 20 | 0, 0, 0 |
+
+  Tilts themselves were only tried with made-up movements. A hand that flaps while it holds the phone can't be told from a shake.
+- **A way back:** «برگردوندن پیام» after a shake, and «برگردوندن کلمه» after a tilt, until the message changes. That one isn't kept when the app is closed.
+- **Trying it:** under the switches, `src/components/MotionTry.tsx` shows the angle of a tilt and what was missing.
+- **Only on the board:** nothing is deleted while the settings, «فوری», a window or the guide covers it.
+- **On an iPhone or iPad:** the owner has to allow motion, from a press, once for both. Safari forgets the answer when the app is closed, so a press on the board asks once in every visit. A no turns both off, and they can be turned on again after the app is closed and opened.
 - **The pops** are in `src/lib/pop.ts`: 0.13 seconds from one word to the next, and all of them within 1.5 seconds. They are copies of the words, so no press waits for them.
 
 ## On a computer
@@ -224,8 +239,9 @@ All three say that their numbers are from Iran's civil registry. The registry's 
 | `src/lib/arrows.ts` | Moves between buttons with the arrow keys |
 | `src/lib/useWheelPages.ts` | Makes one turn of a wheel one page |
 | `src/lib/useHold.ts` | Tells a finger that rests from a press and a swipe |
-| `src/lib/useShake.ts`, `src/lib/shake.ts` | Asks an iPhone for motion, and tells a shake from everything else |
-| `src/lib/pop.ts` | The words that pop away after a shake |
+| `src/lib/useMotion.ts`, `src/lib/motion.ts` | Asks an iPhone for motion, and listens for shakes and tilts |
+| `src/lib/shake.ts`, `src/lib/tilt.ts` | Tell a shake, and a tilt, from everything else |
+| `src/lib/pop.ts` | The words that pop away after a shake or a tilt |
 | `src/lib/otherForms.ts` | Which words have something to show when they are held |
 | `src/lib/useAboveKeyboard.ts` | Keeps the message above a phone's own keyboard |
 | `src/lib/theme.ts` | Turns the dark mode on and off |

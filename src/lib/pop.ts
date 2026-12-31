@@ -1,6 +1,6 @@
-// The words of a message that was shaken away pop one after another: boom, boom, boom.
-// The message itself is empty at once, and these are only copies that no finger can hit, so
-// nothing waits for them. Each pop is small and in its own place. Nothing flashes.
+// The words of a message that was shaken away pop one after another: boom, boom, boom. So
+// does the one word that a tilt takes. They are gone from the message at once, and these are
+// only copies that no finger can hit, so nothing waits for them. Each pop is small and in its own place. Nothing flashes.
 import { moves } from './fade'
 
 /** From one pop to the next, in milliseconds. A long message goes faster, so that all of it is gone soon. */
@@ -15,16 +15,19 @@ let over: (() => void) | undefined
 /** For a new word: it needs the place. */
 export const stopPops = () => over?.()
 
-export function popWords(message: HTMLElement) {
+/** What the words of the message look like now, or only its last one. What a long message has beside the box isn't in sight. */
+export function wordsIn(message: HTMLElement, onlyLast = false) {
+  const edge = message.getBoundingClientRect()
+  return [...message.querySelectorAll<HTMLElement>('.box')]
+    .slice(onlyLast ? -1 : 0)
+    .map((box) => ({ text: box.textContent, fontSize: getComputedStyle(box).fontSize, at: box.getBoundingClientRect() }))
+    .filter(({ at }) => at.right > edge.left + 8 && at.left < edge.right - 8)
+}
+
+export function popWords(message: HTMLElement, words = wordsIn(message)) {
   stopPops()
   const app = message.closest('.app')
-  if (!app || !moves()) return
-  const edge = message.getBoundingClientRect()
-  // Only what is in sight. The rest of a long message is beside the box.
-  const words = [...message.querySelectorAll<HTMLElement>('.box')]
-    .map((box) => ({ box, at: box.getBoundingClientRect() }))
-    .filter(({ at }) => at.right > edge.left + 8 && at.left < edge.right - 8)
-  if (words.length === 0) return
+  if (!app || !moves() || words.length === 0) return
 
   const layer = document.createElement('div')
   layer.className = 'pops'
@@ -32,11 +35,10 @@ export function popWords(message: HTMLElement) {
   layer.inert = true
   layer.setAttribute('aria-hidden', 'true')
   const step = Math.min(beat, longest / words.length)
-  const running = words.flatMap(({ box, at }, i) => {
+  const running = words.flatMap(({ text, fontSize, at }, i) => {
     const timing = { duration: popTime, delay: i * step, fill: 'both' as const }
     const word = document.createElement('span')
-    word.textContent = box.textContent
-    const { fontSize } = getComputedStyle(box)
+    word.textContent = text
     Object.assign(word.style, { left: `${at.left}px`, top: `${at.top}px`, width: `${at.width}px`, height: `${at.height}px`, fontSize })
     layer.append(word)
     const color = `var(${colors[i % colors.length]})`

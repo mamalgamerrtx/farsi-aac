@@ -30,10 +30,10 @@ import { attention } from './lib/clips'
 import { lastVerbIndex, newToken, textToken, typed, type Token, type VerbToken } from './lib/grammar'
 import { alwaysOpen, guideSteps, hasKeys, isFirstVisit, setWelcomed, writes, type Guide } from './lib/guide'
 import { notHeard, remember, saidText, useHistory } from './lib/history'
-import { emptyMessage, leaving, messageReducer, typedText, type MessageAction } from './lib/message'
+import { emptyMessage, leaving, messageReducer, typedText, type MessageAction, type MessageState } from './lib/message'
 import { nameButton, nameSentence, showItem, spokenText, usePersonal, type PersonalButton } from './lib/personal'
 import { chime, prepare } from './lib/player'
-import { popWords } from './lib/pop'
+import { popWords, wordsIn } from './lib/pop'
 import {
   findFarsiVoice, onVoicesChanged, prepareToken, speakAttention, speakMessage, stopSpeaking, type Problem,
 } from './lib/speech'
@@ -45,7 +45,7 @@ import { showTheme } from './lib/theme'
 import { isLifted } from './lib/useAboveKeyboard'
 import { calmTime, hasTouch, holdTimes, useHold } from './lib/useHold'
 import { useIsPhone } from './lib/useIsPhone'
-import { useShake } from './lib/useShake'
+import { useFeel, useMotionAccess } from './lib/useMotion'
 
 function noticeFor(problem: Problem, t: Texts): string {
   if (problem.kind === 'no-voice') return t.noVoice
@@ -100,6 +100,8 @@ export function App() {
   const [backs, setBacks] = useState(0)
   /** The last message was shaken away, so it can come back from the keyboard too. */
   const [shaken, setShaken] = useState(false)
+  /** What was there before each of the last tilts, newest last. It counts for as long as the message is what that tilt left. */
+  const [tilted, setTilted] = useState<{ before: MessageState; place: Place; after: Token[] }[]>([])
   const personal = usePersonal()
   const history = useHistory()
   const inSettings = settingsPages.includes(panel)
@@ -224,9 +226,9 @@ export function App() {
   }
 
   /** Also takes back the move to the next step. */
-  function deleteLast() {
+  function deleteLast(action: MessageAction = { type: 'delete-last' }) {
     const step = stepOf(tokens.at(-1), tokens.length === 1)
-    dispatch({ type: 'delete-last' })
+    dispatch(action)
     if (settings.nextStep && step) setPlace(topOf(step))
     if (panel === 'forms') setPanel(undefined)
   }
@@ -239,23 +241,51 @@ export function App() {
     if (panel === 'forms') setPanel(undefined)
   }
 
-  // ---------- Shaking the phone ----------
+  // ---------- Shaking and tilting the phone ----------
 
-  const shake = useShake({
-    on: settings.shake,
-    // Only while the message is on the screen with nothing over it, so nobody loses what they don't see.
-    listens: tokens.length > 0 && !page && !guide && !inSettings && !urgent && !held && !opened,
-    onShake: () => {
-      // The phone's keyboard closes. What was written with it turns into words, which can pop.
-      flushSync(() => input.current?.blur())
-      const box = document.querySelector<HTMLElement>('.message')
-      if (box) popWords(box)
-      clear()
-      setShaken(true)
-      setNotice(undefined)
-    },
-    onRefused: () => setSettings((now) => ({ ...now, shake: false })),
+  const usesMotion = settings.shake || settings.tilt
+  const motionChoice = { shake: settings.shake ? settings.shakeStrength : undefined, tilt: settings.tilt ? settings.tiltSize : undefined }
+  const motion = useMotionAccess(usesMotion, () => setSettings((now) => ({ ...now, shake: false, tilt: false })))
+  // Only while the message is on the screen with nothing over it, so nobody loses what they don't see.
+  const canLose = tokens.length > 0 && !page && !guide && !inSettings && !urgent && !held && !opened
+  useFeel(usesMotion && canLose, motionChoice, motion.allowed, (felt) => {
+    if (felt.kind === 'shake') return felt.weak ? undefined : shakeAway()
+    if (felt.result === 'tilt') tiltAway()
   })
+
+  function shakeAway() {
+    // The phone's keyboard closes. What was written with it turns into words, which can pop.
+    flushSync(() => input.current?.blur())
+    const box = document.querySelector<HTMLElement>('.message')
+    if (box) popWords(box)
+    clear()
+    setShaken(true)
+    setNotice(undefined)
+  }
+
+  /** Deletes the last word like the button does, and remembers it: a hand can tilt without meaning to. */
+  function tiltAway() {
+    const box = document.querySelector<HTMLElement>('.message')
+    // What is being written with the phone's keyboard isn't a box yet, so it can't pop. The keyboard stays.
+    const isWriting = document.activeElement === input.current && !!typedText(tokens)
+    const words = box && !isWriting ? wordsIn(box, true) : []
+    const after = messageReducer(message, { type: 'delete-last' })
+    flushSync(() => {
+      setTilted([...(canBringWordBack ? tilted : []), { before: message, place, after: after.tokens }])
+      deleteLast({ type: 'replace', message: after })
+      setNotice(undefined)
+    })
+    if (box) popWords(box, words)
+  }
+
+  const canBringWordBack = tilted.at(-1)?.after === tokens
+  function bringWordBack() {
+    const { before, place } = tilted.at(-1)!
+    // A message that was gone completely is in the history by now.
+    change({ type: 'replace', message: { ...before, cleared: message.cleared, kept: tokens.length === 0 || before.kept } })
+    setPlace(place)
+    setTilted(tilted.slice(0, -1))
+  }
 
   // ---------- Holding or tapping a word ----------
 
@@ -547,7 +577,7 @@ export function App() {
           const target = event.target as Element
           if (!target.closest('.message')) input.current?.blur()
           // An iPhone asks once in every visit. Never over «کمک» or «بگو», which may be needed right now.
-          if (settings.shake && !guide && !target.closest('.always, .speak')) void shake.ask()
+          if (usesMotion && !guide && !target.closest('.always, .speak')) void motion.ask()
         }}
       >
         {guide && <GuideBar guide={guide} onBack={backInGuide} onNext={nextInGuide} onSkip={leaveGuide} />}
@@ -615,7 +645,10 @@ export function App() {
               dispatch({ type: 'add', tokens: said.tokens, kept: true })
               closePanel()
             }}
-            onForgotten={(said) => dispatch({ type: 'forget', text: said && saidText(said.tokens) })}
+            onForgotten={(said) => {
+              dispatch({ type: 'forget', text: said && saidText(said.tokens) })
+              setTilted([])
+            }}
           />
         )}
         {panel === 'cards' && (
@@ -635,7 +668,7 @@ export function App() {
         )}
         {panel === 'settings' && (
           <Panel title={t.more} note={notice} onBack={openMenu}>
-            <SettingsPanel settings={settings} isPhone={isPhone} onChange={setSettings} onTry={(item) => void sayWords([newToken(item, [], polite)])} onShakeOn={() => void shake.ask()} shakeRefused={shake.refused} />
+            <SettingsPanel settings={settings} isPhone={isPhone} onChange={setSettings} onTry={(item) => void sayWords([newToken(item, [], polite)])} onMotionOn={() => void motion.ask()} motion={motion} motionChoice={motionChoice} />
           </Panel>
         )}
         {panel === 'about' && (
@@ -650,6 +683,7 @@ export function App() {
             polite={polite}
             atHome={!panel && !guide}
             canRestore={message.cleared.length > 0 && !guide && (!panel || (panel === 'keyboard' && shaken))}
+            canRestoreWord={canBringWordBack}
             hasHistory={history.length > 0}
             reading={reading}
             ownKeyboard={panel === 'keyboard'}
@@ -670,9 +704,10 @@ export function App() {
             onStop={stopSpeaking}
             onChangeVerb={changeVerb}
             onForms={() => setPanel(panel === 'forms' ? undefined : 'forms')}
-            onDelete={deleteLast}
+            onDelete={() => deleteLast()}
             onClear={clear}
             onRestore={() => dispatch({ type: 'restore' })}
+            onRestoreWord={bringWordBack}
             onHistory={() => setPanel(panel === 'history' ? undefined : 'history')}
           />
         )}

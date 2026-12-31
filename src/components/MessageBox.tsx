@@ -32,9 +32,13 @@ export function MessageBox({ tokens, ownKeyboard, locked, input, onWrite, onType
   useEffect(() => {
     if (row.current) row.current.scrollLeft = -row.current.scrollWidth
   }, [tokens, writing])
+  // A new word needs the place of the one that pops.
+  const words = messageText(tokens, tokenLabel)
+  const before = useRef(words)
   useLayoutEffect(() => {
-    if (tokens.length > 0) stopPops()
-  }, [tokens])
+    if (words && !before.current.startsWith(words)) stopPops()
+    before.current = words
+  }, [words])
   // What was typed before is in the text box again, so go on behind it.
   useLayoutEffect(() => {
     if (writing) input.current?.setSelectionRange(text.length, text.length)

@@ -3,10 +3,12 @@ import { findItem, type Item } from '../data/board'
 import { shapeOf } from '../lib/pages'
 import type { ButtonSize, Settings } from '../lib/storage'
 import { useTexts, type Texts } from '../lib/texts'
+import type { MotionChoice } from '../lib/motion'
 import { hasTouch } from '../lib/useHold'
-import { canShake, isApple } from '../lib/useShake'
+import { canMove, isApple } from '../lib/useMotion'
 import { Choice } from './Choice'
 import { Keys, type Letters } from './Keys'
+import { MotionTry } from './MotionTry'
 import { Grid, Word } from './Words'
 
 interface Props {
@@ -15,10 +17,11 @@ interface Props {
   onChange: (settings: Settings) => void
   /** The card to try holding with was pressed. */
   onTry: (item: Item) => void
-  /** Shaking was turned on. An iPhone asks its owner about it, from this press. */
-  onShakeOn: () => void
-  /** The iPhone's owner said no. */
-  shakeRefused: boolean
+  /** Shaking or tilting was turned on. An iPhone asks its owner about it, from this press. */
+  onMotionOn: () => void
+  /** What the iPhone's owner said. */
+  motion: { allowed: boolean; refused: boolean }
+  motionChoice: MotionChoice
 }
 
 type SwitchKey = { [Key in keyof Settings]: Settings[Key] extends boolean ? Key : never }[keyof Settings]
@@ -35,6 +38,9 @@ const speech: [SwitchKey, TextKey, TextKey?][] = [
   ['history', 'keepHistory', 'keepHistoryDetail'],
 ]
 const shaking: typeof speech = [['shake', 'shake', 'shakeDetail']]
+const tilting: typeof speech = [['tilt', 'tilt', 'tiltDetail']]
+const strengths: Settings['shakeStrength'][] = ['gentle', 'normal', 'hard']
+const tilts: Settings['tiltSize'][] = ['small', 'normal', 'big']
 const sizes: ButtonSize[] = ['normal', 'large', 'largest']
 const layouts: Letters[] = ['standard', 'alphabet']
 /** For the sample of a size. As many are shown as there are in a row of the board. */
@@ -46,7 +52,7 @@ const toTry = findItem('home-verb-go')!
 const parts = ['look', 'speech'] as const
 
 /** Two short pages instead of one long one. */
-export function SettingsPanel({ settings, isPhone, onChange, onTry, onShakeOn, shakeRefused }: Props) {
+export function SettingsPanel({ settings, isPhone, onChange, onTry, onMotionOn, motion, motionChoice }: Props) {
   const t = useTexts()
   const [part, setPart] = useState<(typeof parts)[number]>('look')
   const opens = settings.opensForms === 'tap' ? 'tap' : settings.hold === 'off' ? 'off' : 'hold'
@@ -58,7 +64,7 @@ export function SettingsPanel({ settings, isPhone, onChange, onTry, onShakeOn, s
   const switches = (list: typeof looks) => list.map(([key, label, detail]) => (
     <button key={key} type="button" className="switch" role="switch" aria-checked={settings[key]} aria-label={t[label]} onClick={() => {
       onChange({ ...settings, [key]: !settings[key] })
-      if (key === 'shake' && !settings.shake) onShakeOn()
+      if ((key === 'shake' || key === 'tilt') && !settings[key]) onMotionOn()
     }}>
       <span>{t[label]}{detail && <small>{t[detail]}</small>}</span>
       <i />
@@ -89,11 +95,19 @@ export function SettingsPanel({ settings, isPhone, onChange, onTry, onShakeOn, s
         {part === 'speech' && (
           <>
             {switches(speech)}
-            {canShake() && (
+            {canMove() && (
               <>
                 {switches(shaking)}
-                {settings.shake && isApple() && <p className="detail">{t.shakeAsks}</p>}
-                {!settings.shake && shakeRefused && <p className="detail" role="status">{t.shakeRefused}</p>}
+                {settings.shake && <Choice title={t.shakeStrength} options={strengths.map((strength) => [strength, t.shakeStrengths[strength]])} value={settings.shakeStrength} onChange={(shakeStrength) => onChange({ ...settings, shakeStrength })} />}
+                {switches(tilting)}
+                {settings.tilt && <Choice title={t.tiltSize} options={tilts.map((size) => [size, t.tiltSizes[size]])} value={settings.tiltSize} onChange={(tiltSize) => onChange({ ...settings, tiltSize })} />}
+                {(settings.shake || settings.tilt) && (
+                  <>
+                    <MotionTry choice={motionChoice} allowed={motion.allowed} />
+                    {isApple() && <p className="detail">{t.motionAsks}</p>}
+                  </>
+                )}
+                {!settings.shake && !settings.tilt && motion.refused && <p className="detail" role="status">{t.motionRefused}</p>}
               </>
             )}
             {hasTouch() && (

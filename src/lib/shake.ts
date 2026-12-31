@@ -6,8 +6,9 @@
 // moves it just like a shake does. No numbers can tell those two apart, so the setting is
 // off until someone turns it on, and the message can always be brought back.
 
-/** A push counts from this strength, in m/s². A phone that lies still feels 9.8 from the earth, which is taken off first. */
-const strength = 15
+/** A push counts from this strength, in m/s², for each choice in the settings. A phone that lies still feels 9.8 from the earth, which is taken off first. */
+export const shakeStrengths = { gentle: 11, normal: 15, hard: 20 }
+export type ShakeStrength = keyof typeof shakeStrengths
 /** So many pushes, each against the last one, are a shake: there and back three times. */
 const pushes = 6
 /** The next push comes within this time, in milliseconds. */
@@ -23,7 +24,7 @@ const size = ([x, y, z]: Push) => Math.hypot(x, y, z)
 const sameWay = (a: Push, b: Push) => (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (size(a) * size(b))
 
 /** Gets every movement, and says true once for each shake. `at` is in milliseconds. */
-export function shakeFinder() {
+export function shakeFinder(strength: number = shakeStrengths.normal) {
   let last: { push: Push; at: number } | undefined
   let count = 0
   let until = -Infinity

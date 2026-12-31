@@ -2,6 +2,24 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.32.0: Tilt to delete the last word
+
+A quick tilt of the phone, to one side and back, deletes the last word. And how far to tilt and how hard to shake can be chosen and tried out in the settings.
+
+**What's new**
+- «با کج کردن یکی یکی پاک کن» is a new switch in «تنظیمات بیشتر» › «حرف زدن», right under the one for shaking. It starts off too. Each tilt takes one word, to either side, and the word pops away.
+- «برگردوندن کلمه» brings back a word that went with a tilt. After a few tilts, each press brings back one more. It is there until the message changes. On a phone it is only the yellow arrow when the buttons of a verb are beside it.
+- «چقدر کج کنی» sets how far a tilt has to go: «کم» is 15 degrees, «معمولی» 25 and «زیاد» 40.
+- «چقدر محکم تکون بدی» does the same for the shake: «آروم», «معمولی» and «محکم». «معمولی» is as hard as before.
+- Under them is a place to try both. It shows how many degrees a tilt went and what was missing, and the message stays as it is.
+
+**Good to know**
+- A tilt counts once the phone is back and still for a moment. So the first swing of a shake deletes no word, and turning the phone to show someone the message doesn't either.
+- For the next word, let the phone rest for a moment between two tilts. Several without a rest look like a shake.
+- While a finger is on the screen, nothing counts as a tilt. Tilting forward or back doesn't count either.
+- An iPhone or iPad asks its owner once for shaking and tilting together.
+- With a phone that moves up and down with a leg, as in a pocket on the stairs, a tilt can be felt where there was none.
+
 ## 0.31.0: Tap or hold for the other forms
 
 Holding a word opens its other forms. Now a tap can do that instead, for someone who finds holding hard.
