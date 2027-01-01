@@ -82,6 +82,9 @@ function repair(written: string, read: string): string {
   return word
 }
 
+/** The vowel that joins a word to the next one. */
+const link = /-(ye|e)$/
+
 /** Puts right what the reader is known to get wrong. */
 export function correct(clause: string, letters: string): string {
   const written = clause.split(' ')
@@ -92,7 +95,7 @@ export function correct(clause: string, letters: string): string {
     .map((word, i) => {
       const fix = fixes[written[i]!]
       if (!fix) return repair(written[i]!, word)
-      return fix.includes('-') ? fix : fix + (word.match(/-(ye|e)$/)?.[0] ?? '')
+      return fix.includes('-') ? fix.replace(/-$/, '') : fix + (word.match(link)?.[0] ?? '')
     })
     .join(' ')
 }
@@ -135,6 +138,23 @@ export function agrees(written: string, read: string): boolean {
   return true
 }
 
+/** Nothing is "my" or "your" here, and the reader is wrong when the word is alone. */
+const whole = new Set(['بیستم', 'یونیفرم', 'آلارم', 'دسرت'])
+
+/**
+ * «ـم» and «ـت» (my, your) are written without their vowel. In a sentence the reader sometimes takes a wrong
+ * one or none, and gets it right when the word is alone: «آهنگم» became āhangom. Many words really end in st,
+ * sht, ft or kht, like «کجاست», so those aren't odd.
+ */
+export const oddEnding = (written: string, read: string) =>
+  /[^اویه\u064b-\u0652\u200c][مت]$/.test(written) && !whole.has(written) && !/(?:[aeAiu]m|[aeAiousSfx]t)$/.test(read.replace(link, ''))
+
+/** Whether `alone` is the same word with a right ending. «سرم» isn't: serom is an IV drip, and saram is "my head". */
+export function mends(read: string, alone: string): boolean {
+  const start = (word: string) => word.replace(link, '').replace(/[aeo]?[mt]$/, '')
+  return /(?:am|[ae]t)$/.test(alone) && start(read) === start(alone)
+}
+
 const mostWords = 8
 const goesOn = new Set(['و', 'ولی', 'اما', 'چون', 'که', 'تا', 'بعد'])
 
@@ -159,7 +179,8 @@ async function readSurely(piece: string, read: (piece: string) => Promise<string
   // One after the other: the reader can't do two at once.
   for (const [i, word] of written.entries()) {
     if (together.length === written.length && (word in fixes || agrees(word, together[i]!))) {
-      words.push(together[i]!)
+      const alone = !(word in fixes) && oddEnding(word, together[i]!) ? correct(word, await read(word)) : ''
+      words.push(mends(together[i]!, alone) ? alone : together[i]!)
       continue
     }
     const alone = correct(word, await read(word))

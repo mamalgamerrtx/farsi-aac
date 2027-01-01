@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { agrees, cleanText, correct, makeScript, NotSure, numberWords, pieces } from './reading'
+import { agrees, cleanText, correct, makeScript, mends, NotSure, numberWords, oddEnding, pieces } from './reading'
 
 it('writes numbers as words, because the reader leaves digits out', () => {
   expect([0, 7, 15, 20, 45, 100, 123, 999].map(numberWords)).toEqual([
@@ -92,4 +92,53 @@ it('makes a long text in parts, because the voice needs much more memory for a l
   expect(await count(Array(20).fill('بابا بابا بابا.').join(' '))).toBe(4)
   // Without a full stop too.
   expect(await count(Array(100).fill('بابا').join(' '))).toBe(3)
+})
+
+it('reads the short forms of «رفتن» as people say them, and leaves «می‌بریم» as it is', () => {
+  // What the reader really gave.
+  expect(correct('بیا بریم خونه', 'biyA barim xune')).toBe('biyA berim xune')
+  expect(correct('باید برن خونه', 'bAyad bern-e xune')).toBe('bAyad beran xune')
+  expect(correct('راه برم', 'rAh baram')).toBe('rAh beram')
+  expect(correct('من بری', 'man bari')).toBe('man beri')
+  expect(correct('من نرفتم مدرسه', 'man naroftam madrese')).toBe('man naraftam madrese')
+  for (const written of ['می‌رفتم', 'میرفتم']) expect(correct(written, 'miroftam')).toBe('miraftam')
+  // To carry, and not to go.
+  expect(correct('ما کتاب می‌بریم', 'mA ketAb mibarim')).toBe('mA ketAb mibarim')
+  expect(correct('ببریم خونه', 'bebarim xune')).toBe('bebarim xune')
+  expect(correct('می‌برین', 'miborin')).toBe('mibarin')
+  // Soft, and "that I don't go". The sentence shows which.
+  expect(correct('پتوی نرم', 'patuye narm')).toBe('patuye narm')
+  expect(correct('می‌خوام نرم', 'mikhAm naram')).toBe('mixAm naram')
+})
+
+it('reads "my", "your" and "their" at the end of a thing', () => {
+  expect(correct('تبلتم کجاست', 'tabletom kojAst')).toBe('tabletam kojAst')
+  expect(correct('تبلتم خرابه', 'tabletom-e xarAbe')).toBe('tabletam xarAbe')
+  expect(correct('تبلتمو بده', 'tabletomo bede')).toBe('tabletamo bede')
+  expect(correct('کلاست', 'kelAst')).toBe('kelAset')
+  expect(correct('این تبلتشونه', 'in tabletaSune')).toBe('in tabletaSune')
+  expect(correct('تبلت من', 'tablet-e man')).toBe('tablet-e man')
+  // Meat, and not "your ear".
+  expect(correct('گوشت', 'guSt')).toBe('guSt')
+})
+
+it('asks again for one word when its ending is odd, and keeps words that really end so', async () => {
+  const letters = async (text: string, words: Record<string, string>) => {
+    const asked: string[] = []
+    const script = await makeScript(text, async (piece) => (asked.push(piece), words[piece]!))
+    return { asked, same: async (right: string) => expect(script).toEqual(await makeScript(text, async () => right)) }
+  }
+  const song = await letters('آهنگم کجاست', { 'آهنگم کجاست': '?Ahangom kojAst', آهنگم: '?Ahangam' })
+  expect(song.asked).toEqual(['آهنگم کجاست', 'آهنگم'])
+  await song.same('?Ahangam kojAst')
+  const people = await letters('مردم کجان', { 'مردم کجان': 'mardom kojAn', مردم: 'mardom' })
+  await people.same('mardom kojAn')
+  // An IV drip, and not "my head".
+  const drip = await letters('باید سرم بزنم', { 'باید سرم بزنم': 'bAyad serom bezanam', سرم: 'saram' })
+  await drip.same('bAyad serom bezanam')
+  // Nothing odd, so nothing is asked twice.
+  expect((await letters('کتابم کجاست', { 'کتابم کجاست': 'ketAbam kojAst' })).asked).toHaveLength(1)
+  for (const [written, read] of [['بیستم', 'bistom'], ['معلم', 'mo?allem'], ['تبلتَم', 'tabletom'], ['خودم', 'xodam'], ['کجاست', 'kojAst'], ['رفت', 'raft']] as const) expect(oddEnding(written, read), written).toBe(false)
+  expect(mends('?anArom', '?anAram')).toBe(true)
+  expect(mends('mozem', 'muzam')).toBe(false)
 })

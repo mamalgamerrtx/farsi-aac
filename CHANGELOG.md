@@ -2,6 +2,16 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.35.1: Mana reads «بریم» and «تبلتم» right
+
+**Fixed**
+- Mana said "barim" for «بریم» and "tabletom" for «تبلتم». Now she says "berim" and "tabletam", in every sentence.
+- Other forms of «رفتن» that she sometimes got wrong are right too, like «برن», «راه برم», «رفتم», «رفتی» and «نرفتم». «می‌بریم» stays "mibarim".
+- She no longer swallows the ending of words like «کلاست», «لباست», «پلیسم» and «شارژرم», also in «تبلتمو» and «تبلتمه».
+
+**Good to know**
+- A name or a card that already has a sound from Mana keeps that sound. If it has one of these words, open it and press «دوباره با مانا بساز» to make it again.
+
 ## 0.35.0: Mana says what has no voice yet
 
 On a device that has downloaded Mana, every Farsi sentence can be heard now, also one with a typed word that has no recorded voice.
