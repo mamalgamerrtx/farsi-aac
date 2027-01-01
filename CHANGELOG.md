@@ -2,6 +2,20 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.35.2: Mana knows when «بده» is "give" and when it's "bad"
+
+«بده» is two words that are written alike: "bede" (give) and "bade" (it's bad). Mana often took the wrong one. Now the words around it decide.
+
+**Fixed**
+- «بده به من», «آب بده» and «بده» alone are "bede". «حالش بده», «این غذا بده» and «هوا بده» are "bade".
+- «بدم میاد» is "badam miyad" now. She said "bedam" there, as in «باید بدم».
+- «می‌شه آب بدی» is "bedi", and «روز بدی بود» stays "badi". «باید جواب بدن» is "bedan", and «بدن» for body stays "badan".
+- «نده» is always "nade".
+
+**Good to know**
+- When the sentence doesn't show which one it is, she says "give". So «اینترنت بده» is still "bede". «اینترنت خیلی بده» is right.
+- A name or a card that already has a sound from Mana keeps that sound. To make it again, open it and press «دوباره با مانا بساز».
+
 ## 0.35.1: Mana reads «بریم» and «تبلتم» right
 
 **Fixed**

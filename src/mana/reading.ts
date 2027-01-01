@@ -1,6 +1,7 @@
 // From Farsi text to what the voice model takes. The two models themselves run in worker.ts.
 // Adapted from the browser demo of tiny-ava (github.com/mallahyari/tiny-ava, Apache-2.0).
 import { fixes } from './fixes.ts'
+import { giveOrBad } from './giveOrBad.ts'
 
 /** Every sound the voice knows. Its place in the list is its number. English sounds are here too, unused. */
 const sounds = [
@@ -178,6 +179,13 @@ async function readSurely(piece: string, read: (piece: string) => Promise<string
   const words: string[] = []
   // One after the other: the reader can't do two at once.
   for (const [i, word] of written.entries()) {
+    const known = giveOrBad(written, i)
+    if (known) {
+      // Nothing joins to "give": the reader took «آب بدی» for "bad water".
+      if (known.startsWith('be') && words.length) words.push(words.pop()!.replace(/[هی]$/.test(written[i - 1]!) ? link : /-?(ye|e)$/, ''))
+      words.push(known)
+      continue
+    }
     if (together.length === written.length && (word in fixes || agrees(word, together[i]!))) {
       const alone = !(word in fixes) && oddEnding(word, together[i]!) ? correct(word, await read(word)) : ''
       words.push(mends(together[i]!, alone) ? alone : together[i]!)
