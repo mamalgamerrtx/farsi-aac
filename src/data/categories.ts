@@ -19,6 +19,8 @@ export interface Category {
   parts: Item[][]
   /** Where the person's own buttons in it are saved. The first is where a new one goes. */
   pages: string[]
+  /** Of the person's own buttons only those of this filter, right after the words. */
+  ownGroup?: string
 }
 
 const pick = (...ids: string[]) => ids.map((id) => findItem(id)!)
@@ -78,8 +80,8 @@ export const otherPeople: Category = {
   ...findCategory('people'),
   parts: findCategory('people').parts.map((part) => part.filter((item) => !firstWords.who.includes(item))),
 }
-/** «چی؟ / کجا؟». People remember where a category is, so a new one goes right before «کارت‌های من», which is always last. */
-export const whatCategories = ['food', 'people', 'place', 'things', 'feel', 'ask', 'words', 'activities', mine].map(findCategory)
+/** «چی؟ / کجا؟». People remember where a category is, so a new one goes last. «کارت‌های من» is the wide button over them. */
+export const whatCategories = ['food', 'people', 'place', 'things', 'feel', 'ask', 'words', 'activities'].map(findCategory)
 
 /** «با», «و» and «این» need another word after them, so they don't move on to the verb. */
 export const staysAfter = 'words'

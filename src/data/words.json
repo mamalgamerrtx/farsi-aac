@@ -3737,6 +3737,153 @@
    }
   },
   {
+   "id": "feelings-proud",
+   "label": "سربلند",
+   "label_hint": null,
+   "label_polite": null,
+   "standard": "سربلند",
+   "spoken": "سربلند",
+   "romanized": "sarboland",
+   "english": "proud",
+   "type": "describing",
+   "folder": "feelings",
+   "tablet": {
+    "row": 6,
+    "column_from_right": 4
+   },
+   "phone": {
+    "screen": 1,
+    "row": 6,
+    "column_from_right": 4
+   }
+  },
+  {
+   "id": "feelings-content",
+   "label": "راضی",
+   "label_hint": null,
+   "label_polite": null,
+   "standard": "راضی",
+   "spoken": "راضی",
+   "romanized": "rāzi",
+   "english": "content",
+   "type": "describing",
+   "folder": "feelings",
+   "tablet": {
+    "row": 6,
+    "column_from_right": 5
+   },
+   "phone": {
+    "screen": 1,
+    "row": 6,
+    "column_from_right": 5
+   }
+  },
+  {
+   "id": "feelings-relieved",
+   "label": "آسوده",
+   "label_hint": null,
+   "label_polite": null,
+   "standard": "آسوده",
+   "spoken": "آسوده",
+   "romanized": "āsude",
+   "english": "relieved",
+   "type": "describing",
+   "folder": "feelings",
+   "tablet": {
+    "row": 7,
+    "column_from_right": 1
+   },
+   "phone": {
+    "screen": 1,
+    "row": 7,
+    "column_from_right": 1
+   }
+  },
+  {
+   "id": "feelings-carefree",
+   "label": "بی‌خیال",
+   "label_hint": null,
+   "label_polite": null,
+   "standard": "بی‌خیال",
+   "spoken": "بی‌خیال",
+   "romanized": "bikhiyāl",
+   "english": "carefree",
+   "type": "describing",
+   "folder": "feelings",
+   "tablet": {
+    "row": 7,
+    "column_from_right": 2
+   },
+   "phone": {
+    "screen": 1,
+    "row": 7,
+    "column_from_right": 2
+   }
+  },
+  {
+   "id": "feelings-safe",
+   "label": "در امان",
+   "label_hint": null,
+   "label_polite": null,
+   "standard": "در امان",
+   "spoken": "در امان",
+   "romanized": "dar amān",
+   "english": "safe",
+   "type": "describing",
+   "folder": "feelings",
+   "tablet": {
+    "row": 7,
+    "column_from_right": 3
+   },
+   "phone": {
+    "screen": 1,
+    "row": 7,
+    "column_from_right": 3
+   }
+  },
+  {
+   "id": "feelings-numb",
+   "label": "بی‌حس",
+   "label_hint": null,
+   "label_polite": null,
+   "standard": "بی‌حس",
+   "spoken": "بی‌حس",
+   "romanized": "bihess",
+   "english": "numb",
+   "type": "describing",
+   "folder": "feelings",
+   "tablet": {
+    "row": 7,
+    "column_from_right": 4
+   },
+   "phone": {
+    "screen": 1,
+    "row": 7,
+    "column_from_right": 4
+   }
+  },
+  {
+   "id": "feelings-regretful",
+   "label": "پشیمون",
+   "label_hint": null,
+   "label_polite": null,
+   "standard": "پشیمان",
+   "spoken": "پشیمون",
+   "romanized": "pashimun",
+   "english": "regretful",
+   "type": "describing",
+   "folder": "feelings",
+   "tablet": {
+    "row": 7,
+    "column_from_right": 5
+   },
+   "phone": {
+    "screen": 1,
+    "row": 7,
+    "column_from_right": 5
+   }
+  },
+  {
    "id": "body-pain",
    "label": "درد",
    "label_hint": null,

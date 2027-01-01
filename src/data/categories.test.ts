@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import sayings from '../../voice/say.json'
 import { folders, items, pictureFor } from './board'
-import { categories, firstWords, steps, urgent, whatCategories } from './categories'
+import { categories, firstWords, mine, steps, urgent, whatCategories } from './categories'
 
 it('has every word and phrase in exactly one category', () => {
   const shown = categories.flatMap(({ parts }) => parts.flat().map(({ id }) => id))
@@ -9,7 +9,7 @@ it('has every word and phrase in exactly one category', () => {
 })
 
 it('leads to every category from a step', () => {
-  const reached = new Set([...whatCategories.map(({ id }) => id), 'people', 'do', 'phrases'])
+  const reached = new Set([...whatCategories.map(({ id }) => id), 'people', 'do', 'phrases', mine])
   expect(categories.filter(({ id }) => !reached.has(id))).toEqual([])
 })
 

@@ -106,7 +106,7 @@ it('stays in the same place when moving on by itself is off', async () => {
   await openSettings()
   await click('حرف زدن')
   await userEvent.click(screen.getByRole('switch', { name: 'خودش بره قدم بعدی' }))
-  await click('خونه')
+  await click('گویا')
   await press('من', 'چی؟ / کجا؟', 'دسته خوراکی‌ها', 'آب', 'چایی')
   expect(message()).toBe('من آب چایی')
   await click('یکی یکی پاک کن')
@@ -184,7 +184,7 @@ it('reaches every word and phrase, at every button size', async () => {
     await lookThrough()
     await tap('جمله‌ها')
     await lookThrough()
-    for (const name of ['خوراکی‌ها', 'آدم‌ها', 'جا و زمان', 'چیزها', 'حس و بدن', 'سؤال‌ها', 'کلمه‌ها', 'سرگرمی‌ها', 'کارت‌های من']) {
+    for (const name of ['خوراکی‌ها', 'آدم‌ها', 'جا و زمان', 'چیزها', 'حس و بدن', 'سؤال‌ها', 'کلمه‌ها', 'سرگرمی‌ها']) {
       await tap(/چی؟ . کجا؟/)
       await tap(`دسته ${name}`)
       await lookThrough()
@@ -255,34 +255,37 @@ it('has one button with a sun and a moon in the settings, and leaves the message
     await userEvent.keyboard('{Backspace}{Delete}')
     await click('برگشت')
   }
-  await click('خونه')
+  await click('گویا')
   expect(moon()).toBeNull()
   expect(message()).toBe('من')
 })
 
-it('has only «خونه» in the settings and every page in them', async () => {
+it('has «نه» and the others only in «گویا», and the three parts everywhere', async () => {
   render(<App />)
-  const always = screen.getByRole('navigation', { name: 'دکمه‌های ثابت' })
-  const there = () => [...always.querySelectorAll('button')].filter((each) => !each.closest('[inert]')).map((each) => each.getAttribute('aria-label') ?? each.textContent)
-  const all = ['نه', 'آره', 'بسه', 'کمک', 'فوری']
-  expect(there()).toEqual(all)
+  const five = () => screen.queryByRole('navigation', { name: 'دکمه‌های ثابت' })
+  const parts = () => within(screen.getByRole('navigation', { name: 'بخش‌های برنامه' })).getAllByRole('button')
+  const open = () => parts().filter((each) => each.getAttribute('aria-current')).map((each) => each.textContent)
+  expect(parts().map((each) => each.textContent)).toEqual(['حس من', 'گویا', 'تنظیمات'])
+  expect(five()).not.toBeNull()
   await click('تنظیمات')
-  expect(there()).toEqual(['خونه'])
+  expect([five(), open()]).toEqual([null, ['تنظیمات']])
   for (const page of ['کارت‌های من', 'دانلود آفلاین', 'پشتیبان', 'تنظیمات بیشتر', 'درباره']) {
     await click(page)
-    expect(there()).toEqual(['خونه'])
-    await click('برگشت')
+    expect([five(), open()]).toEqual([null, ['تنظیمات']])
+    // The part that is open leads back to where it starts.
+    await click('تنظیمات')
   }
-  await click('خونه')
-  expect(there()).toEqual(all)
-  await click('کمک', 'همه رو پاک کن', 'تاریخچه')
-  expect(there()).toEqual(all)
+  await click('حس من')
+  expect([five(), open()]).toEqual([null, ['حس من']])
+  await click('گویا')
+  expect(open()).toEqual(['گویا'])
+  expect(within(five()!).getAllByRole('button').map((each) => each.textContent)).toEqual(['نه', 'آره', 'بسه', 'کمک', 'فوری'])
 })
 
 it('comes back to the same page when a panel closes', async () => {
   render(<App />)
   await press('چی؟ / کجا؟', 'دسته خوراکی‌ها', 'صفحه ۲')
-  await click('تنظیمات', 'خونه')
+  await click('تنظیمات', 'گویا')
   expect(button('صفحه ۲').getAttribute('aria-current')).toBe('page')
 })
 
@@ -407,8 +410,11 @@ it('takes a suggestion, and letters from a real keyboard', async () => {
 it('makes a button that stays, speaks its own text, and can change category and be deleted', async () => {
   const speak = fakeVoice('fa-IR')
   const first = render(<App />)
-  await press('چی؟ / کجا؟', 'دسته کارت‌های من', 'کارت تازه بساز')
+  await press('چی؟ / کجا؟', 'کارت‌های من', 'کارت تازه بساز')
+  // It asks where the card goes, and chooses nothing by itself.
   await click('ذخیره')
+  expect(screen.getByRole('alert').textContent).toContain('اول بخشش')
+  await click('کارت‌های من', 'ذخیره')
   expect(screen.getByRole('alert').textContent).toContain('اول بنویس')
   await userEvent.type(screen.getByLabelText('روی کارت چی باشه؟'), 'سوشی')
   await click('صدا')
@@ -422,14 +428,15 @@ it('makes a button that stays, speaks its own text, and can change category and 
   render(<App />)
   expect(message()).toBe('من سوشی دوست دارم')
   await click('تنظیمات', 'کارت‌های من', 'تغییر سوشی')
-  await userEvent.selectOptions(screen.getByLabelText('توی کدوم دسته؟'), 'خوراکی‌ها')
-  await click('ذخیره', 'خونه')
+  await click('بخش')
+  expect(button('کارت‌های من').getAttribute('aria-pressed')).toBe('true')
+  await click('خوراکی‌ها', 'ذخیره', 'گویا')
   await press('چی؟ / کجا؟', 'دسته خوراکی‌ها')
   await userEvent.click(within(screen.getByRole('navigation', { name: 'صفحه‌ها' })).getAllByRole('button').at(-1)!)
   await press('سوشی')
   await click('تنظیمات', 'کارت‌های من', 'تغییر سوشی', 'حذف کارت', 'آره، حذفش کن')
   expect(screen.queryByRole('button', { name: 'تغییر سوشی' })).toBeNull()
-  await click('خونه')
+  await click('گویا')
   // The message still has its words.
   expect(message()).toBe('من سوشی دوست دارم من سوشی دوست دارم')
 })
@@ -445,7 +452,7 @@ it('still shows the buttons that were made on the phase 4 board', async () => {
   const lastPage = async () => userEvent.click(within(screen.getByRole('navigation', { name: 'صفحه‌ها' })).getAllByRole('button').at(-1)!)
   await press('چی؟ / کجا؟', 'دسته حس و بدن')
   await lastPage()
-  await press('زخم', 'برگشت به «چی؟ / کجا؟»', 'دسته کارت‌های من')
+  await press('زخم', 'برگشت به «چی؟ / کجا؟»', 'کارت‌های من')
   await lastPage()
   await press('قطار')
   expect(message()).toBe('زخم قطار')
@@ -456,16 +463,16 @@ it('still shows the buttons that were made on the phase 4 board', async () => {
 it('keeps the current message as a button', async () => {
   render(<App />)
   await press('من', 'چیکار؟', 'می‌رم')
-  await click('نمی‌رم', 'تنظیمات', 'کارت‌های من', 'کارت تازه بساز', /همین پیام/, 'خونه', 'همه رو پاک کن')
-  await press('چی؟ / کجا؟', 'دسته کارت‌های من', 'من نمی‌رم')
+  await click('نمی‌رم', 'تنظیمات', 'کارت‌های من', 'کارت تازه بساز', /همین پیام/, 'کارت‌های من', 'گویا', 'همه رو پاک کن')
+  await press('چی؟ / کجا؟', 'کارت‌های من', 'من نمی‌رم')
   expect(message()).toBe('من نمی‌رم')
 })
 
 it('keeps one word as a second button that works like the first', async () => {
   render(<App />)
   await press('چیکار؟', 'می‌رم')
-  await click('تنظیمات', 'کارت‌های من', 'کارت تازه بساز', /همین پیام/, 'خونه', 'همه رو پاک کن')
-  await press('ما', 'دسته کارت‌های من', 'می‌رم')
+  await click('تنظیمات', 'کارت‌های من', 'کارت تازه بساز', /همین پیام/, 'کارت‌های من', 'گویا', 'همه رو پاک کن')
+  await press('ما', 'کارت‌های من', 'می‌رم')
   expect(message()).toBe('ما می‌ریم')
 })
 
@@ -473,7 +480,7 @@ it("puts the person's name in «من … هستم»", async () => {
   render(<App />)
   await click('تنظیمات', 'کارت‌های من', 'اسم من رو بنویس')
   await userEvent.type(screen.getByLabelText('اسمت چیه؟'), 'مکس')
-  await click('ذخیره', 'خونه')
+  await click('ذخیره', 'گویا')
   await press('جمله‌ها')
   for (const page of within(screen.getByRole('navigation', { name: 'صفحه‌ها' })).getAllByRole('button')) {
     await userEvent.click(page)
@@ -500,7 +507,7 @@ it('has the name under «کارت تازه بساز», in the settings and in th
   render(<App />)
   const texts = () => board().getAllByRole('button').map((each) => each.textContent)
   const under = () => texts()[texts().indexOf('کارت تازه بساز') + 1]
-  await press('چی؟ / کجا؟', 'دسته کارت‌های من')
+  await press('چی؟ / کجا؟', 'کارت‌های من')
   expect(under()).toBe('اسم من رو بنویس')
   await click('اسم من رو بنویس', 'لغو')
   // Closing the name leads back to where it was opened.
@@ -673,7 +680,7 @@ it('keeps nothing new when the history is off', async () => {
   await openSettings()
   await click('حرف زدن')
   await userEvent.click(screen.getByRole('switch', { name: 'تاریخچه رو نگه دار' }))
-  await click('خونه', 'کمک', 'بگو', 'همه رو پاک کن')
+  await click('گویا', 'کمک', 'بگو', 'همه رو پاک کن')
   expect(localStorage['farsi-aac:history']).toBeUndefined()
   expect(screen.queryByRole('button', { name: 'تاریخچه' })).toBeNull()
 })
@@ -685,7 +692,7 @@ it('still shows what was kept before the history was turned off, to delete it', 
   await openSettings()
   await click('حرف زدن')
   await userEvent.click(screen.getByRole('switch', { name: 'تاریخچه رو نگه دار' }))
-  await click('خونه', 'تاریخچه')
+  await click('گویا', 'تاریخچه')
   expect(screen.getByText(/تاریخچه خاموشه/)).toBeDefined()
   await click('پاک کردن', 'کل تاریخچه رو پاک کن', 'آره، پاکش کن', 'بستن')
   expect(screen.queryByRole('button', { name: 'تاریخچه' })).toBeNull()
@@ -694,14 +701,14 @@ it('still shows what was kept before the history was turned off, to delete it', 
 
 // ---------- Settings ----------
 
-it('switches between the settings and home with one button, and keeps the history buttons on the main screen', async () => {
+it('switches between the settings and the board with the tabs, and keeps the history buttons on the main screen', async () => {
   render(<App />)
   await press('من')
   await click('همه رو پاک کن')
-  // Each has its icon beside its word.
+  // Both are only an icon, with their names for a screen reader.
   expect(button('تاریخچه').querySelector('.icon.history')).toBeTruthy()
   expect(button('برگردوندن پیام').querySelector('.icon.restore')).toBeTruthy()
-  expect(button('برگردوندن پیام').compareDocumentPosition(button('تاریخچه')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(button('برگردوندن پیام').textContent).toBe('')
   await click('تنظیمات')
   expect(screen.queryByRole('button', { name: 'تاریخچه' })).toBeNull()
   expect(screen.queryByRole('button', { name: 'برگردوندن پیام' })).toBeNull()
@@ -713,8 +720,7 @@ it('switches between the settings and home with one button, and keeps the histor
   // From a part of the settings: back to the list, or straight home.
   await click('درباره', 'برگشت')
   expect(button('پشتیبان')).toBeDefined()
-  expect(screen.queryByRole('button', { name: 'تنظیمات' })).toBeNull()
-  await click('تنظیمات بیشتر', 'خونه', 'تنظیمات', 'خونه')
+  await click('تنظیمات بیشتر', 'گویا', 'تنظیمات', 'گویا')
   expect(step()).toBe('کی؟')
   expect(button('برگردوندن پیام')).toBeDefined()
 })
@@ -805,7 +811,7 @@ it('changes every menu to English, but no word, and remembers it', async () => {
   expect(farsiInMenus()).toEqual([])
   await click('Settings')
   expect(farsiInMenus()).toEqual([])
-  await click('Home', 'Farsi keyboard')
+  await click('Gooya', 'Farsi keyboard')
   expect(farsiInMenus()).toEqual([])
   await press('123 ?')
   expect(farsiInMenus()).toEqual([])
@@ -823,14 +829,14 @@ it('changes every menu to English, but no word, and remembers it', async () => {
   await click('Back', 'My cards', 'Add my name')
   expect(farsiInMenus()).toEqual([])
   await click('Cancel', 'Make a new card')
-  for (const part of ['Picture', 'Sound', 'Text']) {
+  for (const part of ['Phrases', 'Another section', 'Picture', 'Sound', 'Text']) {
     await click(part)
     expect(farsiInMenus()).toEqual([])
   }
   await userEvent.type(screen.getByLabelText('What should the card show?'), 'سوشی')
-  await click('Save')
+  await click('Save', 'My cards', 'Save')
   expect(farsiInMenus()).toEqual([])
-  await click('Home', 'Settings')
+  await click('Gooya', 'Settings')
   await userEvent.click(screen.getByRole('radio', { name: 'فارسی' }))
   expect(button('پشتیبان')).toBeDefined()
 })
@@ -965,7 +971,7 @@ it('leaves the keys to the other text boxes', async () => {
   await userEvent.type(screen.getByLabelText('اسمت چیه؟'), 'مکس{Backspace}')
   expect(screen.getByLabelText<HTMLInputElement>('اسمت چیه؟').value).toBe('مک')
   fireEvent.keyDown(screen.getByLabelText('اسمت چیه؟'), { key: 'Escape' })
-  await click('لغو', 'خونه')
+  await click('لغو', 'گویا')
   expect(message()).toBe('من')
 })
 
@@ -1075,7 +1081,7 @@ it('explains offline use in both languages, and has its button in the settings',
   await userEvent.click(screen.getByRole('radio', { name: 'English' }))
   await click('Offline download')
   expect(board().getByRole('heading', { name: 'On an iPhone' })).toBeTruthy()
-  await click('Home')
+  await click('Gooya')
   expect(screen.getByRole('navigation', { name: 'Steps' })).toBeTruthy()
 })
 

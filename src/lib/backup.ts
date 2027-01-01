@@ -10,7 +10,7 @@
 // is taken over, field by field.
 import type { Person, Position, VerbForm } from '../data/board'
 import { textToken, type Token } from './grammar'
-import { getHistory, reloadHistory, type Said } from './history'
+import { getHistory, pastFeelings, reloadHistory, type Said } from './history'
 import { findMedia } from './media'
 import { getPersonal, mediaOf, reloadPersonal, type Name, type OwnButton, type OwnPicture, type PersonalButton } from './personal'
 import { defaultSettings, loadSettings, type Settings } from './storage'
@@ -25,6 +25,8 @@ export interface Backup {
   settings: Partial<Settings>
   /** Only when the person chose to have it in there. */
   history?: Said[]
+  /** The history of «حس من». It goes with the other one. */
+  feelings?: Said[]
   /** The photos and recordings by key. Each is a piece of the file, and is read only when it is needed. */
   media: Map<string, Blob>
 }
@@ -117,6 +119,7 @@ export interface MadeBackup {
   cards: number
   name?: string
   messages: number
+  feelings: number
   /** Photos and recordings that were no longer on the device. */
   gone: number
   /** Cards that can't be read back. It should never happen, and if it does, the person has to know. */
@@ -132,8 +135,10 @@ export async function makeBackup(withHistory: boolean, onProgress: Progress = ()
   // What is really saved, also by another tab.
   reloadPersonal()
   reloadHistory()
+  pastFeelings.reload()
   const { name, buttons } = getPersonal()
   const history = withHistory ? getHistory() : undefined
+  const feelings = withHistory ? pastFeelings.get() : undefined
   const keys = [...new Set([name?.sound, ...buttons.flatMap(mediaOf)])].filter((key) => key !== undefined)
   const list: MediaEntry[] = []
   const pieces: Blob[] = []
@@ -165,6 +170,7 @@ export async function makeBackup(withHistory: boolean, onProgress: Progress = ()
     }),
     settings: loadSettings(),
     history,
+    feelings,
     media: list,
   })
   const bytes = new TextEncoder().encode(text)
@@ -174,7 +180,7 @@ export async function makeBackup(withHistory: boolean, onProgress: Progress = ()
   const file = new File([opening, length, await checksum(bytes), bytes, ...pieces], fileName(made), { type: 'application/octet-stream' })
   // A backup that can't be brought back is worse than none, so it is tried right away.
   const back = await readBackup(file, (done) => onProgress(keys.length + done, all))
-  return { file, cards: back.buttons.length, name: back.name?.text, messages: back.history?.length ?? 0, gone: gone.size, leftOut: back.unknown }
+  return { file, cards: back.buttons.length, name: back.name?.text, messages: back.history?.length ?? 0, feelings: back.feelings?.length ?? 0, gone: gone.size, leftOut: back.unknown }
 }
 
 // ---------- Reading one ----------
@@ -228,7 +234,8 @@ export async function readBackup(file: Blob, onProgress: Progress = () => {}): P
     buttons: buttons.filter((button) => button !== undefined),
     unknown: buttons.filter((button) => button === undefined).length,
     settings: cleanSettings(object(saved.settings)),
-    history: Array.isArray(saved.history) ? saved.history.map(cleanSaid).filter((said) => said !== undefined) : undefined,
+    history: cleanHistory(saved.history),
+    feelings: cleanHistory(saved.feelings),
     media,
   }
 }
@@ -308,6 +315,7 @@ function cleanButton(value: unknown, sound: KeyOf, photo: KeyOf): PersonalButton
     // Whether they exist here is up to bringBack.ts, which finds another place if they don't.
     page: isId(button.page) ? button.page : '',
     place: { row: Number(place.row) || 0, column_from_right: Number(place.column_from_right) || 0 },
+    group: isId(button.group) ? button.group : undefined,
   }
   if (button.kind === 'word') return isId(button.item) ? { ...base, kind: 'word', item: button.item } : undefined
   if (button.kind === 'message') {
@@ -326,6 +334,8 @@ function cleanSaid(value: unknown): Said | undefined {
   const words = cleanTokens(tokens)
   return isId(id) && isTime(at) && words ? { id, at, tokens: words, aloud: aloud === true } : undefined
 }
+
+const cleanHistory = (saved: unknown) => (Array.isArray(saved) ? saved.map(cleanSaid).filter((said) => said !== undefined) : undefined)
 
 function cleanSettings(saved: Fields): Partial<Settings> {
   const known = Object.entries(defaultSettings).filter(([key, start]) =>

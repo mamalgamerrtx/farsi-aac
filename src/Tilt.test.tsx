@@ -54,7 +54,7 @@ it('does nothing until it is turned on, and then deletes one word', async () => 
   await openSwitches()
   expect(tiltSwitch().getAttribute('aria-checked')).toBe('false')
   await userEvent.click(tiltSwitch())
-  await click('خونه')
+  await click('گویا')
   tilt()
   expect(message()).toBe('من')
   tilt()
@@ -146,7 +146,7 @@ it('has a place to try it that shows the angle and leaves the message alone', as
   shake()
   expect(screen.getByText(/همه‌ی پیام پاک می‌شد/)).toBeDefined()
   await userEvent.click(screen.getByRole('radio', { name: 'محکم' }))
-  await click('خونه')
+  await click('گویا')
   expect(message()).toBe('من')
 })
 

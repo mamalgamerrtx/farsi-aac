@@ -179,6 +179,6 @@ it('leads to her from the notice when she isn’t on the device, and downloads n
   expect(button(/دانلود، حدود/)).toBeDefined()
   expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
   // The message is still there afterwards.
-  await click('خونه')
+  await click('گویا')
   expect(button('بگو')).toBeDefined()
 })

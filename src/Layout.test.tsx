@@ -15,9 +15,9 @@ const click = async (...names: string[]) => {
 const isAfter = (one: Element, other: Element) => !!(other.compareDocumentPosition(one) & Node.DOCUMENT_POSITION_FOLLOWING)
 const words = () => [...document.querySelectorAll('.message .box')].map((each) => each.textContent)
 
-it('has what is always there first, then the words, the message and the steps', () => {
+it('has the wide button first, then the words, the message, what is always there, the steps and the three parts', () => {
   render(<App />)
-  const order = [button('نه'), onBoard('من'), onBoard('آدم‌های دیگه'), screen.getByRole('textbox'), button('کیبورد'), button('تنظیمات'), onBoard('کی؟')]
+  const order = [onBoard('آدم‌های دیگه'), onBoard('کارت تازه بساز'), onBoard('من'), screen.getByRole('textbox'), button('کیبورد'), button('نه'), onBoard('کی؟'), button('حس من'), button('تنظیمات')]
   for (const [i, each] of order.entries()) if (i > 0) expect(isAfter(each, order[i - 1]!)).toBe(true)
 })
 
@@ -31,6 +31,8 @@ it('keeps the steps in sight beside the forms and the history, and one press lea
   // Nobody needs them while writing or in the settings.
   await userEvent.click(button('کیبورد'))
   expect(screen.queryByRole('navigation', { name: 'قدم‌ها' })).toBeNull()
+  expect(screen.queryByRole('navigation', { name: 'بخش‌های برنامه' })).toBeNull()
+  await userEvent.click(button('بستن'))
   await userEvent.click(button('تنظیمات'))
   expect(screen.queryByRole('navigation', { name: 'قدم‌ها' })).toBeNull()
 })
@@ -60,32 +62,31 @@ it('lets a trembling finger press twice when something else has moved to that pl
   // Somewhere else, it is a press like any other.
   at(button('س'), 300, 600)
   expect(words()).toEqual(['س'])
-  // «خونه» comes to where the settings were opened.
-  at(button('تنظیمات'), 40, 750)
-  at(button('خونه'), 40, 760)
-  expect(button('خونه')).toBeDefined()
-  at(button('خونه'), 40, 820)
+  at(button('بستن'), 40, 740)
+  // The list of the settings comes to where the board was.
+  at(button('تنظیمات'), 40, 500)
+  at(button('درباره'), 42, 502)
+  expect(screen.getByRole('main', { name: 'تنظیمات' })).toBeDefined()
+  at(button('گویا'), 200, 750)
   // «نه» is never held back.
-  at(button('نه'), 40, 820)
+  at(button('نه'), 200, 750)
   expect(words()).toEqual(['س', 'نه'])
 })
 
-it('has the settings in the corner beside the history, with or without a message', async () => {
+it('has the forms and the delete buttons only with a message, and what can come back in the place of «بگو»', async () => {
   forgetAll()
   render(<App />)
-  const row = () => [...document.querySelectorAll('.tools button')].map((each) => each.getAttribute('aria-label') ?? each.textContent)
+  const names = (selector: string) => [...document.querySelectorAll(selector)].map((each) => each.getAttribute('aria-label') ?? each.textContent)
+  const row = () => names('.tools button')
+  const beside = () => names('.message-bar > .speak, .write-box button')
   // Nothing is kept yet, so there is no history.
-  expect(row()).toEqual(['تنظیمات'])
+  expect([row(), beside()]).toEqual([[], ['کیبورد']])
   await click('من', 'چیکار؟', 'می‌خوام')
-  expect(row()).toEqual(['نمی‌خوام', 'شکل‌های دیگه', 'یکی یکی پاک کن', 'همه رو پاک کن', 'تنظیمات'])
+  expect(row()).toEqual(['نمی‌خوام', 'شکل‌های دیگه', 'یکی یکی پاک کن', 'همه رو پاک کن'])
+  expect(beside()).toEqual(['کیبورد', 'بگو'])
   await userEvent.click(button('همه رو پاک کن'))
-  expect(row()).toEqual(['برگردوندن پیام', 'تاریخچه', 'تنظیمات'])
-  await userEvent.click(button('تاریخچه'))
-  expect(row()).toEqual(['بستن', 'تنظیمات'])
-  await userEvent.click(button('تنظیمات'))
-  expect(screen.getByRole('main', { name: 'تنظیمات' })).toBeDefined()
-  await userEvent.click(button('خونه'))
-  expect(onBoard('من')).toBeDefined()
+  expect(row()).toEqual([])
+  expect(beside()).toEqual(['تاریخچه', 'کیبورد', 'برگردوندن پیام'])
 })
 
 it('doesn’t open the history with one press too many on a delete button', () => {
@@ -102,11 +103,13 @@ it('goes up above the phone’s own keyboard, and down again when it closes', as
   vi.stubGlobal('scrollTo', vi.fn())
   render(<App />)
   const bar = document.querySelector<HTMLElement>('.message-bar')!
+  // «نه» and the others stand under the message, and go up with it.
+  const five = document.querySelector<HTMLElement>('.always')!
   let lift = 0
-  const read = () => (lift = parseFloat(bar.style.getPropertyValue('--lift')) || 0)
+  const read = () => (lift = parseFloat(bar.parentElement!.style.getPropertyValue('--lift')) || 0)
   // Like a browser, `offsetTop` has the lift in it.
-  Object.defineProperty(bar, 'offsetHeight', { value: 112 })
-  Object.defineProperty(bar, 'offsetTop', { get: () => 664 - read() })
+  Object.defineProperty(five, 'offsetHeight', { value: 56 })
+  Object.defineProperty(five, 'offsetTop', { get: () => 720 - read() })
   const see = (height: number, offsetTop = 0) => {
     Object.assign(sight, { height, offsetTop })
     sight.dispatchEvent(new Event('resize'))
@@ -117,14 +120,14 @@ it('goes up above the phone’s own keyboard, and down again when it closes', as
   see(844)
   await userEvent.click(screen.getByRole('textbox'))
   expect(see(508)).toBe(776 + 8 - 508)
-  expect(bar.hasAttribute('data-lifted')).toBe(true)
+  expect([bar, five].map((each) => each.hasAttribute('data-lifted'))).toEqual([true, true])
   // An iPhone slides the page too, and its keyboard changes its height.
   expect(see(508, 100)).toBe(776 + 8 - 608)
   expect(see(460)).toBe(776 + 8 - 460)
   // It comes down with the press on a word, also when the iPhone still tells the old height.
   await click('من')
   expect(read()).toBe(0)
-  expect(bar.hasAttribute('data-lifted')).toBe(false)
+  expect([bar, five].map((each) => each.hasAttribute('data-lifted'))).toEqual([false, false])
   expect(see(820)).toBe(0)
   expect(lift).toBe(0)
 })

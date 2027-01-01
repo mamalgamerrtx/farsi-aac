@@ -19,8 +19,11 @@ To try it on a phone on the same Wi-Fi, run `npm run dev -- --host` and open the
 
 ## The board
 
-- **Within reach:** what a person presses all the time is at the bottom, where a thumb is: the words, then the message with its buttons, and «کی؟» to «جمله‌ها» at the very bottom. «نه», «آره», «بسه», «کمک» and «فوری» are at the top. A phone on its side has them in a column, because it has no height for one more row.
-- **«تنظیمات»** is always in the same corner, at the left end of the row under the message, with «تاریخچه» on its right. While there is a message, a phone has room only for its icon.
+- **Three parts:** «حس من», «گویا» and «تنظیمات» are at the very bottom, in every part. «گویا» is the board and where the app opens. Each part is as it was when the person comes back. A second press on the part that is open leads to where it starts.
+- **Within reach:** what a person presses all the time is at the bottom, where a thumb is. From the top: the wide button with its plus, the words, the message with its buttons, «نه», «آره», «بسه», «کمک» and «فوری», then «کی؟» to «جمله‌ها». The buttons for a message come over it, so nothing under it ever moves. A phone on its side has the five and the three parts in columns, because it has no height for more rows.
+- **Room at the sides:** nothing touches the edge of the screen. The space is `--side` in `src/styles.css`, and the page, the menus and the windows all use it.
+- **The wide button** over the words leads to the rest: «آدم‌های دیگه», «کارت‌های من» and «کارهای دیگه». In «جمله‌ها» it is the filter. The plus beside it makes a card, or a sentence in «جمله‌ها».
+- **The filter of «جمله‌ها»** shows one of seven groups, or «جمله‌های من». It is gone when the person leaves the step, so a forgotten filter never hides a phrase. The groups and their names are in `src/data/phraseFilters.ts`.
 - **Steps:** «کی؟», «چی؟ / کجا؟», «چیکار؟» and «جمله‌ها». A word moves on to the next step. Any step can be pressed at any time or skipped, «یکی یکی پاک کن» goes back to the step of the deleted word, and settings can turn the moving off.
 - **The way back:** while a category is open, the button of its step says «برگشت» and leads back to where the step starts. «آدم‌های دیگه» leaves out the six people that «کی؟» starts with. The same category under «چی؟ / کجا؟» has them all, because «با من» is made there.
 - **White speaks, color opens.** Every white button says something. Every colored button opens a category or a page. What is always there is the exception: «نه» is red, «آره» is green, «بسه» is yellow, «کمک» is blue, and all four speak.
@@ -30,10 +33,10 @@ To try it on a phone on the same Wi-Fi, run `npm run dev -- --host` and open the
 - **Arrow keys** move between the buttons by where they are on the screen, and Enter presses one.
 - **Dark mode:** one button with a sun and a moon, only in «تنظیمات» and its pages. The one that is on is lit, the sun in orange, and a press anywhere on it changes to the other. Dark is dim and soft rather than black and white, and the device remembers it.
 - **Fading:** what appears or changes fades in, and what goes fades out, for 0.18 seconds. That is `--fade` in `src/styles.css`. Nothing moves, a press never waits, and it is off for someone who turned motion off on their device.
-- **Always there on the board:** «نه», «آره», «بسه» and «کمک» speak at once from every step. «فوری» opens a list downward, over the board, with pain, the bathroom, a break and more, which also speak at once. It stays open, so that a second quick press doesn't land on a word behind it. A press outside, Escape or «فوری» itself closes it. The settings have only «خونه», at the bottom, which leads back to the board. The message and the steps are not there either: nobody writes a message in them.
+- **Always there on the board:** «نه», «آره», «بسه» and «کمک» speak at once from every step. «فوری» opens a list over the board, with pain, the bathroom, a break and more, which also speak at once. It stays open, so that a second quick press doesn't land on a word behind it. A press outside, Escape or «فوری» itself closes it. They are only in «گویا». «حس من» and the settings don't have them, nor the message and the steps.
 - **The message is a text box.** Pressing it opens the device's own keyboard, and pressing anywhere else closes it. A word card still takes one press. What is typed becomes a box for each word. The app's own Farsi keyboard, for devices without one, opens and closes with the button in the corner of the box, and closing it leads back to where the person was. Only one of the two is open at a time.
 - **A keyboard pushes the message up.** The app's own keyboard takes the bottom of the screen, and the message stands right above it. A phone's own keyboard lies over the page without moving anything, so `src/lib/useAboveKeyboard.ts` keeps the message above it, over the words. When the keyboard closes, the message goes back down.
-- **What opens also closes:** «شکل‌های دیگه» and «تاریخچه» turn into «بستن», in the same place. The steps stay in sight beside them, and one press there leads back to the words.
+- **What opens also closes:** «شکل‌های دیگه» and the clock of «تاریخچه» turn into «بستن», in the same place. The steps stay in sight beside them, and one press there leads back to the words.
 - **Two presses of one finger:** when a press moves something else to that place, a second press there within 0.4 seconds does nothing. «نه», «آره», «بسه», «کمک» and «فوری» are never held back. It is `isSecondOfOne` in `src/App.tsx`.
 
 ## The first visit and the guide
@@ -42,7 +45,7 @@ The first page asks one thing, in Farsi: «من تازه‌واردم» or «ق�
 
 - **«قبلاً اینجا بودم»** goes straight to the board. There is no login, so it only skips the guide. It can't bring buttons or history from another device.
 - **«من تازه‌واردم»** starts the guide. It runs on the real board: a short sentence at the top, a ring around the button to press, and everything else dim. Doing the step goes on by itself, and so does «بعدی». «قبلی» goes back, and «رد کن» leaves at any moment.
-- **Scrolling** is a step of its own, with an arrow that shows the way. So is the row that is always there: an arrow points at it, and one press there goes on.
+- **Scrolling** is a step of its own, with an arrow that shows the way. So is the row that is always there: an arrow points at it, and one press there goes on. «حس من» has a step too. A press there only goes on, and the guide stays on the board.
 - **The end** is a page with a welcome and a button to the YouTube channel. Its address is `channel` in `src/lib/guide.ts`.
 - **Phone or computer:** a device with a mouse or trackpad also learns the keys: Space, Backspace, Escape, the arrows and Enter. This goes by the device, not the width of the window.
 - **Always heard:** «نه», «آره», «بسه», «کمک» and «فوری» speak during the guide too.
@@ -94,6 +97,20 @@ Two switches in «تنظیمات بیشتر» › «حرف زدن», both off at
 - **Escape** closes a window or the settings. With nothing open, it clears the message, and «برگردوندن پیام» brings it back.
 - **Hold Space** when the message has a verb, and its forms open in a wheel: the forms inside, the people outside. Point with the mouse or the arrow keys and let go to choose. The form that the verb has now makes room for «معمولی», the way back. Letting go in the middle, or Escape, changes nothing. «شکل‌های دیگه» has the same choices without holding a key. A short press of Space still presses a button, and in a text box Space is a space.
 
+## «حس من»
+
+It helps someone who finds it hard to name a feeling (alexithymia). Every question can be skipped with «نمی‌دونم» or «رد کن», and not knowing is an answer too.
+
+1. **«الان حست چیه؟»** has four groups: a good or a bad feeling, with much or little energy.
+2. **«کدوم حس؟»** is a map of 34 feelings in bubbles, in the colors of the groups. A press says one and shows what it means. Dragging looks around without a sound. The four dots in the corner lead to a group without dragging.
+3. **«چقدر انرژی داری؟»** and **«بدنت چطوره؟»** add to the feeling.
+4. **The result** is a sentence like «من مضطرب هستم», with the energy and the body. «بگو» says it, «بذار توی پیام» takes it to the board, and «الان چی می‌خوام؟» has phrases for what may help.
+
+- **Who doesn't know** answers energy and body first and gets six words that may fit. «همه‌ی حس‌ها» has all of them.
+- **«تاریخچه»** there has the feelings that were found, newest first, with the time. Every time someone gets to the result is one entry, and going back to change an answer changes that entry. It isn't in the history of messages, because it is more private. It has no scores and no charts.
+- **Our own guess:** which feeling is in which group, what it means and which signs of the body go with it are in `src/data/feelings.ts`. No therapist has looked at it yet. The idea of the four groups and the bubbles comes from the app How We Feel. The words, the pictures and the look are this app's own.
+- **Without a clip,** the energy or the body is left out when it is said, and a line says so. Each is a sentence of its own, so the rest still means the same.
+
 ## Farsi and English menus
 
 At the top of «تنظیمات», beside the sun and the moon, a line reminds people who hear nothing to check the silent mode.
@@ -102,11 +119,11 @@ The two buttons beside the title of «تنظیمات» change the language of ev
 
 ## The history
 
-«تاریخچه» is on the main screen, across from «برگردوندن پیام», when the message is empty and something was kept. Messages from before the history was turned off can still be deleted there.
+«تاریخچه» is the clock in the text box, when the message is empty and something was kept. «برگردوندن پیام» is the arrow beside the box, where «بگو» is when there is a message. Messages from before the history was turned off can still be deleted there.
 
 - **What goes in:** a message goes in when «بگو» says it, and when it leaves the screen, by «همه رو پاک کن» or word by word. «نه», «آره», «بسه», «کمک» and the urgent words go in as they are pressed. Words said one by one are kept as the message they made. The words of a mistake that was corrected on the way are not kept.
 - **What it shows:** the newest first, by day, with the time and whether the message was said as a whole («گفته شد») or only written («نوشته شد»). The white button says it again. «بذار توی پیام» puts it in the message, where it can be changed.
-- **Private speech:** it is saved in this browser only, with no password, so anyone who opens the board on this device can read it. «پاک کردن» deletes one message or all of them, and «برگردوندن پیام» forgets them too. «تنظیمات بیشتر» › «حرف زدن» has a switch that stops it from keeping new ones.
+- **Private speech:** it is saved in this browser only, with no password, so anyone who opens the board on this device can read it. «پاک کردن» deletes one message or all of them, and «برگردوندن پیام» forgets them too. «تنظیمات بیشتر» › «حرف زدن» has a switch that stops it from keeping new ones, and new feelings too.
 - **Limits:** the newest 2,000 messages. That is a number in `src/lib/history.ts`, chosen so that the person's own buttons, which share the same 5 MB, always have room. A backup has the history only when the person asks for it. There is no sync between devices.
 
 ## Without internet
@@ -137,7 +154,7 @@ All of them have the whole address of the site in them, because chat apps and se
 
 «تنظیمات» › «پشتیبان» puts everything a person made in one file, and brings it back on the same device or another one. Nothing is sent anywhere.
 
-- **What goes in:** cards, photos, recordings, the name and the settings. The history goes in only when its switch is on, because it is private speech. The message on the screen and the downloaded voices stay out.
+- **What goes in:** cards, photos, recordings, the name and the settings. The history goes in only when its switch is on, with the feelings, because it is private speech. The message on the screen and the downloaded voices stay out.
 - **The file has no password.** Anyone who has it can see the photos and hear the recordings, and the app says so.
 - **Saving it takes two presses:** one makes the file, one saves it. A phone opens its share sheet only right after a tap. On an iPhone that sheet has "Save to Files". Other devices download the file.
 - **Bringing it back only adds.** First the app says what will happen. What is on the device stays: a card that is different in the file comes as a second card, another name stays, and the settings change only if the switch for them is on. The same file twice adds nothing the second time.
@@ -151,7 +168,7 @@ All of them have the whole address of the site in them, because chat apps and se
 
 Everything here is saved in the person's own browser and sent nowhere. It is all under «تنظیمات».
 
-- **Own cards:** a text, and if you like a photo or one of the board's drawings, a longer sentence to say, and a recording. If there is a message, it can become a card as it is. New cards go to «کارت‌های من», or to a category of your choice, after its own words.
+- **Own cards:** a text, and if you like a photo or one of the board's drawings, a longer sentence to say, and a recording. If there is a message, it can become a card as it is. Every new card asks «توی کدوم بخش بره؟» first, and nothing is chosen for the person. In «جمله‌ها» it asks for the group. A sentence is in its group and in «جمله‌های من».
 - **Name:** «تنظیمات» › «کارت‌های من» has it, under «کارت تازه بساز», and so does the category «کارت‌های من» on the board while it is empty. «من … هستم» says it. «از فهرست اسم‌ها انتخاب کن» has 241 common first names, and typing shows up to three that fit, also when they are written a little differently or in English letters. A name from the list is said in the board's own voice once its clip is made. Any other name can be typed and recorded, as before.
 - **Mana:** once she is on the device, she says every sentence with a word that has no clip. Also, «با صدای مانا بساز», beside the recorder, makes the sound of a name or a card on the device. It is only there when the board's own voice has no clip for the text. The first press asks before it downloads her, about 40 MB. If she reads a word wrong, «درست نخوند؟» takes vowel marks for the reading only.
 - **Recording:** while it records, an arrow points at «تموم شد», the one button that ends it. «ذخیره» waits until then, so a recording is never lost.
@@ -232,11 +249,14 @@ All three say that their numbers are from Iran's civil registry. The registry's 
 | `src/data/words.json` | Every word, phrase, position and verb form |
 | `src/data/names.json` | The first names to pick from. Each line is one name, so a name is easy to correct, add or take out. `also` holds other spellings. Keep the `id` when you correct one |
 | `src/data/categories.ts` | The steps, the categories and their colors, and what each one shows |
+| `src/data/phraseFilters.ts` | The filters of «جمله‌ها», and which phrases are in each |
+| `src/data/feelings.ts`, `src/data/answers.ts` | The feelings with their groups and meanings, and the answers about energy and body |
+| `src/components/Feelings.tsx`, `src/components/Bubbles.tsx`, `src/lib/bubbleMap.ts` | «حس من», its bubbles, and where each bubble is |
 | `src/data/pictures.json` | Which picture goes with which word |
 | `src/data/board.ts` | Loads both files and gives them types |
 | `src/lib/grammar.ts` | Picks the verb form, and what the verb forms do |
 | `src/lib/message.ts` | Add, change, delete, clear and bring back |
-| `src/lib/history.ts` | What was said and written, and when |
+| `src/lib/history.ts` | What was said and written, and when, and the feelings from before |
 | `src/lib/social.ts` | The channel's pages on YouTube, Instagram, TikTok and Telegram, for the icons at the top of «تنظیمات». Each opens in a new tab. `contact` is how to reach the admin, in «درباره» |
 | `src/lib/guide.ts` | The steps of the guide, and when the first page shows |
 | `src/lib/arrows.ts` | Moves between buttons with the arrow keys |
@@ -274,7 +294,7 @@ All three say that their numbers are from Iran's civil registry. The registry's 
 
 **Correct a word.** Edit `label` (what the button shows) and `spoken` (what the voice says) in `words.json`. For a verb, also edit its forms under `verbs`. Don't change positions in `words.json` later: the pages follow them, and people remember where a button is. Don't put new words in columns 6 to 10 of a folder either: people's own buttons are saved there.
 
-**Add a category.** Give it a page under `folders` in `words.json`, with a `position` that no other page has (row 9 is free for that, because the board doesn't use it), and its words the name of that page as `folder`. Then add it to `categories` and `whatCategories` in `categories.ts`, with a hue that no other one has. Put it right before «کارت‌های من», so that the others stay where people know them, and check the page of «چی؟ / کجا؟» on a small phone.
+**Add a category.** Give it a page under `folders` in `words.json`, with a `position` that no other page has (row 9 is free for that, because the board doesn't use it), and its words the name of that page as `folder`. Then add it to `categories` and `whatCategories` in `categories.ts`, with a hue that no other one has. Put it last, so that the others stay where people know them, and check the page of «چی؟ / کجا؟» on a small phone.
 
 **Change a picture.** Put an SVG in `public/symbols/` and name it in `pictures.json`. Besides `file`, a word can have a `glyph` (a big character) or a `swatch` (a color). With no entry, the button shows only the word, which is better than a misleading picture. The entries that start with `urgent-` are for «فوری» only.
 
@@ -284,7 +304,7 @@ A verb button shows the "I" form. When it is pressed, the app picks a form:
 
 1. **Person:** the last pronoun since the last verb. A pronoun after a preposition («با تو») or before «رو» isn't doing the action, so it is skipped. With no pronoun, it's "I".
 2. **After «می‌خوام» and similar words:** the next verb takes the form that follows them, and keeps the same person: «تو می‌خوای بری». The list is `layout.verb_rules.that_form_after` in `words.json`. «چون» and «ولی» end this. So does the same verb again, or a pronoun for the same person, because that is a new sentence: «من بیرون می‌خوام من جای ساکت می‌خوام». Someone else can still be part of it: «می‌خوام تو بری».
-3. **By hand:** hold a verb on a phone. Or use the two buttons under the message: the first turns the last verb into its opposite, and «شکل‌های دیگه» has the normal form, the past, after "want", telling someone, and other people.
+3. **By hand:** hold a verb on a phone. Or use the two buttons over the message: the first turns the last verb into its opposite, and «شکل‌های دیگه» has the normal form, the past, after "want", telling someone, and other people.
 
 The app never reorders what the person pressed.
 

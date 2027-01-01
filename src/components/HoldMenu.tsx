@@ -43,9 +43,9 @@ export function placeBeside(word: Box, menu: { width: number; height: number }, 
   return { top, left: Math.max(room.left, Math.min(middle, room.right - menu.width)) }
 }
 
-/** All of the screen but the row that is always there, which someone may need right now. In the settings it is at the bottom, and on a phone on its side it is a column. */
-export function roomBeside(app: Box, row: Box): Box {
-  const room = { top: app.top + gap, bottom: app.bottom - gap, left: app.left + gap, right: app.right - gap }
+/** All of the screen but the row that is always there, which someone may need right now. In the settings that is the tabs. On a phone on its side it is a column. */
+export function roomBeside(app: Box, row: Box, side = gap): Box {
+  const room = { top: app.top + side, bottom: app.bottom - side, left: app.left + side, right: app.right - side }
   if (row.right - row.left > row.bottom - row.top) {
     return row.top - app.top < app.bottom - row.bottom ? { ...room, top: row.bottom + gap } : { ...room, bottom: row.top - gap }
   }
@@ -70,7 +70,9 @@ export function HoldMenu({ held: { token, at, spot }, polite, onChoose, onClose 
     const own = menu.current!
     const place = () => {
       const app = own.closest('.app')!
-      const room = roomBeside(app.getBoundingClientRect(), app.querySelector('.always')!.getBoundingClientRect())
+      // As far from the sides of the screen as everything else is.
+      const side = parseFloat(getComputedStyle(app).getPropertyValue('--side')) || gap
+      const room = roomBeside(app.getBoundingClientRect(), app.querySelector('.always, .tabs')!.getBoundingClientRect(), side)
       own.style.maxHeight = `${room.bottom - room.top}px`
       own.style.maxWidth = `${room.right - room.left}px`
       const { top, left } = placeBeside(spot.getBoundingClientRect(), own.getBoundingClientRect(), room)

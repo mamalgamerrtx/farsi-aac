@@ -15,8 +15,10 @@ const words: Record<'phone' | 'wide', Record<ButtonSize, Shape>> = {
 const phrases: Record<ButtonSize, Shape> = {
   normal: { columns: 2, rows: 5 }, large: { columns: 2, rows: 4 }, largest: { columns: 1, rows: 4 },
 }
-export const shapeOf = (size: ButtonSize, isPhone: boolean, forPhrases = false) =>
-  forPhrases ? phrases[size] : words[isPhone ? 'phone' : 'wide'][size]
+/** A phone on its side is wide and low. Five rows would be too thin to read there. */
+const lowPhrases = (size: ButtonSize, isPhone: boolean): Shape => ({ columns: size === 'largest' ? 2 : 3, rows: isPhone ? 2 : 3 })
+export const shapeOf = (size: ButtonSize, isPhone: boolean, forPhrases = false, isLow = false) =>
+  forPhrases ? (isLow ? lowPhrases(size, isPhone) : phrases[size]) : words[isPhone ? 'phone' : 'wide'][size]
 
 /** An empty slot stays empty until a new button goes there, so the others keep their places. */
 export type Slot = { item: Item } | { button: PersonalButton } | undefined
@@ -29,8 +31,12 @@ const isAt = (page: string, row: number, column: number) => (button: PersonalBut
   button.page === page && button.place.row === row && button.place.column_from_right === column
 
 /** The words of a category, then the person's own buttons in it. */
-export function pagesOf({ parts, pages }: Category, { columns, rows }: Shape, buttons: PersonalButton[]): Slot[][] {
+export function pagesOf({ parts, pages, ownGroup }: Category, { columns, rows }: Shape, buttons: PersonalButton[]): Slot[][] {
   const size = columns * rows
+  if (ownGroup) {
+    const ofGroup = buttons.filter((button) => pages.includes(button.page) && button.group === ownGroup)
+    return cut<Slot>([...parts.flat().map((item) => ({ item })), ...ofGroup.map((button) => ({ button }))], size)
+  }
   const own = pages.map((page) => {
     const slots: Slot[] = freePlaces(page, []).map(({ row, column_from_right }) => {
       const button = buttons.find(isAt(page, row, column_from_right))

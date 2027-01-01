@@ -2,7 +2,7 @@
 // problem halfway nothing has changed.
 import { categories, categoryOfPage, mine } from '../data/categories'
 import { BackupError, type Backup, type Progress } from './backup'
-import { addToHistory, getHistory, newToHistory, reloadHistory, type Said } from './history'
+import { addToHistory, getHistory, newToHistory, pastFeelings, reloadHistory, type Said } from './history'
 import { askToKeep, deleteMedia, putMedia } from './media'
 import { nextPlace } from './pages'
 import {
@@ -26,6 +26,7 @@ export interface Plan {
   /** There is another name here, and it stays. */
   keepsName: boolean
   history: Said[]
+  feelings: Said[]
   /** Which photos and recordings to save, and under which key. */
   media: { from: string; to: string }[]
 }
@@ -60,7 +61,7 @@ function placeFor({ page, place }: PersonalButton, buttons: PersonalButton[]) {
 const newKey = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`
 
 /** What bringing it back would do. Changes nothing. */
-export function planOf(backup: Backup, personal: Personal = getPersonal(), history: Said[] = getHistory()): Plan {
+export function planOf(backup: Backup, personal: Personal = getPersonal(), history: Said[] = getHistory(), feelings: Said[] = pastFeelings.get()): Plan {
   const here = new Map(personal.buttons.map((button) => [button.id, button]))
   const all = [...personal.buttons]
   const add: PersonalButton[] = []
@@ -116,6 +117,7 @@ export function planOf(backup: Backup, personal: Personal = getPersonal(), histo
     name,
     keepsName: !!backup.name && !!mineNow && mineNow.text !== backup.name.text,
     history: newToHistory(history, backup.history ?? []),
+    feelings: newToHistory(feelings, backup.feelings ?? []),
     media,
   }
 }
@@ -142,6 +144,7 @@ export async function bringBack(backup: Backup, onProgress: Progress = () => {})
   await tidyAfterStop(0)
   reloadPersonal()
   reloadHistory()
+  pastFeelings.reload()
   const before = getPersonal()
   const plan = planOf(backup)
   if (!write(startedKey, { at: Date.now(), keys: plan.media.map(({ to }) => to) })) throw new BackupError('full')
@@ -164,7 +167,12 @@ export async function bringBack(backup: Backup, onProgress: Progress = () => {})
       buttons: [...personal.buttons, ...plan.add],
     }))
     if (!saved) throw new BackupError('full')
-    if (plan.history.length > 0 && !addToHistory(plan.history)) {
+    const feelingsBefore = pastFeelings.get()
+    if (
+      (plan.feelings.length > 0 && !pastFeelings.addAll(plan.feelings)) ||
+      (plan.history.length > 0 && !addToHistory(plan.history))
+    ) {
+      if (pastFeelings.get() !== feelingsBefore) pastFeelings.put(feelingsBefore)
       changePersonal(() => before)
       throw new BackupError('full')
     }

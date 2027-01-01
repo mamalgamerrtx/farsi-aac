@@ -380,7 +380,7 @@ it('has a speed for every hand, with a card to try it on', () => {
   fireEvent.click(screen.getByRole('radio', { name: 'خاموش' }))
   expect(within(screen.getByRole('main')).queryByRole('button', { name: 'می‌رم' })).toBeNull()
   expect(JSON.parse(localStorage.getItem('farsi-aac:settings')!).hold).toBe('off')
-  click('خونه')
+  click('گویا')
   expect(message()).toBe('')
 })
 
@@ -412,14 +412,14 @@ it('lets the person choose between holding and tapping, and shows the speed only
   expect(saved().opensForms).toBe('tap')
   choose('نگه داشتن')
   expect(saved()).toMatchObject({ opensForms: 'hold', hold: 'normal' })
-  fireEvent.click(screen.getByRole('button', { name: 'خونه' }))
+  fireEvent.click(screen.getByRole('button', { name: 'گویا' }))
   expect(message()).toBe('')
 })
 
 it('stays clear of what is always there, at the top or in a column at the side', () => {
   const app = { top: 0, bottom: 568, left: 0, right: 320 }
   expect(roomBeside(app, { top: 8, bottom: 64, left: 8, right: 312 })).toEqual({ top: 72, bottom: 560, left: 8, right: 312 })
-  // «خونه» in the settings, where a card to try it is.
+  // The three parts in the settings, where a card to try it is.
   expect(roomBeside(app, { top: 504, bottom: 560, left: 8, right: 312 })).toEqual({ top: 8, bottom: 496, left: 8, right: 312 })
   const onItsSide = { top: 0, bottom: 390, left: 0, right: 844 }
   expect(roomBeside(onItsSide, { top: 58, bottom: 382, left: 6, right: 98 })).toEqual({ top: 8, bottom: 382, left: 106, right: 836 })

@@ -15,19 +15,25 @@ export function useAboveKeyboard(bar: RefObject<HTMLElement | null>, input: RefO
     const element = bar.current
     if (!sight || !element) return
     let lift = 0
+    /** «نه» and the others stand under the message and go up with it. On a phone on its side they are a column, which stays. */
+    const last = () => {
+      const row = element.parentElement?.querySelector<HTMLElement>(':scope > .always')
+      return row && getComputedStyle(row).flexDirection !== 'column' ? row : element
+    }
     // By the focus, not only by the height: an iPhone can go on giving a wrong height after its keyboard has closed.
     let writing = false
 
     const place = () => {
       // Where it is without a keyboard. `offsetTop` has the lift in it.
-      const bottom = document.body.getBoundingClientRect().top + element.offsetTop + element.offsetHeight + lift
+      const lowest = last()
+      const bottom = document.body.getBoundingClientRect().top + lowest.offsetTop + lowest.offsetHeight + lift
       // Someone who has zoomed in also sees less of the page, without a keyboard.
       const isZoomed = sight.scale > 1.05
       const next = writing && !isZoomed ? Math.max(0, Math.round(bottom + gap - sight.offsetTop - sight.height)) : 0
       if (next === lift) return
       lift = next
-      element.style.setProperty('--lift', `${lift}px`)
-      element.toggleAttribute('data-lifted', lift > 0)
+      element.parentElement!.style.setProperty('--lift', `${lift}px`)
+      for (const each of new Set([element, lowest])) each.toggleAttribute('data-lifted', lift > 0)
     }
     const onResize = () => {
       // An iPhone also slides the page up to show the text box. That isn't needed, and «نه» would go out of sight.

@@ -4,6 +4,7 @@ import { AboutPanel } from './components/AboutPanel'
 import { AddDialog, blankButton } from './components/AddDialog'
 import { BackupPanel } from './components/BackupPanel'
 import { ButtonDialog } from './components/ButtonDialog'
+import { backInFeel, Feelings, startOfFeel } from './components/Feelings'
 import { GuideBar } from './components/GuideBar'
 import { GuideEnd } from './components/GuideEnd'
 import { HoldMenu, type Held } from './components/HoldMenu'
@@ -21,21 +22,23 @@ import { MyCards, Panel, VerbForms } from './components/Panels'
 import { SettingsPanel } from './components/SettingsPanel'
 import { Social } from './components/Social'
 import { StepBand, Steps, topOf, type Place } from './components/Steps'
+import { Tabs, type Tab } from './components/Tabs'
 import { Urgent } from './components/Urgent'
 import { Welcome } from './components/Welcome'
 import { Wheel } from './components/Wheel'
 import { findItem, type Item } from './data/board'
 import { staysAfter, type Step } from './data/categories'
+import { unsure } from './data/feelings'
 import { attention } from './lib/clips'
 import { lastVerbIndex, newToken, textToken, typed, type Token, type VerbToken } from './lib/grammar'
 import { alwaysOpen, guideSteps, hasKeys, isFirstVisit, setWelcomed, writes, type Guide } from './lib/guide'
-import { notHeard, remember, saidText, useHistory } from './lib/history'
+import { notHeard, remember, rememberFeeling, saidText, useHistory } from './lib/history'
 import { emptyMessage, leaving, messageReducer, typedText, type MessageAction, type MessageState } from './lib/message'
 import { nameButton, nameSentence, showItem, spokenText, usePersonal, type PersonalButton } from './lib/personal'
 import { chime, prepare } from './lib/player'
 import { popWords, wordsIn } from './lib/pop'
 import {
-  findFarsiVoice, isLongWait, onVoicesChanged, onWait, prepareMessage, prepareToken, speakAttention, speakMessage, stopSpeaking,
+  findFarsiVoice, isLongWait, onVoicesChanged, onWait, prepareMessage, prepareToken, speakAttention, speakFeeling, speakMessage, stopSpeaking,
   stopWaiting, type Problem,
 } from './lib/speech'
 import { unreadable, useMana } from './lib/mana'
@@ -59,7 +62,7 @@ function noticeFor(problem: Problem, t: Texts): string {
 type OpenPanel = 'history' | 'forms' | 'menu' | 'keyboard' | 'cards' | 'offline' | 'backup' | 'settings' | 'about'
 const settingsPages: (OpenPanel | undefined)[] = ['menu', 'cards', 'offline', 'backup', 'settings', 'about']
 /** The window that is open over everything. */
-type OpenWindow = { window: 'name' } | { window: 'add' } | { window: 'button'; button: PersonalButton; isNew: boolean }
+type OpenWindow = { window: 'name' } | { window: 'add'; section?: string } | { window: 'button'; button: PersonalButton; isNew: boolean; section?: string }
 
 /** After a word: its question is answered, so the next one comes. The last step stays open. */
 const nextStep: Partial<Record<Step, Step>> = { who: 'what', what: 'do' }
@@ -79,6 +82,9 @@ export function App() {
   const [place, setPlace] = useState<Place>(topOf('who'))
   const [panel, setPanel] = useState<OpenPanel>()
   /** The history opens from the board and from the settings, and goes back to where it was opened. */
+  /** «حس من» is open, instead of the board. What was answered there stays until it starts again or the app closes. */
+  const [feeling, setFeeling] = useState(false)
+  const [feel, setFeel] = useState(startOfFeel)
   /** What the app's own keyboard took the place of. */
   const [beforeKeys, setBeforeKeys] = useState<OpenPanel>()
   /** The list of «فوری» is open, over the board or over a panel. */
@@ -111,6 +117,7 @@ export function App() {
   const personal = usePersonal()
   const history = useHistory()
   const inSettings = settingsPages.includes(panel)
+  const inFeel = feeling && !inSettings
   const isPhone = useIsPhone()
   /** The text box of the message. While it has the focus, a phone shows its keyboard. */
   const input = useRef<HTMLInputElement>(null)
@@ -162,9 +169,9 @@ export function App() {
   }
 
   /** Speaks when the person asked to be heard, and says so when it can't. */
-  async function sayAloud(words: Token[], speech = speakMessage(words)) {
+  async function sayAloud(words: Token[], speech = speakMessage(words), isNew = true) {
     // Kept at once: the page can be closed before the sentence is over.
-    const id = keepsHistory && remember(words, true)
+    const id = keepsHistory && isNew && remember(words, true)
     const problem = await speech
     if (!problem) return
     showProblem(problem)
@@ -177,10 +184,10 @@ export function App() {
     setAside((before) => before + 1)
   }
 
-  async function read(words: Token[]) {
+  async function read(words: Token[], speech?: Promise<Problem | undefined>) {
     const mine = ++readings.current
     setReading(true)
-    await sayAloud(words)
+    await sayAloud(words, speech, !speech)
     if (mine !== readings.current) return
     setReading(false)
     setHeard((before) => before + 1)
@@ -233,6 +240,8 @@ export function App() {
 
   function pressWord(item: Item) {
     addWord(item)
+    // The card speaks like the others. Beside it there is a way to find the word.
+    if (item === unsure && !guide) setNotice(t.helpToFind)
     moveOn()
   }
 
@@ -282,7 +291,7 @@ export function App() {
   const motionChoice = { shake: settings.shake ? settings.shakeStrength : undefined, tilt: settings.tilt ? settings.tiltSize : undefined }
   const motion = useMotionAccess(usesMotion, () => setSettings((now) => ({ ...now, shake: false, tilt: false })))
   // Only while the message is on the screen with nothing over it, so nobody loses what they don't see.
-  const canLose = tokens.length > 0 && !page && !guide && !inSettings && !urgent && !held && !opened
+  const canLose = tokens.length > 0 && !page && !guide && !inSettings && !inFeel && !urgent && !held && !opened
   useFeel(usesMotion && canLose, motionChoice, motion.allowed, (felt) => {
     if (felt.kind === 'shake') return felt.weak ? undefined : shakeAway()
     if (felt.result === 'tilt') tiltAway()
@@ -359,18 +368,16 @@ export function App() {
 
   /** Where and when the last press was, and what was on the screen then. */
   const lastPress = useRef({ x: 0, y: 0, time: -Infinity, layout: '' })
-  /** Goes up when the last word is gone. «تاریخچه» comes to where the delete buttons were. */
+  /** Goes up when the first word comes and when the last one goes. «بگو» and the delete buttons come and go with them. */
   const emptied = useRef(0)
-  useLayoutEffect(() => {
-    if (tokens.length === 0) emptied.current++
-  }, [tokens.length === 0])
+  useLayoutEffect(() => void emptied.current++, [tokens.length === 0])
   /**
    * A trembling finger may press twice. When the first press has moved something else to that
    * place, as the keyboard does with the message, the second one was not meant for it.
    */
   function isSecondOfOne({ clientX: x, clientY: y, timeStamp: time, target }: Press) {
     const last = lastPress.current
-    const layout = `${panel} ${isLifted()} ${emptied.current}`
+    const layout = `${panel} ${isLifted()} ${emptied.current} ${inFeel} ${feel.trail.length}`
     // A press with a key has no place. «نه» and the others are never held back.
     const isSame = (x > 0 || y > 0) && layout !== last.layout && time - last.time < calmTime && Math.hypot(x - last.x, y - last.y) < 40
     if (isSame && !(target as Element).closest('.quick')) {
@@ -395,13 +402,24 @@ export function App() {
   const writeName = () => setOpened({ window: 'name' })
   const setLanguage = (language: Settings['language']) => setSettings({ ...settings, language })
   const toggleDark = () => setSettings({ ...settings, dark: !settings.dark })
-  const newButton = () => setOpened({ window: 'button', button: blankButton(), isNew: true })
-  const startNewButton = () => (tokens.length > 0 ? setOpened({ window: 'add' }) : newButton())
+  const newButton = (section?: string) => setOpened({ window: 'button', button: blankButton(section), isNew: true, section })
+  /** A new card. In «جمله‌ها» it is a sentence, so its section is known already. */
+  const startNewButton = (section?: string) => (tokens.length > 0 ? setOpened({ window: 'add', section }) : newButton(section))
 
-  function openSettings() {
-    // The last step of the guide: only there it can be pressed.
+  /** A press on the part that is open leads to where it starts. */
+  function openTab(tab: Tab) {
+    setUrgent(false)
+    // In the guide, each of them can only be pressed in its own step.
     if (guide) return nextInGuide()
-    openMenu()
+    if (tab === 'settings') return openMenu()
+    if (tab === 'feel' && inFeel) setFeel(startOfFeel)
+    setFeeling(tab === 'feel')
+    closePanel()
+  }
+
+  function feelingToMessage(tokens: Token[]) {
+    dispatch({ type: 'add', tokens })
+    setFeeling(false)
   }
 
   function choose(choice: MenuChoice) {
@@ -432,6 +450,7 @@ export function App() {
     }
     change({ type: 'replace', message: { ...emptyMessage, tokens: start.tokens } })
     setPlace(start.place)
+    setFeeling(false)
     closePanel()
     setUrgent(false)
     setGuide({ steps, at, start, own })
@@ -508,11 +527,12 @@ export function App() {
         setUrgent(false)
       } else if (panel === 'keyboard') toggleKeyboard()
       else if (panel) closePanel()
+      else if (inFeel) setFeel(backInFeel)
       else if (tokens.length > 0) clear()
       else return
     } else if (event.key === 'Backspace' || event.key === 'Delete') {
       // The message isn't on the screen there.
-      if (inSettings) return
+      if (inSettings || inFeel) return
       const box = event.target === input.current ? input.current : undefined
       const text = typedText(tokens)
       if (text && box) {
@@ -550,6 +570,29 @@ export function App() {
     return <button type="button" className={`fixed ${color}`} lang="fa" onClick={() => addWord(item, true)}>{showItem(item, polite).label}</button>
   }
 
+  /** Always in the same place, right over the steps. */
+  const always = (
+    <nav className="always" aria-label={t.fixedButtons}>
+        <div className="quick">
+          {fixed('home-no', 'no')}
+          {fixed('home-yes', 'yes')}
+          {fixed('home-enough', 'enough')}
+          {fixed('home-help', 'help')}
+          <Urgent
+            open={urgent}
+            settings={settings}
+            onOpen={setUrgent}
+            onWord={(item) => addWord(item, true)}
+            onAttention={() => {
+              chime()
+              void sayAside([textToken(typed, attention.text)], speakAttention())
+            }}
+          />
+        </div>
+      {guideStep?.toAlways && !urgent && <span className="always-arrow"><Icon name="down" /></span>}
+    </nav>
+  )
+
   if (page === 'end') {
     return (
       <LanguageContext value={settings.language}>
@@ -582,6 +625,7 @@ export function App() {
         data-urgent={urgent ? '' : undefined}
         data-held={held && ''}
         data-settings={inSettings ? '' : undefined}
+        data-feel={inFeel ? '' : undefined}
         data-keyboard={panel === 'keyboard' ? '' : undefined}
         onClickCapture={(event) => {
           const target = event.target as Element
@@ -622,31 +666,24 @@ export function App() {
         }}
       >
         {guide && <GuideBar guide={guide} onBack={backInGuide} onNext={nextInGuide} onSkip={leaveGuide} />}
-        <nav className="always" aria-label={t.fixedButtons}>
-          {inSettings ? (
-            <button type="button" className="fixed home" onClick={closePanel}><Icon name="home" />{t.home}</button>
-          ) : (
-            <div className="quick">
-              {fixed('home-no', 'no')}
-              {fixed('home-yes', 'yes')}
-              {fixed('home-enough', 'enough')}
-              {fixed('home-help', 'help')}
-              <Urgent
-                open={urgent}
-                settings={settings}
-                onOpen={setUrgent}
-                onWord={(item) => addWord(item, true)}
-                onAttention={() => {
-                  chime()
-                  void sayAside([textToken(typed, attention.text)], speakAttention())
-                }}
-              />
-            </div>
-          )}
-          {guideStep?.toAlways && !urgent && <span className="always-arrow"><Icon name="up" /></span>}
-        </nav>
         {inSettings && <SunMoon dark={settings.dark} onDark={toggleDark} />}
-        {!panel && (
+        {inFeel && (
+          <Feelings
+            feel={feel}
+            words={{ settings, isPhone, personal, onWord: pressWord, onPersonal: pressPersonal, onNew: startNewButton, onName: writeName }}
+            reading={reading}
+            notice={notice ?? (longWait ? t.manaWaiting : undefined)}
+            way={notice && notice === forMana ? { name: t.letMana, go: openMana } : undefined}
+            onFeel={setFeel}
+            onWord={(tokens) => void sayWords(tokens)}
+            onSpeak={(tokens) => void read(tokens)}
+            onSayFeeling={(tokens) => void read(tokens, speakFeeling(tokens))}
+            onFound={(tokens, kept) => (keepsHistory ? rememberFeeling(tokens, kept) : undefined)}
+            onStop={stopSpeaking}
+            onUse={feelingToMessage}
+          />
+        )}
+        {!panel && !inFeel && (
           <Steps
             key={backs}
             words={{ settings, isPhone, personal, onWord: pressWord, onPersonal: pressPersonal, onNew: startNewButton, onName: writeName, arrow: guideStep?.arrow }}
@@ -692,7 +729,7 @@ export function App() {
         )}
         {panel === 'cards' && (
           <Panel title={t.myCards} onBack={openMenu}>
-            <MyCards polite={polite} onNew={startNewButton} onName={writeName} onChange={(button) => setOpened({ window: 'button', button, isNew: false })} />
+            <MyCards polite={polite} onNew={() => startNewButton()} onName={writeName} onChange={(button) => setOpened({ window: 'button', button, isNew: false })} />
           </Panel>
         )}
         {panel === 'offline' && (
@@ -715,7 +752,7 @@ export function App() {
             <AboutPanel voiceName={voiceName} />
           </Panel>
         )}
-        {!inSettings && (
+        {!inSettings && !inFeel && (
           <MessageBar
             tokens={tokens}
             verb={verb}
@@ -729,7 +766,7 @@ export function App() {
             choosingForm={panel === 'forms'}
             inHistory={panel === 'history'}
             notice={notice ?? (longWait ? t.manaWaiting : undefined)}
-            onMana={notice && notice === forMana ? openMana : undefined}
+            way={notice && notice === forMana ? { name: t.letMana, go: openMana } : notice === t.helpToFind ? { name: t.findIt, go: () => { setNotice(undefined); setFeel(startOfFeel); setFeeling(true); closePanel() } } : undefined}
             locked={!!guideStep && guideStep.target !== writes}
             input={input}
             onWrite={() => {
@@ -749,10 +786,10 @@ export function App() {
             onRestore={() => dispatch({ type: 'restore' })}
             onRestoreWord={bringWordBack}
             onHistory={() => setPanel(panel === 'history' ? undefined : 'history')}
-            onSettings={openSettings}
           />
         )}
-        {!inSettings && panel !== 'keyboard' && (
+        {!inSettings && !inFeel && always}
+        {!inSettings && !inFeel && panel !== 'keyboard' && (
           <StepBand
             place={place}
             showEnglish={settings.showEnglish}
@@ -762,15 +799,17 @@ export function App() {
             }}
           />
         )}
+        {panel !== 'keyboard' && <Tabs now={inSettings ? 'settings' : inFeel ? 'feel' : 'talk'} onTab={openTab} />}
         {held && <HoldMenu held={held} polite={polite} onChoose={chooseForm} onClose={() => setHeld(undefined)} />}
-        <Wheel verb={verb} polite={polite} off={urgent || !!held || inSettings || panel === 'keyboard' || (!!guideStep && !guideStep.keys?.includes(' '))} onChange={changeVerb} />
+        <Wheel verb={verb} polite={polite} off={urgent || !!held || inSettings || inFeel || panel === 'keyboard' || (!!guideStep && !guideStep.keys?.includes(' '))} onChange={changeVerb} />
         {opened?.window === 'name' && <NameDialog letters={settings.letters} onClose={() => setOpened(undefined)} />}
-        {opened?.window === 'add' && <AddDialog tokens={tokens} onNew={newButton} onClose={() => setOpened(undefined)} />}
+        {opened?.window === 'add' && <AddDialog tokens={tokens} section={opened.section} onNew={() => newButton(opened.section)} onClose={() => setOpened(undefined)} />}
         {opened?.window === 'button' && (
           <ButtonDialog
             key={opened.button.id}
             button={opened.button}
             isNew={opened.isNew}
+            section={opened.section}
             letters={settings.letters}
             onClose={() => setOpened(undefined)}
           />

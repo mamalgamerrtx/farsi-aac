@@ -2,6 +2,8 @@
 // this, so they always agree on the names. Files are named by word id, or by
 // verb, form and person, never by spelling, because some spellings are shared.
 
+import { answers } from '../data/answers.ts'
+
 export interface VoiceData {
   words: VoiceItem[]
   phrases: VoiceItem[]
@@ -90,6 +92,7 @@ export function allClips(data: VoiceData): Clip[] {
     }
   }
   add({ ...attention, stage: 1, english: 'attention, please' })
+  for (const { clip, label, english } of answers) add({ id: clip, text: label, stage: 1, english })
 
   const verbs = new Map(data.words.filter((word) => word.verb).map((word) => [word.verb!, word.english]))
   for (const [verb, { spoken }] of Object.entries(data.verbs)) {

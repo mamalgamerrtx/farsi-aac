@@ -1,18 +1,19 @@
-import { useId, useState, type FormEvent } from 'react'
-import { categories, categoryOfPage, mine } from '../data/categories'
+import { useState, type FormEvent } from 'react'
 import { deleteMedia, saveMedia } from '../lib/media'
-import { nextPlace } from '../lib/pages'
-import { deleteButton, getPersonal, saveButton, showButton, type OwnButton, type PersonalButton } from '../lib/personal'
-import { nameIn, useLanguage, useTexts } from '../lib/texts'
+import { deleteButton, saveButton, showButton, type OwnButton, type PersonalButton } from '../lib/personal'
+import { useTexts } from '../lib/texts'
 import { Dialog } from './Dialog'
 import { FarsiInput } from './FarsiInput'
 import type { Letters } from './Keys'
 import { PicturePicker, type PictureDraft } from './PicturePicker'
 import { Recorder, stillFits, type Sound } from './Recorder'
+import { isWhole, moved, Sections, spotOfCard, type Spot } from './Sections'
 
 interface Props {
   button: PersonalButton
   isNew: boolean
+  /** Where a new one goes, if that is known already. */
+  section?: string
   letters: Letters
   onClose: () => void
 }
@@ -22,7 +23,7 @@ export function ButtonDialog(props: Props) {
   const { button, isNew, onClose } = props
   const t = useTexts()
   return (
-    <Dialog title={isNew ? t.newCard : t.thisCard} onClose={onClose}>
+    <Dialog title={!isNew ? t.thisCard : props.section ? t.newPhrase : t.newCard} onClose={onClose}>
       {button.kind === 'own' ? (
         <OwnButtonForm {...props} button={button} />
       ) : (
@@ -33,42 +34,22 @@ export function ButtonDialog(props: Props) {
   )
 }
 
-/** Puts a button in a category. One that is already there keeps its place. */
-function moved<T extends PersonalButton>(button: T, category: string): T | undefined {
-  if (categoryOfPage(button.page)?.id === category) return button
-  const next = nextPlace(category, getPersonal().buttons)
-  return next && { ...button, ...next }
-}
-
-function CategoryChoice({ value, onChange }: { value: string; onChange: (category: string) => void }) {
-  const id = useId()
-  const t = useTexts()
-  const language = useLanguage()
-  return (
-    <div className="field">
-      <label htmlFor={id}>{t.whichCategory}</label>
-      <select id={id} value={value} onChange={(event) => onChange(event.target.value)}>
-        {categories.filter(({ pages }) => pages.length > 0).map((each) => <option key={each.id} value={each.id}>{nameIn(language, each)}</option>)}
-      </select>
-    </div>
-  )
-}
-
-/** A second button for a word, or a whole message. Only its category can change. */
+/** A second button for a word, or a whole message. Only its section can change. */
 function KeptButton({ button, onClose }: { button: PersonalButton; onClose: () => void }) {
   const t = useTexts()
-  const [category, setCategory] = useState(categoryOfPage(button.page)?.id ?? mine)
+  const [spot, setSpot] = useState(() => spotOfCard(button))
   const [problem, setProblem] = useState<string>()
   function save() {
-    const next = moved(button, category)
-    if (!next) return setProblem(t.categoryFull)
+    if (!isWhole(spot)) return setProblem(t.sectionFirst)
+    const next = moved(button, spot)
+    if (!next) return setProblem(t.sectionFull)
     if (saveButton(next)) onClose()
     else setProblem(t.notSaved)
   }
   return (
     <>
       <p lang="fa" dir="rtl">{showButton(button, false)?.label}</p>
-      <CategoryChoice value={category} onChange={setCategory} />
+      <Sections spot={spot} onChange={setSpot} />
       {problem && <p className="problem" role="alert">{problem}</p>}
       <Actions onSave={save} onClose={onClose} />
     </>
@@ -85,16 +66,16 @@ function Actions({ onSave, onClose, saving }: { onSave: () => void; onClose: () 
   )
 }
 
-const parts = ['text', 'picture', 'sound'] as const
+const parts = ['section', 'text', 'picture', 'sound'] as const
 type Part = (typeof parts)[number]
 
-/** One question at a time. Everything but the text can be skipped, so it can be saved from any part. */
-function OwnButtonForm({ button, letters, onClose }: { button: OwnButton; letters: Letters; onClose: () => void }) {
+/** One question at a time. A new card starts with «کدوم بخش؟», and nothing is chosen for the person. The picture and the sound can be skipped, so it can be saved from any part. */
+function OwnButtonForm({ button, isNew, section: known, letters, onClose }: Props & { button: OwnButton }) {
   const t = useTexts()
-  const [part, setPart] = useState<Part>('text')
+  const [part, setPart] = useState<Part>(isNew ? 'section' : 'text')
   const [label, setLabel] = useState(button.label)
   const [say, setSay] = useState(button.say ?? '')
-  const [category, setCategory] = useState(categoryOfPage(button.page)?.id ?? mine)
+  const [spot, setSpot] = useState<Spot>(() => (isNew ? {} : spotOfCard(button)))
   const [picture, setPicture] = useState<PictureDraft>(button.picture)
   const [sound, setSound] = useState<Sound>(button.sound)
   const [made, setMade] = useState(button.made)
@@ -108,14 +89,18 @@ function OwnButtonForm({ button, letters, onClose }: { button: OwnButton; letter
   }
 
   async function save() {
+    if (!isWhole(spot)) {
+      setPart('section')
+      return setProblem(known ? t.groupFirst : t.sectionFirst)
+    }
     if (!label.trim()) {
       setPart('text')
       return setProblem(t.labelFirst)
     }
-    const placed = moved(button, category)
+    const placed = moved(button, spot)
     if (!placed) {
-      setPart('text')
-      return setProblem(t.categoryFull)
+      setPart('section')
+      return setProblem(t.sectionFull)
     }
     setSaving(true)
     const fitting = stillFits(sound, made, say.trim() || label)
@@ -152,15 +137,21 @@ function OwnButtonForm({ button, letters, onClose }: { button: OwnButton; letter
     >
       <nav className="parts" aria-label={t.cardParts}>
         {parts.map((id) => (
-          <button key={id} type="button" aria-current={part === id ? 'step' : undefined} onClick={() => go(id)}>{t[id]}</button>
+          <button key={id} type="button" aria-current={part === id ? 'step' : undefined} onClick={() => go(id)}>{id === 'section' && known ? t.group : t[id]}</button>
         ))}
       </nav>
-      {part === 'text' && (
-        <>
-          <FarsiInput label={t.label} value={label} letters={letters} maxLength={60} onChange={setLabel} />
-          <CategoryChoice value={category} onChange={setCategory} />
-        </>
+      {part === 'section' && (
+        <Sections
+          spot={spot}
+          isPhrase={!!known}
+          onChange={(next) => {
+            setSpot(next)
+            setProblem(undefined)
+            if (isWhole(next) && !label.trim()) go('text')
+          }}
+        />
       )}
+      {part === 'text' && <FarsiInput label={known ? t.phraseLabel : t.label} value={label} letters={letters} maxLength={60} onChange={setLabel} />}
       {part === 'picture' && <PicturePicker picture={picture} onChange={setPicture} />}
       {part === 'sound' && (
         <>

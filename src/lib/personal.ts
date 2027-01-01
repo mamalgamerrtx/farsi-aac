@@ -17,6 +17,8 @@ interface Placed {
   /** The folder it is in, or `favorites`. */
   page: string
   place: Position
+  /** In «جمله‌ها»: the filter it comes with. See phraseFilters.ts. */
+  group?: string
 }
 /** A word or sentence that the person added. */
 export interface OwnButton extends Placed {

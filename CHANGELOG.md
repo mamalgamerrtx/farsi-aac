@@ -2,6 +2,34 @@
 
 Every version of the app, newest first. [RELEASING.md](RELEASING.md) says how to add one.
 
+## 0.36.0: «حس من», and a board that is easier to reach
+
+A new part helps people find the name of a feeling, and the app has three parts at the bottom: «حس من», «گویا» and «تنظیمات».
+
+**What's new**
+- **«حس من»** is for anyone who finds it hard to say what they feel. First four groups, a good or a bad feeling with much or little energy. Then feelings in colored bubbles, each with what it means. Then «چقدر انرژی داری؟» and «بدنت چطوره؟». At the end there is a sentence to say or to put in the message, and phrases for what may help. «نمی‌دونم» is always possible, and suggests words that may fit.
+- **A history of feelings** of its own, with its button on the first page of «حس من». A press says one again. One or all can be deleted, and a backup with the history has them too.
+- **Seven new feelings**, also on the board: «سربلند», «راضی», «آسوده», «بی‌خیال», «در امان», «بی‌حس» and «پشیمون».
+- **A filter in «جمله‌ها»** with seven groups: «سلام و احوال‌پرسی», «نه گفتن», «نیاز به استراحت», «حرف زدن با من», «بدنم», «کمک و امنیت» and «گپ زدن». «جمله‌های من» has the ones you made.
+- **A plus in every step** makes a card, and in «جمله‌ها» a sentence. It asks where it goes, in the colors of the board.
+
+**Changed**
+- «نه», «آره», «بسه», «کمک» and «فوری» are under the message now, closer to the thumb. They stay in the same place when the buttons of a message come and go. They are only in «گویا».
+- «آدم‌های دیگه» and «کارهای دیگه» are above the cards. «کارت‌های من» is a wide button there too, in «چی؟ / کجا؟».
+- «تنظیمات» is at the very bottom, and «گویا» beside it leads back to the board. There is no «خونه» any more.
+- «تاریخچه» is a clock inside the text box, and «برگردوندن پیام» is an arrow beside it.
+- There is a little space between everything and the edge of the screen.
+- The guide shows where «حس من» is.
+
+**Fixed**
+- On a phone on its side, «جمله‌ها» has fewer and taller buttons, so the sentences can be read.
+- The page numbers of «جمله‌ها» stay on one line.
+
+**Good to know**
+- 16 new words have no recorded voice yet: the seven feelings and nine answers about energy and body. Until then Mana says them, on devices that have her. Without her a line says which one has no voice, and «بگو» in «حس من» says the rest.
+- Which feeling is in which group, and what it means, is our own first guess. No therapist has looked at it yet.
+- Your cards, history and backups stay as they are.
+
 ## 0.35.2: Mana knows when «بده» is "give" and when it's "bad"
 
 «بده» is two words that are written alike: "bede" (give) and "bade" (it's bad). Mana often took the wrong one. Now the words around it decide.

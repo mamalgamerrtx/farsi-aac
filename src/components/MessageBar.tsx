@@ -34,8 +34,8 @@ interface Props {
   /** The history is open. */
   inHistory: boolean
   notice: string | undefined
-  /** Beside a notice about a word with no voice: Mana could say it, but isn't here yet. */
-  onMana: (() => void) | undefined
+  /** A way on beside the notice, like the one to Mana. */
+  way: { name: string; go: () => void } | undefined
   /** The text box can't be used in this step of the guide. */
   locked: boolean
   input: RefObject<HTMLInputElement | null>
@@ -54,7 +54,6 @@ interface Props {
   onRestoreWord: () => void
   /** Opens the history, or closes it. */
   onHistory: () => void
-  onSettings: () => void
 }
 
 /**
@@ -68,18 +67,24 @@ export function MessageBar(props: Props) {
   const t = useTexts()
   const empty = tokens.length === 0
   const canSpeak = !empty || reading
+  const { canRestoreWord } = props
+  /** What was cleared can come back. «بگو» has nothing to say then, so this takes its place. */
+  const back = !canSpeak && (canRestoreWord ? { name: t.restoreWord, go: props.onRestoreWord } : props.canRestore ? { name: t.restore, go: props.onRestore } : undefined)
   const opposite = verb && applySlot(verb, 'negative', props.polite)
   return (
     <div ref={bar} className="message-bar" data-arrows>
-      <div ref={fadesOut} className={canSpeak ? 'said' : 'said wide'} role="group" aria-label={t.message}>
+      <div ref={fadesOut} className={canSpeak || back ? 'said' : 'said wide'} role="group" aria-label={t.message}>
         <div className="write-box">
           <MessageBox tokens={tokens} ownKeyboard={props.ownKeyboard} locked={props.locked} input={props.input} onWrite={props.onWrite} onType={props.onType} />
           {/* Beside the box and not in it, or a press here would open the device's keyboard too. */}
-          <button type="button" className="own-keys" aria-label={t.keyboard} aria-expanded={props.ownKeyboard} onClick={props.onKeyboard}><Icon name="keyboard" /></button>
+          {(inHistory || (empty && atHome && props.hasHistory)) && (
+            <button ref={fadesOut} type="button" className="own-keys open-history" aria-label={inHistory ? t.close : t.history} aria-expanded={inHistory} onClick={props.onHistory}><Icon name="history" /></button>
+          )}
+          <button type="button" className="own-keys"  aria-label={t.keyboard} aria-expanded={props.ownKeyboard} onClick={props.onKeyboard}><Icon name="keyboard" /></button>
         </div>
         <p className="notice" role="status" dir={t.dir}>
           {notice && <span key={notice}>{notice}</span>}
-          {notice && props.onMana && <button type="button" onClick={props.onMana}>{t.letMana}</button>}
+          {notice && props.way && <button type="button" onClick={props.way.go}>{props.way.name}</button>}
         </p>
       </div>
       {canSpeak && (
@@ -87,7 +92,11 @@ export function MessageBar(props: Props) {
           <span key={String(reading)}>{reading ? t.stop : t.speak}</span>
         </button>
       )}
-      <div className="tools">
+      {back && (
+        <button ref={fadesOut} type="button" className="speak bring-back" dir={t.dir} aria-label={back.name} title={back.name} onClick={back.go}><Icon name="restore" /></button>
+      )}
+      {/* Over the box, so that the box and everything under it stay where they are when this row comes and goes. */}
+      {!empty && <div className="tools">
         {opposite && (
           <button ref={fadesOut} type="button" className="changes" lang="fa" aria-label={verbText(opposite)} onClick={() => props.onChangeVerb(opposite)}>{changingPart(opposite)}</button>
         )}
@@ -96,19 +105,11 @@ export function MessageBar(props: Props) {
             <Either second={choosingForm} names={[t.otherForms, t.close]} />
           </button>
         )}
-        {props.canRestoreWord && <button ref={fadesOut} type="button" className="with-icon bring-back" dir={t.dir} aria-label={t.restoreWord} onClick={props.onRestoreWord}><Icon name="restore" /><span>{t.restoreWord}</span></button>}
-        {empty && props.canRestore && !props.canRestoreWord && <button ref={fadesOut} type="button" className="with-icon bring-back" dir={t.dir} onClick={props.onRestore}><Icon name="restore" /><span>{t.restore}</span></button>}
+        {canRestoreWord && <button ref={fadesOut} type="button" className="with-icon bring-back" dir={t.dir} aria-label={t.restoreWord} onClick={props.onRestoreWord}><Icon name="restore" /><span>{t.restoreWord}</span></button>}
         <i />
-        {!empty && <button ref={fadesOut} type="button" className="delete-last" onClick={props.onDelete}>{t.deleteLast}</button>}
-        {!empty && <button ref={fadesOut} type="button" className="clear" onClick={props.onClear}>{t.clear}</button>}
-        {(inHistory || (empty && atHome && props.hasHistory)) && (
-          <button ref={fadesOut} type="button" dir={t.dir} aria-label={inHistory ? t.close : t.history} aria-expanded={inHistory} onClick={props.onHistory}>
-            <Either second={inHistory} names={[<span className="with-icon"><Icon name="history" />{t.history}</span>, t.close]} />
-          </button>
-        )}
-        {/* Always in this corner. Beside the buttons of a message, a phone has only room for its picture. */}
-        <button type="button" className="with-icon open-settings" dir={t.dir} aria-label={t.settings} onClick={props.onSettings}><Icon name="settings" /><span>{t.settings}</span></button>
-      </div>
+        <button ref={fadesOut} type="button" className="delete-last" onClick={props.onDelete}>{t.deleteLast}</button>
+        <button ref={fadesOut} type="button" className="clear" onClick={props.onClear}>{t.clear}</button>
+      </div>}
     </div>
   )
 }

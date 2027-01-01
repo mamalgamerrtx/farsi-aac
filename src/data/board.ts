@@ -29,6 +29,8 @@ export interface Item {
   spoken: string
   english: string
   type: string
+  /** What a phrase is for. Only phrases have it. */
+  group?: string
   folder: string
   tablet: Position
   /** Key into `verbs`, on verb buttons only. */

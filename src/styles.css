@@ -26,6 +26,8 @@
   --sun: #d97757;
   --backdrop: #dfe5e4;
   --gap: 8px;
+  /* The free space at the sides of every page and menu. One number for all of them. */
+  --side: 16px;
   --round: 14px;
   /* How long everything that changes on the screen takes to fade. In seconds, and only here. See «Fading» below. */
   --fade: 0.18s;
@@ -115,21 +117,23 @@ label:has(input:focus-visible) {
   --grow: 1;
   --grow-height: 1;
   --board-picture: var(--picture);
-  /* The heights, from top to bottom: what is always there, the message with its buttons, and the steps. */
+  /* The heights of what is under the words: the message, what is always there, and the steps. */
   --always: 56px;
   --talk: 112px;
   --band: 52px;
   /* The first row of the settings, with the sun and the moon. */
   --first-row: 60px;
+  /* The three parts of the app. They go a little into the strip at the bottom that an iPhone keeps free. */
+  --tabs: 46px;
   display: grid;
-  grid-template-rows: calc(var(--always) * var(--grow-height)) minmax(0, 1fr) var(--talk) calc(var(--band) * var(--grow-height));
+  grid-template-rows: minmax(0, 1fr) auto calc(var(--always) * var(--grow-height)) calc(var(--band) * var(--grow-height)) var(--tabs);
   gap: var(--gap);
   max-width: 1100px;
   height: 100vh;
   height: 100dvh;
   margin: 0 auto;
-  padding: max(var(--gap), env(safe-area-inset-top)) max(var(--gap), env(safe-area-inset-right))
-    max(var(--gap), env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
+  padding: max(12px, env(safe-area-inset-top)) max(var(--side), env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom) - 13px) max(var(--side), env(safe-area-inset-left));
 }
 
 .app[data-size='large'] {
@@ -226,7 +230,7 @@ a.way {
 /* The guide: a row of its own at the top, so it covers nothing. */
 
 .app[data-guide] {
-  grid-template-rows: auto calc(var(--always) * var(--grow-height)) minmax(0, 1fr) var(--talk) calc(var(--band) * var(--grow-height));
+  grid-template-rows: auto minmax(0, 1fr) auto calc(var(--always) * var(--grow-height)) calc(var(--band) * var(--grow-height)) var(--tabs);
 }
 
 .guide {
@@ -313,7 +317,7 @@ a.way {
 }
 
 /* What waits is dim. What this step is about has a ring. Only the arrow for scrolling moves, a few times. */
-[data-guide] :is(.word, .opens, .band button, .speak, .own-keys, .tools button, .numbers button):not([data-now], .panel *) {
+[data-guide] :is(.tabs button, .word, .opens, .make-card, .band button, .speak, .own-keys, .tools button, .numbers button):not([data-now], .panel *) {
   opacity: 0.3;
   cursor: default;
 }
@@ -350,13 +354,12 @@ a.way {
   stroke-width: 2.4;
 }
 
-/* The same for what is always there. It stands right below the buttons that it means. */
+/* The same for what is always there. It stands right over the buttons that it means. */
 .always-arrow {
   position: absolute;
-  top: calc(100% + 14px);
+  bottom: calc(100% + 14px);
   right: calc(50% - 32px);
   z-index: 1;
-  --nudge: -12px;
   display: grid;
   place-items: center;
   width: 92px;
@@ -427,12 +430,12 @@ a.way {
 .message-bar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 76px;
-  grid-template-rows: 60px 44px;
+  grid-auto-rows: auto;
   gap: var(--gap);
 }
 
 /* Up above the device's own keyboard, over the words, which stay where they are. See src/lib/useAboveKeyboard.ts. */
-.message-bar[data-lifted] {
+:is(.message-bar, .always)[data-lifted] {
   position: relative;
   top: calc(-1 * var(--lift));
   z-index: 1;
@@ -609,9 +612,26 @@ a.way {
   font-weight: 600;
 }
 
+.message-bar .said {
+  grid-row: 2;
+}
+
 .message-bar .speak {
-  grid-row: 1;
+  grid-row: 2;
   grid-column: 2;
+}
+
+/* In the place of «بگو», with the same yellow and dark ink in the light and the dark mode. */
+.speak.bring-back {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: #22303a;
+  background: var(--alert);
+}
+
+.speak.bring-back:active {
+  background: var(--alert-pressed);
 }
 
 .icon {
@@ -657,8 +677,10 @@ a.way {
 }
 
 .tools {
+  grid-row: 1;
   grid-column: 1 / -1;
   display: flex;
+  height: 44px;
   gap: 6px;
 }
 
@@ -928,15 +950,15 @@ a.way {
 
 .urgent-list {
   position: absolute;
-  top: calc(100% + var(--gap));
+  bottom: calc(100% + var(--gap));
   left: 0;
-  z-index: 1;
+  z-index: 2;
   display: grid;
   gap: 6px;
   width: max-content;
   min-width: 100%;
   max-width: min(330px, 78vw);
-  padding: 8px;
+  padding: 12px;
   background: var(--ground);
   border: 3px solid var(--no);
   border-radius: 20px;
@@ -972,7 +994,7 @@ a.way {
   color: var(--soft);
 }
 
-.app:is([data-urgent], [data-held]) > :is(main, .band) {
+.app:is([data-urgent], [data-held]) > :is(main, .band, .feel-foot) {
   opacity: 0.35;
 }
 
@@ -987,8 +1009,8 @@ a.way {
   z-index: 1;
   display: grid;
   gap: 6px;
-  width: min(340px, 100vw - 16px);
-  padding: 8px;
+  width: min(340px, 100vw - 2 * var(--side));
+  padding: 12px;
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--ground);
@@ -1082,7 +1104,7 @@ a.way {
 /* A phone on its side is wide and low. */
 @media (max-height: 480px) {
   .hold-menu {
-    width: min(560px, 100vw - 16px);
+    width: min(560px, 100vw - 2 * var(--side));
   }
 
   .hold-choices[data-many] {
@@ -1115,7 +1137,7 @@ a.way {
   width: 100%;
   height: 100%;
   min-height: 0;
-  padding: 4px;
+  padding: 6px 8px;
   overflow: hidden;
   container-type: inline-size;
   font-size: 18px;
@@ -1321,14 +1343,74 @@ a.way {
   --picture: 64px;
   --largest: 24px;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) calc(56px * var(--grow-height));
+  grid-template-rows: calc(50px * var(--grow-height)) minmax(0, 1fr);
   gap: var(--gap);
   height: 100%;
   min-height: 0;
 }
 
-.first > .opens {
+.first-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(56px * var(--grow-height));
+  gap: 16px;
+  min-height: 0;
+}
+
+.first-row .opens {
   font-size: calc(18px * var(--grow));
+}
+
+/* The filter of the phrases: three lines, and what is shown now. */
+.first-row .filtered {
+  flex-direction: row;
+  gap: 10px;
+}
+
+/* A long name stays on one line, also with the largest buttons. */
+.filtered span {
+  font-size: min(1em, 11cqi);
+  white-space: nowrap;
+}
+
+.filtered .icon {
+  width: 20px;
+}
+
+.first-row .filtered[aria-expanded='true'] {
+  color: var(--on-deep);
+  background: var(--deep);
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: var(--gap);
+  min-height: 0;
+}
+
+/* With an odd number before it, «همه‌ی جمله‌ها» fills the last place, and otherwise the last row. */
+.filters .all {
+  font-size: min(calc(19px * var(--grow)), 5vw);
+  line-height: 1.2;
+  background: var(--plain);
+}
+
+.filters .all:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.make-card {
+  display: grid;
+  place-items: center;
+  color: var(--soft);
+  background: var(--plain);
+  border-radius: var(--round);
+}
+
+.make-card .icon {
+  width: 24px;
+  height: 24px;
 }
 
 .app[data-size='large'] .first {
@@ -1339,10 +1421,6 @@ a.way {
 .app[data-size='largest'] .first {
   --picture: 130px;
   --largest: 38px;
-}
-
-.categories {
-  min-height: 0;
 }
 
 .category {
@@ -1359,6 +1437,8 @@ a.way {
 
 .category > span:last-child {
   flex: 1;
+  /* So «سرگرمی‌ها» fits on a small phone with the largest buttons. */
+  font-size: min(1em, 14cqi);
   text-align: start;
 }
 
@@ -1395,10 +1475,13 @@ a.way {
 }
 
 .numbers {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  justify-content: safe center;
   min-height: 44px;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
 }
 
 .numbers button {
@@ -1438,6 +1521,462 @@ a.way {
   height: 56px;
 }
 
+/* The three parts of the app. One bar in one place, like the switches: the part that is open is lit. */
+
+.tabs {
+  display: flex;
+  gap: 2px;
+  width: min(100%, 290px);
+  height: 100%;
+  padding: 3px;
+  margin: 0 auto;
+  background: var(--plain);
+  border-radius: 23px;
+}
+
+.tabs button {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 0;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--soft);
+  border-radius: 20px;
+}
+
+.tabs .icon {
+  width: 21px;
+}
+
+.tabs [aria-current] {
+  color: var(--deep);
+  background: var(--white);
+}
+
+.tabs [aria-current] span {
+  font-weight: 700;
+}
+
+.tabs [aria-current] :is(.heart, .speech) {
+  fill: color-mix(in srgb, var(--deep) 22%, transparent);
+}
+
+/* «حس من» */
+
+.app[data-feel] {
+  grid-template-rows: minmax(0, 1fr) calc(var(--band) * var(--grow-height)) var(--tabs);
+}
+
+.feel {
+  --picture: 92px;
+  --largest: 25px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-height: 0;
+}
+
+.feel-top {
+  display: grid;
+  flex: none;
+  grid-template-columns: 52px minmax(0, 1fr) 52px;
+  align-items: center;
+  min-height: 52px;
+}
+
+.feel-top h2 {
+  font-size: calc(21px * min(var(--grow), 1.16));
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.feel-back {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  background: var(--plain);
+  border-radius: var(--round);
+}
+
+[dir='ltr'] > .feel-back .icon {
+  transform: scaleX(-1);
+}
+
+.dots {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+}
+
+.dots i {
+  width: 9px;
+  height: 9px;
+  background: var(--plain);
+  border-radius: 50%;
+}
+
+.dots [data-on='true'] {
+  background: var(--cat-deep);
+}
+
+.feel-body {
+  flex: 1;
+  min-height: 0;
+  animation: fade-in var(--fade, 0s) ease-out;
+}
+
+/* The four groups, in their own colors. They are stronger than the colors of the board, or nobody could tell them apart. */
+.feel :is(.group, .bubble, .mini button, .chosen-word, .spot) {
+  --bubble-color: oklch(calc(0.85 + var(--shade, 0) * 0.02) 0.085 var(--h));
+  --bubble-deep: oklch(0.45 0.09 var(--h));
+}
+
+[data-dark] .feel :is(.group, .bubble, .mini button, .chosen-word, .spot) {
+  --bubble-color: oklch(calc(0.4 + var(--shade, 0) * 0.02) 0.07 var(--h));
+  --bubble-deep: oklch(0.83 0.08 var(--h));
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 12px;
+  place-content: center;
+  height: 100%;
+  container-type: size;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: min(49cqw - 6px, 49cqh - 6px, 260px);
+  aspect-ratio: 1;
+  line-height: 1.35;
+  background: var(--bubble-color);
+  border-radius: 50%;
+}
+
+.group .picture {
+  flex: none;
+  width: 56%;
+  height: 40%;
+  max-height: none;
+  margin-bottom: 2px;
+}
+
+.group b {
+  font-size: calc(21px * min(var(--grow), 1.16));
+  font-weight: 700;
+}
+
+.group span:last-child {
+  font-size: calc(16px * min(var(--grow), 1.16));
+}
+
+.bubbles {
+  position: relative;
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  /* It fades where it goes on, instead of a hard cut. */
+  mask-image: linear-gradient(transparent, #000 16px calc(100% - 16px), transparent), linear-gradient(90deg, transparent, #000 16px calc(100% - 16px), transparent);
+  mask-composite: intersect;
+}
+
+.bubble-map {
+  position: relative;
+  overflow: hidden;
+}
+
+.bubble {
+  position: absolute;
+  top: var(--top);
+  left: var(--left);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: var(--bubble);
+  height: var(--bubble);
+  padding: calc(var(--bubble) * 0.07) calc(var(--bubble) * 0.07) calc(var(--bubble) * 0.13);
+  container-type: inline-size;
+  background: var(--bubble-color);
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.bubble .picture {
+  flex: 0 1 46%;
+}
+
+.bubble .fit {
+  --largest: 21px;
+  --wrap: 15px;
+  line-height: 1.2;
+}
+
+.bubble .english {
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+/* A ring, and not only the size, says which one is chosen. */
+.bubble[aria-pressed='true'] {
+  z-index: 1;
+  box-shadow: inset 0 0 0 4px var(--bubble-deep);
+}
+
+.bubble:focus-visible {
+  outline-offset: -6px;
+}
+
+.mini {
+  display: grid;
+  grid-template-columns: repeat(2, 24px);
+  justify-content: center;
+}
+
+.mini button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 24px;
+}
+
+.mini button::before {
+  width: 17px;
+  height: 17px;
+  content: '';
+  background: var(--bubble-color);
+  border-radius: 50%;
+}
+
+.mini [aria-pressed='true']::before {
+  background: var(--bubble-deep);
+}
+
+/* The word with its meaning, where the board has the message. */
+.chosen-word {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  height: 76px;
+  padding: 4px 16px;
+  background: var(--white);
+  border-radius: 20px;
+}
+
+.chosen-word b {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--bubble-deep);
+}
+
+.chosen-word p {
+  font-size: 16px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.feeling .more {
+  font-size: calc(20px * min(var(--grow), 1.16));
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* A chosen answer has a ring and a tick, not only a color. */
+.answer[aria-pressed='true'] {
+  position: relative;
+  box-shadow: inset 0 0 0 3px var(--cat-deep);
+}
+
+.answer[aria-pressed='true']::after {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--on-deep);
+  content: '✓';
+  background: var(--cat-deep);
+  border-radius: 50%;
+}
+
+.feel-foot {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(40%, 1fr));
+  gap: var(--gap);
+  animation: fade-in var(--fade, 0s) ease-out;
+}
+
+.feel-foot > * {
+  height: 100%;
+  padding: 2px 6px;
+  font-size: min(calc(18px * var(--grow)), 4.7vw);
+  font-weight: 500;
+  line-height: 1.15;
+  border-radius: var(--round);
+}
+
+.plain {
+  background: var(--plain);
+}
+
+.next {
+  color: var(--on-deep);
+  background: var(--deep);
+}
+
+/* At the left, like on the board. */
+.feel-history {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  align-self: flex-end;
+  height: 48px;
+  padding: 0 14px;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--soft);
+  background: var(--plain);
+  border-radius: var(--round);
+}
+
+.feel .list {
+  height: 100%;
+  overflow-y: auto;
+}
+
+.feel > .speak {
+  flex: none;
+  height: 60px;
+  font-size: 24px;
+}
+
+.feeling {
+  --picture: min(190px, 24vh);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 16px;
+  text-align: center;
+  background: var(--white);
+  border-radius: 20px;
+}
+
+.feeling .picture {
+  flex: 0 1 var(--picture);
+}
+
+.feeling h2 {
+  font-size: calc(30px * min(var(--grow), 1.16));
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.feeling p {
+  max-width: 24em;
+  font-size: calc(18px * min(var(--grow), 1.16));
+  color: var(--soft);
+  text-wrap: balance;
+}
+
+.feel-notice {
+  flex: none;
+  padding: 0 6px;
+  font-size: 15px;
+  color: var(--soft);
+  text-align: center;
+}
+
+@media (max-height: 480px) {
+  .feel {
+    --picture: 64px;
+    --largest: 20px;
+    --wrap: 15px;
+  }
+
+  .feel-top {
+    min-height: 44px;
+  }
+
+  .feel-back {
+    height: 44px;
+  }
+
+  .feel > .speak {
+    height: 46px;
+  }
+
+  .groups {
+    grid-template-columns: repeat(4, auto);
+  }
+
+  .group {
+    width: min(24cqw - 6px, 96cqh, 200px);
+  }
+
+  .group b {
+    font-size: 18px;
+  }
+
+  .group span:last-child {
+    font-size: 14px;
+  }
+
+  .chosen-word {
+    flex-direction: row;
+    gap: 10px;
+    align-items: center;
+    justify-content: start;
+    height: 46px;
+    padding: 2px 12px;
+  }
+
+  .chosen-word b {
+    flex: none;
+    font-size: 18px;
+  }
+
+  .chosen-word p {
+    font-size: 14px;
+    line-height: 1.25;
+  }
+
+  .mini {
+    grid-template-columns: repeat(2, 24px);
+  }
+
+  .feeling {
+    gap: 4px;
+    padding: 8px;
+  }
+
+  .feeling h2 {
+    font-size: 24px;
+  }
+}
+
 /* Panels take the place of the steps */
 
 .panel {
@@ -1459,9 +1998,9 @@ a.way {
   color: var(--soft);
 }
 
-/* The settings have the whole screen: the sun and the moon at the top, and «خونه» at the bottom, where a thumb is. */
+/* The settings have the whole screen over the three parts, with the sun and the moon at the top. */
 .app[data-settings] {
-  grid-template-rows: var(--first-row) minmax(0, 1fr) calc(var(--always) * var(--grow-height));
+  grid-template-rows: var(--first-row) minmax(0, 1fr) var(--tabs);
 }
 
 .app[data-settings] > .sun-moon {
@@ -1476,7 +2015,7 @@ a.way {
   grid-column: 1;
 }
 
-.app[data-settings] > .always {
+.app[data-settings] > .tabs {
   grid-row: 3;
 }
 
@@ -1493,10 +2032,14 @@ a.way {
 
 /* While the app's own keyboard is open, the message stands right above it. The room that is left is over the message. */
 .app[data-keyboard] {
-  grid-template-rows: calc(var(--always) * var(--grow-height)) minmax(0, 1fr) var(--talk) minmax(0, 440px);
+  grid-template-rows: minmax(0, 1fr) auto calc(var(--always) * var(--grow-height)) minmax(0, 440px);
 }
 
 .app[data-keyboard] > .message-bar {
+  grid-row: 2;
+}
+
+.app[data-keyboard] > .always {
   grid-row: 3;
 }
 
@@ -1745,6 +2288,39 @@ a.way {
   font-size: 14px;
   font-weight: 400;
   color: var(--soft);
+}
+
+/* A feeling from before: its picture on the color of its group. */
+.past-feeling {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 12px;
+  align-items: center;
+}
+
+.past-feeling .spot {
+  display: grid;
+  grid-row: 1 / 4;
+  place-items: center;
+  align-self: start;
+  width: 48px;
+  height: 48px;
+  background: var(--bubble-color);
+  border-radius: 50%;
+}
+
+.past-feeling .picture {
+  width: 30px;
+  height: 30px;
+}
+
+.past-feeling :is(bdi, small) {
+  grid-column: 2;
+}
+
+.past-feeling bdi + bdi {
+  font-size: 16px;
+  font-weight: 400;
 }
 
 .said-before .danger {
@@ -2477,6 +3053,42 @@ a.channel {
   cursor: pointer;
 }
 
+/* «کدوم بخش؟». Each has the color it has on the board. */
+.asks {
+  margin: 0 0 8px;
+  font-weight: 500;
+}
+
+/* Back to the sections, above the groups of «جمله‌ها». */
+.other-section {
+  justify-self: start;
+  min-height: 44px;
+  padding: 4px 16px;
+  margin-bottom: 8px;
+  font-size: 16px;
+  background: var(--plain);
+  border-radius: var(--round);
+}
+
+.sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.sections button {
+  min-height: 50px;
+  padding: 6px 8px;
+  font-weight: 500;
+  background: var(--cat);
+  border-radius: var(--round);
+}
+
+.sections [aria-pressed='true'] {
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+}
+
 .choice.plain {
   background: var(--plain);
 }
@@ -2655,7 +3267,7 @@ a.channel {
     width: 100vw;
     height: 100dvh;
     margin: 0;
-    padding: max(16px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
+    padding: max(16px, env(safe-area-inset-top)) var(--side) max(16px, env(safe-area-inset-bottom));
     border-radius: 0;
   }
 }
@@ -2710,18 +3322,36 @@ a.channel {
   }
 }
 
-/* Two in a row on a phone held upright, and «کارت‌های من» has the last row to itself. */
-@media (max-width: 699px) and (min-height: 481px) {
-  .category:last-child {
-    grid-column: 1 / -1;
-  }
-}
-
-/* A small phone on its side has no height for five rows, so it has three in a row like a wide screen. */
-@media (max-width: 699px) and (max-height: 480px) {
+/* A phone on its side has room for three in a row. The last two are wider, so no place stays empty. */
+@media (max-height: 480px) {
   .categories .grid {
     grid-template-rows: repeat(3, minmax(0, 1fr));
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .categories .category {
+    grid-column: span 2;
+  }
+
+  .categories .category:nth-child(n + 7) {
+    grid-column: span 3;
+  }
+
+  .filters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* The names have the room here. */
+  .filters .picture {
+    display: none;
+  }
+
+  .filters .category > span {
+    text-align: center;
+  }
+
+  .filters .all:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }
 
@@ -2741,6 +3371,13 @@ a.channel {
     min-width: 58px;
     padding: 0 6px;
     font-size: 16px;
+  }
+}
+
+/* Small phones keep a margin too, a narrower one. */
+@media (max-width: 389px), (max-height: 480px) {
+  :root {
+    --side: 12px;
   }
 }
 
@@ -2860,10 +3497,11 @@ a.channel {
     --talk: 104px;
     --band: 46px;
     --first-row: 54px;
+    --tabs: 44px;
   }
 
   .message-bar {
-    grid-template-rows: 54px 44px;
+    grid-template-rows: none;
   }
 
   .said {
@@ -2892,6 +3530,28 @@ a.channel {
   }
 }
 
+/* The smallest phones: the three parts have their names beside their pictures, so the words keep their height. */
+@media (min-height: 481px) and (max-height: 600px) {
+  .app {
+    --always: 46px;
+    --band: 42px;
+    --tabs: 36px;
+  }
+
+  .tabs button {
+    flex-direction: row;
+    gap: 5px;
+  }
+
+  .tabs .icon {
+    width: 20px;
+  }
+
+  .first {
+    grid-template-rows: calc(42px * var(--grow-height)) minmax(0, 1fr);
+  }
+}
+
 /* A phone on its side has little height, so everything around the words gets less of it. */
 
 @media (max-height: 480px) {
@@ -2903,19 +3563,29 @@ a.channel {
     --band: 44px;
     --first-row: 48px;
     grid-template-rows: minmax(0, 1fr) var(--talk) var(--band);
-    grid-template-columns: minmax(0, 1fr) 92px;
+    /* From the right: the three parts, the words, and what is always there. */
+    grid-template-columns: 76px minmax(0, 1fr) 92px;
+  }
+
+  .app > .tabs {
+    flex-direction: column;
+    grid-row: 1 / -1;
+    grid-column: 1;
+    width: 100%;
+    height: 100%;
+    max-height: 250px;
   }
 
   /* There is no height for a row at the top, so what is always there is a column at the side. */
   .app > .always {
     flex-direction: column;
     grid-row: 1 / -1;
-    grid-column: 2;
+    grid-column: 3;
     gap: 4px;
   }
 
-  .app > :is(main, .message-bar, .band) {
-    grid-column: 1;
+  .app > :is(main, .message-bar, .band, .feel-foot) {
+    grid-column: 2;
   }
 
   .message-bar {
@@ -2925,9 +3595,19 @@ a.channel {
 
   .app[data-keyboard] {
     grid-template-rows: var(--talk) minmax(0, 1fr);
+    grid-template-columns: 0 minmax(0, 1fr) 92px;
   }
 
   .app[data-keyboard] > .message-bar {
+    grid-row: 1;
+  }
+
+  .app[data-keyboard] > .always {
+    grid-row: 1 / -1;
+  }
+
+  .message-bar .said,
+  .message-bar .speak {
     grid-row: 1;
   }
 
@@ -2941,15 +3621,21 @@ a.channel {
 
   .app[data-settings] > .panel {
     grid-row: 1;
+    grid-column: 2;
+  }
+
+  .app[data-settings] > .tabs {
+    grid-row: 1;
+  }
+
+  .app[data-feel] {
+    grid-template-rows: minmax(0, 1fr) 46px;
+    grid-template-columns: 76px minmax(0, 1fr);
   }
 
   .app[data-settings] > .sun-moon {
-    grid-column: 2;
+    grid-column: 3;
     place-self: start center;
-  }
-
-  .app[data-settings] > .always {
-    grid-row: 1;
   }
 
   .app[data-settings] > .panel > :first-child {
@@ -3033,6 +3719,7 @@ a.channel {
 
   .always-arrow {
     top: calc(50% - 48px);
+    bottom: auto;
     right: auto;
     left: calc(100% + 18px);
     width: 72px;
@@ -3042,12 +3729,12 @@ a.channel {
 
   .always-arrow .icon {
     width: 44px;
-    transform: rotate(-90deg);
+    transform: rotate(90deg);
   }
 
   .first {
     --picture: 40px;
-    grid-template-rows: minmax(0, 1fr) 44px;
+    grid-template-rows: 40px minmax(0, 1fr);
   }
 
   .keyboard {
@@ -3062,7 +3749,7 @@ a.channel {
     grid-template-rows: auto minmax(0, 1fr) var(--talk) var(--band);
   }
 
-  .app[data-guide] > .always {
+  .app[data-guide] > :is(.always, .tabs) {
     grid-row: 2 / -1;
   }
 
@@ -3098,7 +3785,7 @@ a.channel {
 
 @media (max-height: 480px) and (max-width: 700px) {
   .app {
-    grid-template-columns: minmax(0, 1fr) 76px;
+    grid-template-columns: 58px minmax(0, 1fr) 76px;
   }
 
   .message-bar {
@@ -3127,7 +3814,11 @@ a.channel {
   }
 
   .app[data-settings] {
-    grid-template-columns: minmax(0, 1fr) 92px;
+    grid-template-columns: 58px minmax(0, 1fr) 92px;
+  }
+
+  .app[data-feel] {
+    grid-template-columns: 58px minmax(0, 1fr);
   }
 }
 

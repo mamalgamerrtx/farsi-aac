@@ -117,8 +117,13 @@ it('leads through a sentence on a phone, one press at a time', async () => {
   await userEvent.keyboard('خ')
   // Any letter goes on, after a moment to see it.
   expect(instruction()).toBe(says.write)
-  await screen.findByText(says.settings, undefined, { timeout: 2000 })
+  await screen.findByText(says.feel, undefined, { timeout: 2000 })
+  expect(ringed()).toEqual(['حس من'])
   expect(document.activeElement).toBe(document.body)
+  // It only shows where it is. The guide stays on the board.
+  await click('حس من')
+  expect(instruction()).toBe(says.settings)
+  expect(button('نه')).toBeDefined()
   expect(boxes()).toEqual([])
   await click('تنظیمات')
   // The last page: a welcome, the YouTube channel, and the way to the board.

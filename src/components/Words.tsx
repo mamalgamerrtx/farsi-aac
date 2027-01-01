@@ -6,6 +6,7 @@ import { pagesOf, shapeOf, type Shape, type Slot } from '../lib/pages'
 import { showButton, showItem, type Personal, type PersonalButton, type Shown } from '../lib/personal'
 import type { Settings } from '../lib/storage'
 import { nameIn, useLanguage, useTexts } from '../lib/texts'
+import { useIsLow } from '../lib/useIsPhone'
 import { useWheelPages } from '../lib/useWheelPages'
 import { FitText } from './FitText'
 import { Icon } from './Icon'
@@ -21,7 +22,8 @@ export interface Words {
   personal: Personal
   onWord: (item: Item) => void
   onPersonal: (button: PersonalButton) => void
-  onNew: () => void
+  /** Makes a card. In «جمله‌ها» its section is known already. */
+  onNew: (section?: string) => void
   onName: () => void
   /** The guide shows which way to scroll. */
   arrow?: 'down' | 'up'
@@ -72,7 +74,8 @@ export function Pages({ words, category, page, onPage }: PagesProps) {
   const { settings, isPhone, personal, onWord, onPersonal } = words
   const t = useTexts()
   const language = useLanguage()
-  const shape = shapeOf(settings.size, isPhone, category.phrases)
+  const isLow = useIsLow()
+  const shape = shapeOf(settings.size, isPhone, category.phrases, isLow)
   const pages = pagesOf(category, shape, personal.buttons)
   const area = useRef<HTMLElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
@@ -108,7 +111,13 @@ export function Pages({ words, category, page, onPage }: PagesProps) {
   }
   useWheelPages(area, (by) => goTo(shownPage + by, true))
   // Coming back from a panel, or changing the button size, shows the same page.
-  useLayoutEffect(() => goTo(shownPage), [settings.size, isPhone])
+  useLayoutEffect(() => goTo(shownPage), [settings.size, isPhone, isLow])
+  // Many numbers don't all fit beside each other. The one of this page is always in sight.
+  const numbers = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const now = numbers.current?.querySelector<HTMLElement>('[aria-current]')
+    if (now) numbers.current!.scrollLeft = now.offsetLeft + (now.offsetWidth - numbers.current!.clientWidth) / 2
+  }, [shownPage, pages.length])
 
   const show = (slot: Slot, i: number) => {
     if (slot && 'item' in slot) return <Word key={slot.item.id} item={slot.item} settings={settings} onPress={() => onWord(slot.item)} />
@@ -131,12 +140,12 @@ export function Pages({ words, category, page, onPage }: PagesProps) {
           {pages.map((slots, i) => <Grid key={i} {...shape}>{slots.map(show)}</Grid>)}
         </div>
       ) : (
-        <Invitation onNew={words.onNew} onName={words.onName} />
+        <Invitation phrases={category.phrases} onNew={words.onNew} onName={words.onName} />
       )}
       {words.arrow && (words.arrow === 'down') === (shownPage === 1) && (
         <span key={words.arrow} className={`scroll-arrow ${words.arrow}`}><Icon name={words.arrow} /></span>
       )}
-      <nav className="numbers" aria-label={t.pages} data-arrows>
+      <nav ref={numbers} className="numbers" aria-label={t.pages} data-arrows>
         {pages.length > 1 && pages.map((_, i) => (
           <button key={i} type="button" aria-label={t.page(t.number(i + 1))} aria-current={shownPage === i + 1 ? 'page' : undefined} onClick={() => {
             goTo(i + 1)
@@ -150,13 +159,13 @@ export function Pages({ words, category, page, onPage }: PagesProps) {
   )
 }
 
-function Invitation({ onNew, onName }: { onNew: () => void; onName: () => void }) {
+function Invitation({ phrases, onNew, onName }: { phrases?: boolean; onNew: (section?: string) => void; onName: () => void }) {
   const t = useTexts()
   return (
     <div className="invitation" dir={t.dir}>
-      <p>{t.collect}</p>
-      <button type="button" className="opens" onClick={onNew}>{t.makeCard}</button>
-      <NameButton onName={onName} />
+      <p>{phrases ? t.noPhrasesYet : t.collect}</p>
+      <button type="button" className="opens" onClick={() => onNew(phrases ? 'phrases' : undefined)}>{phrases ? t.makePhrase : t.makeCard}</button>
+      {!phrases && <NameButton onName={onName} />}
     </div>
   )
 }

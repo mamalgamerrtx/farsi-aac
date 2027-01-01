@@ -231,6 +231,20 @@ export const speakMessage = (tokens: Token[]) =>
     steps: clipSteps(tokens),
   })
 
+/**
+ * Says a feeling with what was added about energy and body. Each of those is a sentence of its own, so one
+ * without a sound can be left out and the rest still means the same. The problem is told either way.
+ */
+export async function speakFeeling(tokens: Token[]): Promise<Problem | undefined> {
+  // Sound has to start in the tap itself.
+  prepare([])
+  const canSay = (token: Token) => clipSteps([token]).every((step) => hasClip(step.clip))
+  const problem = await speakMessage(tokens)
+  const rest = tokens.filter((token) => token.kind !== 'text' || canSay(token))
+  if (problem?.kind !== 'missing' || rest.length === tokens.length || !rest.every(canSay)) return problem
+  return (await speakMessage(rest)) ?? problem
+}
+
 /** Waits for the two notes of the chime. */
 export const speakAttention = () =>
   speak({ text: attention.text, steps: [{ clip: attention.id, pause: 0, word: attention.text }] }, 0.6)

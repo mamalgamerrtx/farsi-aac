@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { BackupError, makeBackup, readBackup, type Backup, type BackupTrouble, type MadeBackup } from '../lib/backup'
 import { bringBack, planOf, type Plan } from '../lib/bringBack'
-import { useHistory } from '../lib/history'
+import { pastFeelings, useHistory } from '../lib/history'
 import { getPersonal, usePersonal } from '../lib/personal'
 import { downloadFile, hasShareSheet, shareFile } from '../lib/saveFile'
 import type { Settings } from '../lib/storage'
@@ -54,7 +54,7 @@ function Switch({ on, label, detail, onChange }: { on: boolean; label: string; d
 
 function Save({ onBegun }: PartProps) {
   const t = useTexts()
-  const hasHistory = useHistory().length > 0
+  const hasHistory = useHistory().length + pastFeelings.use().length > 0
   const [withHistory, setWithHistory] = useState(false)
   const [working, setWorking] = useState<Done>()
   const [made, setMade] = useState<MadeBackup>()
@@ -112,7 +112,9 @@ function Ready({ made }: { made: MadeBackup }) {
       <ul>
         <li>{t.cardsInside(t.number(made.cards))}</li>
         {made.name && <li><bdi>{t.myName(made.name)}</bdi></li>}
-        <li>{made.messages > 0 ? t.messagesInside(t.number(made.messages)) : t.noHistoryInside}</li>
+        {made.messages > 0 && <li>{t.messagesInside(t.number(made.messages))}</li>}
+        {made.feelings > 0 && <li>{t.feelingsInside(t.number(made.feelings))}</li>}
+        {made.messages + made.feelings === 0 && <li>{t.noHistoryInside}</li>}
         <li>{t.megabytes(t.number(Math.max(1, Math.round(file.size / 1e6))))}</li>
       </ul>
       {made.gone > 0 && <p className="problem">{t.mediaGone(t.number(made.gone))}</p>}
@@ -229,7 +231,7 @@ function Found({ backup, plan, trouble, onBring, onCancel }: FoundProps) {
   useEffect(() => top.current?.focus(), [])
   const date = new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-US', { dateStyle: 'long' }).format(backup.made)
   const count = (value: number, text: (count: string) => string) => value > 0 && <li>{text(t.number(value))}</li>
-  const isNew = plan.add.length > 0 || !!plan.name || plan.history.length > 0
+  const isNew = plan.add.length > 0 || !!plan.name || plan.history.length + plan.feelings.length > 0
   return (
     <section>
       <h4 ref={top} tabIndex={-1}>{t.backupFrom(date)}</h4>
@@ -240,6 +242,7 @@ function Found({ backup, plan, trouble, onBring, onCancel }: FoundProps) {
         {plan.name && <li>{own.name ? t.nameSound : t.nameComes(plan.name.text)}</li>}
         {plan.keepsName && own.name && <li>{t.nameStays(own.name.text)}</li>}
         {count(plan.history.length, t.messagesCome)}
+        {count(plan.feelings.length, t.feelingsCome)}
         {count(plan.hidden, t.cardsHidden)}
         {count(plan.unknown, t.cardsUnknown)}
       </ul>
